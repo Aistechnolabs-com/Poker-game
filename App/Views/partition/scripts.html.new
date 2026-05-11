@@ -1,0 +1,73 @@
+
+	<style>
+		/* Fix datetimepicker clipping */
+		.card, .card-body {
+			overflow: visible !important;
+		}
+
+		/* Datetimepicker Sneat Theme Styling */
+		.bootstrap-datetimepicker-widget {
+			z-index: 1060 !important;
+			background: #fff;
+			border: 0 solid rgba(67, 89, 113, 0.15);
+			border-radius: 0.5rem;
+			box-shadow: 0 0.25rem 1rem rgba(161, 172, 184, 0.45);
+			padding: 0.5rem;
+		}
+
+		/* Reset span sizing for Boxicons so they don't break layout */
+		.bootstrap-datetimepicker-widget span.bx {
+			width: auto !important;
+			height: auto !important;
+			line-height: 1 !important;
+			margin: 0 !important;
+			display: inline-block !important;
+			font-family: 'boxicons' !important;
+			font-size: 1.5rem;
+			color: #696cff;
+			padding: 5px;
+		}
+
+		/* Header Arrows and text */
+		.bootstrap-datetimepicker-widget th.prev,
+		.bootstrap-datetimepicker-widget th.next {
+			cursor: pointer;
+		}
+		.bootstrap-datetimepicker-widget th.prev:hover span.bx,
+		.bootstrap-datetimepicker-widget th.next:hover span.bx {
+			background: rgba(105, 108, 255, 0.1);
+			border-radius: 50%;
+		}
+		.bootstrap-datetimepicker-widget th.picker-switch {
+			font-weight: 600;
+			color: #566a7f;
+			cursor: pointer;
+		}
+		.bootstrap-datetimepicker-widget th.picker-switch:hover {
+			background: #f5f5f9;
+			border-radius: 0.375rem;
+		}
+
+		/* Active Date Selection */
+		.bootstrap-datetimepicker-widget table td.active,
+		.bootstrap-datetimepicker-widget table td.active:hover {
+			background-color: #696cff !important;
+			color: #fff !important;
+			text-shadow: none;
+			border-radius: 0.375rem;
+		}
+		.bootstrap-datetimepicker-widget table td.today:before {
+			border-bottom-color: #696cff;
+		}
+
+		/* Timepicker Arrows */
+		.bootstrap-datetimepicker-widget .timepicker-picker a.btn {
+			background: transparent;
+			border: none;
+			padding: 0;
+		}
+		.bootstrap-datetimepicker-widget .timepicker-picker a.btn:hover span.bx {
+			background: rgba(105, 108, 255, 0.1);
+			border-radius: 50%;
+		}
+	</style>

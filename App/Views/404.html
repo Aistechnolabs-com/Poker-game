@@ -1,0 +1,27 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="misc-wrapper text-center mt-5">
+        <h1 class="mb-2 mx-2" style="font-size: 6rem; line-height: 1; font-weight: 700; color: var(--primary);">404</h1>
+        <h4 class="mb-2 mx-2">Page Not Found :(</h4>
+        <p class="mb-4 mx-2">Oops! 😖 The requested URL was not found on this server.</p>
+        <a href="/" class="btn btn-primary">
+            <i class="bx bx-home-alt me-1"></i> Back to Home
+        </a>
+        <div class="mt-5">
+            <i class="bx bx-ghost text-muted" style="font-size: 10rem; opacity: 0.2;"></i>
+        </div>
+    </div>
+</div>
+
+<style>
+    .misc-wrapper {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 60vh;
+    }
+</style>
+{% endblock %}

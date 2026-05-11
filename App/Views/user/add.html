@@ -1,0 +1,98 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+	<h4 class="fw-bold py-3 mb-4">
+		<span class="text-muted fw-light">User /</span> {{ "Edit User" if user else "Add User" }}
+	</h4>
+
+	{% include "partition/notification.html" %}
+
+	<div class="row">
+		<div class="col-md-8 mx-auto">
+			<div class="card mb-4">
+				<h5 class="card-header">{{ "Edit User Details" if user else "New User Details" }}</h5>
+				<div class="card-body">
+					<form method="POST" action="{{ '/userEdit/' + user._id if user else '/addUser' }}" name="adduser">
+						<div class="mb-3">
+							<label class="form-label" for="username">Full Name*</label>
+							<div class="input-group input-group-merge">
+
+								<input type="text" class="form-control" required name="username" id="username"
+									value="{{user.name}}" data-validation="length alphanumeric"
+									data-validation-error-msg="Name is required">
+							</div>
+						</div>
+
+						<div class="mb-3">
+							<label class="form-label" for="email">Email Address*</label>
+							<div class="input-group input-group-merge">
+
+								<input type="email" class="form-control" {{ "readonly disabled" if user else "" }}
+									required name="email" id="email" value="{{user.email}}" data-validation="email">
+							</div>
+						</div>
+
+						{% if not user %}
+						<div class="mb-3">
+							<label class="form-label" for="password">Password*</label>
+							<div class="input-group input-group-merge">
+
+								<input type="password" class="form-control" name="password" id="password" required
+									data-minlength="6" data-validation="length" data-validation-length="min6">
+							</div>
+						</div>
+						{% endif %}
+
+						<div class="row">
+							<div class="col-md-6 mb-3">
+								<label class="form-label" for="status">Status*</label>
+								<div class="input-group input-group-merge">
+
+									<select class="form-control" name="status" id="status">
+										<option value="active" {{ "selected" if user.status=='active' else "" }}>Active
+										</option>
+										<option value="inactive" {{ "selected" if user.status=='inactive' else "" }}>
+											Inactive</option>
+									</select>
+								</div>
+							</div>
+
+							<div class="col-md-6 mb-3">
+								<label class="form-label" for="role">Role*</label>
+								<div class="input-group input-group-merge">
+
+									<select class="form-control" name="role" id="role">
+										<option value="admin" {{ "selected" if user.role=='admin' else "" }}>Admin
+										</option>
+										<option value="user" {{ "selected" if user.role=='user' else "" }}>User</option>
+									</select>
+								</div>
+							</div>
+						</div>
+
+						<div class="d-flex justify-content-end gap-2">
+							<button type="submit" class="btn btn-primary">
+								<i class="bx bx-check me-1"></i> {{ "Update User" if user else "Create User" }}
+							</button>
+							<a href="/user" class="btn btn-label-secondary">
+								<i class="bx bx-x me-1"></i> Cancel
+							</a>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+	$(document).ready(function () {
+		// Validation could be re-initialized here
+	});
+</script>
+{% endblock %}

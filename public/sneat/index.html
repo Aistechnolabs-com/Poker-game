@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sneat – Admin Dashboard</title>
+  <meta name="description" content="Sneat Admin – a modern admin panel converted from Vue.js to plain HTML, CSS and JavaScript."/>
+
+  <!-- Boxicons (icons) -->
+  <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css"/>
+
+  <!-- ApexCharts -->
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.45.2/dist/apexcharts.min.js"></script>
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="css/main.css"/>
+</head>
+<body>
+
+  <!--
+    App shell is built by app.js → buildShell().
+    Individual page modules register routes and render into #page-container.
+
+    Hash-based routing:
+      #dashboard        → Dashboard
+      #tables           → Tables
+      #form-layouts     → Form Layouts
+      #login            → Login (blank layout)
+      #register         → Register (blank layout)
+      #account-settings → Account Settings
+      #typography       → Typography
+      #icons            → Icons
+      #cards            → Cards
+  -->
+
+  <!-- Core: router, state, shell builder -->
+  <script src="js/app.js"></script>
+
+  <!-- Pages (register routes before router initialises) -->
+  <script src="js/dashboard.js"></script>
+  <script src="js/tables.js"></script>
+  <script src="js/forms.js"></script>
+  <script src="js/auth.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,264 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+
+		<!-- Title -->
+		<h4 class="fw-bold py-3 mb-4">
+			<span class="text-muted fw-light">Dashboard /</span> Regular Tournament
+		</h4>
+		<!-- /Title -->
+		{% include "partition/notification.html" %}
+		<!-- Row -->
+		<section class="content">
+			<div class="row">
+				<div class="col-sm-12">
+					<div class="card">
+						<div
+							class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+							<div class="pull-left">
+								<h4 class="mb-0">Finished Regular Tournament</h4>
+							</div>
+							<!-- <div class="pull-right">
+										<a href="/regular-tournament/addRegularTournament"><button type="button" class="btn btn-primary btn-md"><i class="bx bx-plus"></i> Add Tournament</button></a>
+									</div> -->
+							<div class="clearfix"></div>
+						</div>
+						<div class="">
+							<div class="card-body pt-3">
+								<div class="table-wrap">
+									<div class="card-datatable table-responsive text-nowrap">
+										<input type="hidden" id="gameType" name="gameType">
+										<table id="myTable" class="datatables-users table table-hover border-top">
+											<thead>
+												<tr>
+													<th>Name</th>
+													<th>Speed</th>
+													<th>Stack</th>
+													<th>Fee</th>
+													<th>Status</th>
+													<th>Starts In</th>
+													<th>Registration Status</th>
+													<th>Action</th>
+												</tr>
+											</thead>
+											<tbody>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+
+	{% endblock %}
+
+	{% block Jscript %}
+	<script>
+		$(document).ready(function () {
+			var host = window.location.origin;
+			$('#myTable').DataTable({
+				"oLanguage": {
+					"sSearch": "Search By Name"
+				},
+				"processing": true,
+				"serverSide": true,
+				"ordering": false,
+				"autoWidth": false,
+				"pageLength": 25,
+				"ajax": host + "/finished-regular-tournament/getFinishedRegularTournament",
+				"columns": [
+					{ "data": "name" },
+					{ "data": "game_speed" },
+					{
+						"data": "stacks",
+						render: function (data, type, row) {
+							console.log(data)
+							return data.minStack + '/' + data.maxStack;
+						}
+					},
+					{ "data": "fee" },
+					{ "data": "status" },
+					{
+						"data": "startsIn",
+						render: function (data, type, row) {
+							/* var d = new Date();
+							var n = d.getUTCDate();
+							var t = d.getUTCHours();
+							var m = d.getUTCMinutes(); */
+
+							var date1 = new Date();
+
+							let utcDate1 = new Date(
+								date1.getUTCFullYear(),
+								date1.getUTCMonth(),
+								date1.getUTCDate(),
+								date1.getUTCHours(),
+								date1.getUTCMinutes(),
+								date1.getUTCSeconds()
+							);
+
+							console.log("UTC ->", utcDate1);
+
+							var date2 = new Date(row.tournament_date_time); // 10:09 to
+
+							let utcDate2 = new Date(
+								date2.getUTCFullYear(),
+								date2.getUTCMonth(),
+								date2.getUTCDate(),
+								date2.getUTCHours(),
+								date2.getUTCMinutes(),
+								date2.getUTCSeconds()
+							);
+							console.log("tournament date utc", utcDate2);
+							if (utcDate1 >= utcDate2) {
+								return "-";
+							} else {
+								var one_day = 1000 * 60 * 60 * 24;
+								// Convert both dates to milliseconds
+								var date1_ms = utcDate1.getTime();
+								var date2_ms = utcDate2.getTime();
+								console.log(date1_ms);
+								console.log(date2_ms);
+								// Calculate the difference in milliseconds
+								var difference_ms = date2_ms - date1_ms;
+								//take out milliseconds
+								difference_ms = difference_ms / 1000;
+								var seconds = Math.floor(difference_ms % 60);
+								difference_ms = difference_ms / 60;
+								var minutess = Math.floor(difference_ms % 60);
+								difference_ms = difference_ms / 60;
+								var hours = Math.floor(difference_ms % 24);
+								var days = Math.floor(difference_ms / 24);
+								return startsIn = days + ' Days, ' + hours + ' Hours, ' + minutess + ' Minutes';
+							}
+						}
+					},
+					{
+						"data": "status",
+						render: function (data, type, row) {
+							var current = new Date();
+							var registration_start = new Date(row.register_from_date_time);
+							var tournamnet_start = new Date(row.tournament_date_time);
+							if (current < registration_start) {
+								return 'Not Started Yet';
+							} else if (tournamnet_start < current) {
+								return 'Closed';
+							} else if (registration_start <= current) {
+								return 'Started';
+							}
+						},
+					},
+					{
+						"data": "_id",
+						render: function (data, type, row) {
+							if (row.status != "Running" && row.status != "Finished") {
+								return '<div class="dropdown"><button type="button" class="btn p-0 table-action-btn"><i class="bx bx-dots-vertical-rounded"></i></button><div class="dropdown-menu"><a class="dropdown-item" href="/regular-tournament/editRegularTournament/' + row._id + '"><i class="bx bx-edit-alt me-1"></i> Edit</a><a class="dropdown-item" href="/regular-tournament/report/' + row._id + '"><i class="bx bx-file me-1"></i> Report</a><a class="dropdown-item text-danger delete" href="javascript:void(0);" id="' + row._id + '"><i class="bx bx-trash me-1"></i> Delete</a></div></div>';
+							} else if (row.status == "Running") {
+								return '<div class="dropdown"><button type="button" class="btn p-0 table-action-btn"><i class="bx bx-dots-vertical-rounded"></i></button><div class="dropdown-menu"><a class="dropdown-item" href="/regular-tournament/report/' + row._id + '"><i class="bx bx-file me-1"></i> Report</a><a class="dropdown-item text-danger cancelBtn" href="javascript:void(0);" id="' + row._id + '"><i class="bx bx-x me-1"></i> Cancel</a></div></div>';
+							} else {
+								return '<div class="dropdown"><button type="button" class="btn p-0 table-action-btn"><i class="bx bx-dots-vertical-rounded"></i></button><div class="dropdown-menu"><a class="dropdown-item" href="/regular-tournament/report/' + row._id + '"><i class="bx bx-file me-1"></i> Report</a></div></div>';
+							}
+						}
+					}
+				]
+			});
+
+			$(function () {
+				"use strict";
+
+				var SweetAlert = function () { };
+				SweetAlert.prototype.init = function () {
+					//Parameter
+					$('body').on('click', '.delete', function (e) {
+						var id = $(this).attr('id');
+						var thisElement = this;
+						swal({
+							title: "Are you sure?",
+							text: "You will not be able to recover this Tournament!",
+							type: "warning",
+							showCancelButton: true,
+							confirmButtonColor: "#e69a2a",
+							confirmButtonText: "Yes, delete it!",
+							cancelButtonText: "No, cancel please!",
+							closeOnConfirm: false,
+							closeOnCancel: false
+						}, function (isConfirm) {
+							if (isConfirm) {
+								$.ajax({
+									type: 'POST',
+									url: host + "/regular-tournament/delete",
+									data: { id: id },
+									success: function (resultData) {
+										console.log(resultData);
+										if (resultData == 'success') {
+											$(thisElement).parent().parent().hide(700);
+											swal("Deleted!", "Tournament status is cancel and this tournament is deleted.", "success");
+										} else {
+											alert("Something went wrong");
+										}
+									}
+								});
+								swal("Deleted!", "Tournament Already Canceled.", "success");
+							} else {
+								swal("Rejected!", "Tournament is not deleted", "error");
+							}
+						});
+						return false;
+					});
+
+					$('body').on('click', '.cancelBtn', function (e) {
+						var id = $(this).attr('id');
+						var thisElement = this;
+						swal({
+							title: "Are you sure?",
+							text: "You will not be able to recover this Tournament!",
+							type: "warning",
+							showCancelButton: true,
+							confirmButtonColor: "#e69a2a",
+							confirmButtonText: "Yes, cancel it!",
+							cancelButtonText: "No",
+							closeOnConfirm: false,
+							closeOnCancel: false
+						}, function (isConfirm) {
+							if (isConfirm) {
+								$.ajax({
+									type: 'POST',
+									url: host + "/regular-tournament/delete",
+									data: { id: id },
+									success: function (resultData) {
+										console.log(resultData);
+										if (resultData == 'success') {
+											// $(thisElement).parent().parent().hide(700);
+											window.location.reload();
+											swal("Cancelled!", "The tournament has been cancelled.", "success");
+										} else {
+											alert("Something went wrong");
+										}
+									}
+								});
+								swal("Cancelled!", "Tournament Already Cancelled.", "success");
+							} else {
+								swal("Rejected!", "Tournament is not cancelled", "error");
+							}
+						});
+						return false;
+					});
+				},
+					$.SweetAlert = new SweetAlert, $.SweetAlert.Constructor = SweetAlert;
+
+				$.SweetAlert.init();
+			});
+
+		});
+
+	</script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.18.1/moment.min.js"></script>
+	{% endblock %}

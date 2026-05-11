@@ -1,0 +1,161 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+	<h4 class="fw-bold py-3 mb-4" style="color: var(--text-primary);">
+		<span class="text-muted fw-light">Currency /</span> {% if currency %}Edit{% else %}Add{% endif %} Currency
+	</h4>
+
+	{% include "partition/notification.html" %}
+
+	<div class="row">
+		<div class="col-md-10 col-lg-8 mx-auto">
+			<div class="card mb-4">
+				<div class="card-header d-flex justify-content-between align-items-center">
+					<h5 class="mb-0">{% if currency %}Update{% else %}Create New{% endif %} Currency</h5>
+					<small class="text-muted float-end">Crypto & Fiat</small>
+				</div>
+				<div class="card-body">
+					{% if currency %}
+					<form method="POST" action="/editCurrency/{{currency.id}}" enctype="multipart/form-data"
+						id="currencyForm">
+						{% else %}
+						<form method="POST" action="/addCurrency" enctype="multipart/form-data" id="currencyForm">
+							{% endif %}
+
+							<!-- Currency Name -->
+							<div class="mb-4">
+								<label class="form-label" for="currency_name">Currency Name</label>
+								<div class="input-group input-group-merge">
+									<input type="text" class="form-control" id="currency_name" name="currency_name"
+										placeholder="e.g. BITCOIN, ETH, USD" required
+										value="{{currency.currency_name}}">
+								</div>
+								<div class="form-text">Use standard symbols or names (e.g., BTC, USDT).</div>
+							</div>
+
+							<!-- Currency Image/Icon -->
+							<div class="mb-4">
+								<label class="form-label" for="currency_image">Currency Icon / Logo</label>
+								<div class="d-flex align-items-start align-items-sm-center gap-4">
+									<div class="image-preview-container"
+										style="position: relative; width: 100px; height: 100px;">
+										<div id="iconPlaceholder"
+											class="bg-label-primary rounded border p-3 d-flex align-items-center justify-content-center {% if currency %}d-none{% endif %}"
+											style="width: 100px; height: 100px;">
+											<i class="bx bx-image-add fs-1"></i>
+										</div>
+										<img src="{% if currency %}{{currency.currency_image}}{% endif %}"
+											alt="currency-icon"
+											class="rounded border {% if not currency %}d-none{% endif %}" height="100"
+											width="100" id="uploadedIcon"
+											style="object-fit: contain; position: absolute; top: 0; left: 0; background: #232333;" />
+									</div>
+									<div class="button-wrapper">
+										<label for="currency_image" class="btn btn-primary me-2 mb-4" tabindex="0">
+											<span class="d-none d-sm-block">Upload Icon</span>
+											<i class="bx bx-upload d-block d-sm-none"></i>
+											<input type="file" id="currency_image" name="currency_image"
+												class="account-file-input" hidden
+												accept="image/png, image/jpeg, image/svg+xml" {% if not currency
+												%}required{% endif %}>
+										</label>
+										<p class="text-muted mb-0">Allowed JPG, PNG or SVG. Max size 800K</p>
+									</div>
+								</div>
+							</div>
+
+							<!-- Action Buttons -->
+							<div class="mt-4 pt-2 border-top">
+								<button type="submit" class="btn btn-primary me-2" id="btnsubmit">
+									<i class="bx bx-save me-1"></i> Save Changes
+								</button>
+								<a href="/currency" class="btn btn-label-secondary" id="btncancel">
+									<i class="bx bx-chevron-left me-1"></i> Cancel
+								</a>
+							</div>
+						</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.3/jquery.validate.min.js"></script>
+<script>
+	$(document).ready(function () {
+		// Image preview handler
+		const fileInput = document.querySelector('#currency_image');
+		const uploadedIcon = document.querySelector('#uploadedIcon');
+		const placeholder = document.querySelector('#iconPlaceholder');
+
+		if (fileInput && uploadedIcon) {
+			fileInput.onchange = () => {
+				const [file] = fileInput.files;
+				if (file) {
+					uploadedIcon.src = URL.createObjectURL(file);
+					uploadedIcon.classList.remove('d-none');
+					uploadedIcon.classList.add('d-block');
+					if (placeholder) {
+						placeholder.classList.add('d-none');
+						placeholder.style.display = 'none';
+					}
+				}
+			};
+		}
+
+
+
+		// Validation
+		$("#currencyForm").validate({
+			rules: {
+				currency_name: {
+					required: true,
+					minlength: 2
+				}
+			},
+			errorElement: 'div',
+			errorPlacement: function (error, element) {
+				error.addClass('invalid-feedback');
+				if (element.closest('.input-group').length) {
+					element.closest('.input-group').after(error);
+				} else {
+					element.after(error);
+				}
+			},
+			highlight: function (element) {
+				$(element).addClass('is-invalid');
+			},
+			unhighlight: function (element) {
+				$(element).removeClass('is-invalid');
+			},
+			submitHandler: function (form) {
+				$('#btnsubmit').html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...').attr('disabled', true);
+				form.submit();
+			}
+		});
+	});
+</script>
+<style>
+	.button-wrapper {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+	}
+
+	.invalid-feedback {
+		display: block;
+		margin-top: 0.25rem;
+		color: #ff3e1d;
+		font-size: 0.85rem;
+	}
+
+	.image-preview-container {
+		flex-shrink: 0;
+	}
+</style>
+{% endblock %}

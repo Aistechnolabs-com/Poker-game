@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Poker Twist</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
+    <link rel="manifest" href="manifest.json" />
+    <style>
+        /* body {
+            background-image: url("Htmlbg.jpg");
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-position: center;
+        }*/
+        
+        @media only screen and (orientation: portrait) {
+            body {
+                background: url("Portrait.jpg"), #000;
+                background-repeat: no-repeat;
+                background-size: cover;
+                background-position: unset;
+            }
+        }
+
+        /* Landscape mode */
+        @media only screen and (orientation: landscape) {
+            body {
+                background: url("Landscape.jpg"), #000; /* Replace with your landscape image */
+                background-repeat: no-repeat;
+                background-size: cover;
+                height: 100dvh;
+                /*background-position-y: 80%;*/
+                background-position-y: center top;
+            }
+        }
+        /* Landscape mode  and mobile */
+        @media only screen and (orientation: landscape) and (max-height: 650px) and (max-width: 991px) {
+            body {
+                background: url("Landscape.jpg"), #000;
+                background-repeat: no-repeat;
+                background-size: 100% 115%;
+                height: 100dvh;
+                /*background-position: 100% 100%;*/
+                background-position: center top;
+            }
+
+            p.loading-txt {
+                font-size: 16px;
+            }
+
+            #unity-loading-bar {
+                bottom: 18%;
+            }
+        }
+
+        @media only screen and (orientation: landscape) and (min-height: 650px) and (max-width: 991px) {
+            body {
+                background: url(Landscape.jpg), #000;
+                background-repeat: no-repeat;
+                background-size: 115vw 100vh;
+                height: 100vh;
+                background-position: unset;
+            }
+
+            p.loading-txt {
+                font-size: 16px;
+            }
+
+            #unity-loading-bar {
+                bottom: 18%;
+            }
+        }
+
+        @media only screen and (orientation: portrait) and (min-height: 650px) {
+            body {
+                background-size: 110vw 100vh;
+                background-position: unset;
+            }
+        }
+
+        #unity-logo {
+            display: none;
+        }
+
+        p.loading-txt {
+            min-width: max-content;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 400;
+            background: #000;
+            color: #fff;
+            left: 50%;
+            position: relative;
+            top: -9px;
+            padding: 5px 7px;
+            border-radius: 5px;
+            transform: translatex(-50%);
+        }
+
+        body.portrait-lock::before {
+            /* 1. The Text Content */
+            content: "Please rotate your device to landscape mode.";
+            
+            /* 2. The Image (Background) */
+            /* background-image: url('../dist/img/logo.png'); */
+            background-image: url('../html/images/Portrait.jpg');
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-position: center 20%;
+            margin: 0;                                  
+            
+            /* 3. Layout and Background Color */
+            background-color: #0d3e5f; 
+            color: #fff; /* Changed to white for better contrast with your blue bg */
+            
+            /* 4. Positioning */
+            position: fixed;
+            z-index: 9999;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            
+            /* 5. Centering the text */
+            display: flex;
+            align-items: flex-end; /* Pushes text towards bottom */
+            justify-content: center;
+            
+            /* 6. Typography */
+            font-size: 1.6em;
+            text-align: center;
+            padding-inline: 40px;
+            box-sizing: border-box;
+        }
+
+        /*#unity-loading-bar {
+            bottom: 7%;
+            top: unset;
+            left: 51%
+        }*/
+
+        /*body {
+            background-color: #000;
+        }
+
+        .img-fluid {
+            max-width: 100%;
+            height: auto
+        }*/
+    </style>
+
+</head>
+<body>
+    <div id="unity-container" class="unity-desktop" style="width:100%; height:100%; overflow:hidden">
+        <canvas id="unity-canvas"></canvas>
+        <div id="unity-loading-bar">
+            <div id="unity-logo"></div>
+            <div id="unity-progress-bar-empty">
+                <div id="unity-progress-bar-full"></div>
+                <p class="loading-txt">Please wait a few minutes. . .</p>
+            </div>
+        </div>
+        <div id="unity-warning"> </div>
+        <div id="unity-footer">
+            <!--<div id="unity-webgl-logo"></div>
+            <div id="unity-fullscreen-button"></div>
+            <div id="unity-build-title">TT-POKER</div>-->
+        </div>
+    </div>
+    <script>
+
+        var unityInstanceObject = null;
+        var container = document.querySelector("#unity-container");
+        var canvas = document.querySelector("#unity-canvas");
+        var loadingBar = document.querySelector("#unity-loading-bar");
+        var progressBarFull = document.querySelector("#unity-progress-bar-full");
+        // var fullscreenButton = document.querySelector("#unity-fullscreen-button");
+        var warningBanner = document.querySelector("#unity-warning");
+
+        // Shows a temporary message banner/ribbon for a few seconds, or
+        // a permanent error message on top of the canvas if type=='error'.
+        // If type=='warning', a yellow highlight color is used.
+        // Modify or remove this function to customize the visually presented
+        // way that non-critical warnings and error messages are presented to the
+        // user.
+        function unityShowBanner(msg, type) {
+            function updateBannerVisibility() {
+                warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+            }
+            var div = document.createElement('div');
+            div.innerHTML = msg;
+            warningBanner.appendChild(div);
+            if (type == 'error') div.style = 'background: red; padding: 10px;';
+            else {
+                if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+                setTimeout(function () {
+                    warningBanner.removeChild(div);
+                    updateBannerVisibility();
+                }, 5000);
+            }
+            updateBannerVisibility();
+        }
+
+        var buildUrl = "Build";
+        var loaderUrl = buildUrl + "/PokerTwist.loader.js";
+        var config = {
+            dataUrl: buildUrl + "/PokerTwist.data",
+            frameworkUrl: buildUrl + "/PokerTwist.framework.js",
+            codeUrl: buildUrl + "/PokerTwist.wasm",
+        streamingAssetsUrl: "StreamingAssets",
+            companyName: "AIS Technolabs Pvt Ltd",
+            productName: "Poker Twist",
+            productVersion: "1.0",
+        };
+
+        // By default Unity keeps WebGL canvas render target size matched with
+        // the DOM size of the canvas element (scaled by window.devicePixelRatio)
+        // Set this to false if you want to decouple this synchronization from
+        // happening inside the engine, and you would instead like to size up
+        // the canvas DOM size and WebGL render target sizes yourself.
+        // config.matchWebGLToCanvasSize = false;
+
+       if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent))
+	    {
+        // Mobile device style: fill the whole browser client area with the game canvas:
+
+        var meta = document.createElement('meta');
+        meta.name = 'viewport';
+        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+        document.getElementsByTagName('head')[0].appendChild(meta);
+        container.className = "unity-mobile";
+        canvas.className = "unity-mobile";
+
+        // To lower canvas resolution on mobile devices to gain some
+        // performance, uncomment the following line:
+        // config.devicePixelRatio = 1;
+	    canvas.style.width = "100%";
+		canvas.style.height = "100%";
+        //unityShowBanner('WebGL builds are not supported on mobile devices.');
+
+        }
+	    else
+	    {
+            // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
+			canvas.style.width = "100%";
+			canvas.style.height = "100%";
+        }
+
+        loadingBar.style.display = "block";
+
+        var script = document.createElement("script");
+        script.src = loaderUrl;
+        script.onload = () => {
+            createUnityInstance(canvas, config, (progress) => {
+                progressBarFull.style.width = 100 * progress + "%";
+            }).then((unityInstance) => {
+                loadingBar.style.display = "none";
+                document.getElementsByTagName("body")[0].style.backgroundColor = "#000";
+                document.getElementsByTagName("body")[0].style.height = "100%";
+            }).catch((message) => {
+                alert(message);
+            });
+        };
+        document.body.appendChild(script);
+
+        function checkOrientation() {
+    const isLandscape = window.innerWidth > window.innerHeight;
+    document.body.classList.toggle('portrait-lock', !isLandscape);
+  }
+
+  window.addEventListener("resize", checkOrientation);
+  window.addEventListener("orientationchange", checkOrientation);
+  window.addEventListener("load", checkOrientation);
+
+        function FullScreen() {
+            if (IsFullScreen()) {
+                closeFullscreen();
+            }
+            else {
+                openFullscreen();
+            }
+        }
+
+        function IsFullScreen() {
+            return !!(document.fullscreenElement || document.mozFullScreenElement || document.webkitFullscreenElement || document.msFullscreenElement)
+        }
+
+        var elem = document.documentElement;
+        function openFullscreen() {
+            if (elem.requestFullscreen)
+                elem.requestFullscreen();
+            else if (elem.webkitRequestFullscreen) /* Safari */
+                elem.webkitRequestFullscreen();
+            else if (elem.msRequestFullscreen) /* IE11 */
+                elem.msRequestFullscreen();
+        }
+
+        function closeFullscreen() {
+            if (document.exitFullscreen)
+                document.exitFullscreen();
+            else if (document.webkitExitFullscreen) /* Safari */
+                document.webkitExitFullscreen();
+            else if (document.msExitFullscreen) /* IE11 */
+                document.msExitFullscreen();
+        }
+
+        function GetBrowserName() {
+            const userAgent = navigator.userAgent;
+            const version = userAgent.match(/(chrome|firefox|safari|opera|edge|msie|trident(?=\/))\/?\s*(\d+)/i);
+            const browser = {};
+
+            if (version && (browser.name = version[1].toLowerCase())) {
+                browser[browser.name] = true;
+                browser.version = parseInt(version[2], 10);
+            }
+
+            console.log(browser.name);     // "chrome", "firefox", "safari", "opera", "edge", "msie", or undefined
+            return browser.name;
+        }
+
+        function GetBrowserVersion() {
+            const userAgent = navigator.userAgent;
+            const version = userAgent.match(/(chrome|firefox|safari|opera|edge|msie|trident(?=\/))\/?\s*(\d+)/i);
+            const browser = {};
+
+            if (version && (browser.name = version[1].toLowerCase())) {
+                browser[browser.name] = true;
+                browser.version = parseInt(version[2], 10);
+            }
+
+            console.log(browser.version);
+            return browser.version;
+        }
+
+        function GetWindowOrigin()
+        {
+            return window.location.href;
+        }
+
+        function requestUrlOpen(url)
+        {
+            console.log(url);
+            var openUrl = window.open(url, '_blank');
+        }
+
+        var APP_GAME_SLUG = 'belote';
+        var APP_ORIGIN = window.location.href;
+
+        function sendMessage(data) {
+            window.parent.postMessage(JSON.stringify(data), APP_ORIGIN);
+        }
+        setTimeout(() => {
+            sendMessage({
+                type: APP_GAME_SLUG + '_loaded',
+                height: document.body.clientHeight
+            });
+        }, 500);
+        window.addEventListener("keydown", function (e) {
+            if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].indexOf(e.code) > -1) {
+                e.preventDefault();
+            }
+        }, false);
+
+		if ("serviceWorker" in navigator) {
+		window.addEventListener("load", () => {
+			navigator.serviceWorker.register("service-worker.js")
+			.then(registration => { console.log("Service Worker registered with scope:", registration.scope);
+			}).catch(error => {
+        console.error("Service Worker registration failed:", error);
+      });
+  });
+}
+    </script>
+</body>
+</html>

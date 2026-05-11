@@ -1,0 +1,170 @@
+{% extends "partition/layout.html" %}
+
+
+{% block body %}
+
+
+
+
+<div class="container-xxl flex-grow-1 container-p-y">
+	<h4 class="fw-bold py-3 mb-4" style="color: var(--text-primary);">
+		<span class="text-muted fw-light">Settings</span>
+	</h4>
+
+	{% include "partition/notification.html" %}
+
+	<div class="row">
+		<div class="col-12">
+			<div class="card mb-4">
+				<div class="card-header d-flex justify-content-between align-items-center">
+					<h5 class="section-title mb-0">General Settings</h5>
+				</div>
+				<div class="card-body">
+					{% if setting %}
+					<form method="POST" action="/settings/update">
+						{% else %}
+						<form method="POST" action="/settings/add">
+							{% endif %}
+							<input type="hidden" name="id" value="{{setting.id}}">
+
+							<div class="row">
+								<!-- Rake Percentage -->
+								<div class="col-md-6 mb-3">
+									<label class="form-label" for="rakePercenage">Rake Percentage (%)</label>
+									<input type="text" class="form-control" id="rakePercenage"
+										placeholder="Enter Rake Percentage" required data-validation="number"
+										data-validation-allowing="float" name="rakePercenage"
+										value="{{setting.rakePercenage}}">
+								</div>
+
+								<!-- Admin Extra Rake Percentage -->
+								<div class="col-md-6 mb-3">
+									<label class="form-label" for="adminExtraRakePercentage">Admin Extra Rake Percentage
+										(%)</label>
+									<input type="text" class="form-control" id="adminExtraRakePercentage"
+										placeholder="Enter Admin Extra Rake Percentage" required
+										data-validation="number" data-validation-allowing="float"
+										name="adminExtraRakePercentage" value="{{setting.adminExtraRakePercentage}}">
+								</div>
+
+								<!-- Default Chips -->
+								<div class="col-md-6 mb-3">
+									<label class="form-label" for="chips">Default Chips</label>
+									<input type="text" class="form-control" id="chips" placeholder="Enter Chips"
+										required data-validation="number" name="chips" value="{{setting.defaultChips}}">
+								</div>
+
+								<!-- Process Id -->
+								<div class="col-md-6 mb-3">
+									<label class="form-label" for="processId">Process Id</label>
+									<input type="text" class="form-control" id="processId"
+										placeholder="Enter Game ProcessId" name="processId"
+										value="{{setting.processId}}">
+								</div>
+
+								<div class="col-12 my-3">
+									<h5 class="section-title mb-3">Version Info</h5>
+								</div>
+
+								<!-- Version info -->
+								<div class="col-md-6 mb-3">
+									<label class="form-label" for="android_version">Android Version</label>
+									<input type="text" class="form-control" id="android_version"
+										placeholder="Enter Latest Android version" required data-validation="number"
+										data-validation-allowing="float" name="android_version"
+										value="{{setting.android_version}}">
+								</div>
+								<div class="col-md-6 mb-3">
+									<label class="form-label" for="android_store_link">Android Store Link</label>
+									<input type="text" class="form-control" id="android_store_link"
+										placeholder="Enter Android Store Link" name="android_store_link"
+										value="{{setting.android_store_link}}">
+								</div>
+
+								<div class="col-md-6 mb-3">
+									<label class="form-label" for="ios_version">iOS Version</label>
+									<input type="text" class="form-control" id="ios_version"
+										placeholder="Enter Latest iOS version" required data-validation="number"
+										data-validation-allowing="float" name="ios_version"
+										value="{{setting.ios_version}}">
+								</div>
+								<div class="col-md-6 mb-3">
+									<label class="form-label" for="ios_store_link">iOS Store Link</label>
+									<input type="text" class="form-control" id="ios_store_link"
+										placeholder="Enter iOS Store Link" name="ios_store_link"
+										value="{{setting.ios_store_link}}">
+								</div>
+
+								<div class="col-md-6 mb-3">
+									<label class="form-label" for="web_version">Web Version</label>
+									<input type="text" class="form-control" id="web_version"
+										placeholder="Enter Latest Web version" required data-validation="number"
+										data-validation-allowing="float" name="web_version"
+										value="{{setting.web_version}}">
+								</div>
+
+								<div class="col-md-6 mb-3">
+									<label class="form-label" for="multitable_status">Multitable Status</label>
+									<select class="form-control" name="multitable_status" id="multitable_status">
+										<option value="inactive" {{ "selected" if setting.multitable_status=='inactive'
+											else "" }}>Inactive</option>
+										<option value="active" {{ "selected" if setting.multitable_status=='active'
+											else "" }}>Active</option>
+									</select>
+								</div>
+
+								<div class="col-12 my-3">
+									<h5 class="section-title mb-3">Backup Settings</h5>
+								</div>
+
+								<!-- Backup Details -->
+								<div class="col-md-6 mb-3">
+									<label class="form-label" for="db_backup_days">Database Backup (In Days)</label>
+									<input type="number" class="form-control" id="db_backup_days"
+										placeholder="Backup in days" name="db_backup_days"
+										value="{{setting.BackupDetails.db_backup_days}}">
+								</div>
+								<div class="col-md-6 mb-3">
+									<label class="form-label" for="db_host">Server Host</label>
+									<input type="text" class="form-control" id="db_host" placeholder="localhost:27017"
+										name="db_host" value="{{setting.BackupDetails.db_host}}">
+								</div>
+								<div class="col-md-4 mb-3">
+									<label class="form-label" for="db_username">DB Username</label>
+									<input type="text" class="form-control" id="db_username"
+										placeholder="Enter DB Username" name="db_username"
+										value="{{setting.BackupDetails.db_username}}">
+								</div>
+								<div class="col-md-4 mb-3">
+									<label class="form-label" for="db_password">DB Password</label>
+									<input type="text" class="form-control" id="db_password"
+										placeholder="Enter DB Password" name="db_password"
+										value="{{setting.BackupDetails.db_password}}">
+								</div>
+								<div class="col-md-4 mb-3">
+									<label class="form-label" for="db_name">DB Name</label>
+									<input type="text" class="form-control" id="db_name" placeholder="Enter DB Name"
+										name="db_name" value="{{setting.BackupDetails.db_name}}">
+								</div>
+							</div>
+
+							<div class="pt-4">
+								<button type="submit" class="btn btn-primary me-sm-3 me-1">Save Changes</button>
+								<button type="reset" class="btn btn-secondary">Cancel</button>
+							</div>
+						</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+	$(document).ready(function () {
+		var host = window.location.origin;
+	});
+</script>
+{% endblock %}

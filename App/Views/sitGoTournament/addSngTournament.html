@@ -1,0 +1,479 @@
+{% extends "partition/layout.html" %}
+
+
+{% block body %}
+
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+
+		<!-- Title -->
+		<h4 class="fw-bold py-3 mb-4">
+			<span class="text-muted fw-light">Dashboard /</span> Sit & Go Tournament
+		</h4>
+		<!-- /Title -->
+		{% include "partition/notification.html" %}
+		<!-- Row -->
+		<section class="content">
+			<div class="row">
+				<div class="col-sm-12">
+					<div class="card">
+						<div
+							class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+							<div class="pull-left">
+								{% if tournament %}
+								<h4 class="mb-0">Edit Sit & Go Tournament</h4>
+								{% else %}
+								<h4 class="mb-0">Add Sit & Go Tournament</h4>
+								{% endif %}
+							</div>
+							<div class="clearfix"></div>
+						</div>
+						<div class="">
+							<div class="card-body pt-3">
+								<div class="table-wrap">
+									<div class="card-datatable table-responsive text-nowrap">
+										{% if tournament %}
+										<form method="POST" action="/sng-tournament/editSngTournament/{{tournament.id}}"
+											class="form-horizontal" id="tableForm">
+											{% else %}
+											<form method="POST" action="/sng-tournament/postToAddSngTournament"
+												class="form-horizontal" id="tableForm">
+												{% endif %}
+												<div class="row g-4 mb-4">
+													<!-- Left Column -->
+													<div class="col-md-6">
+														<div class="card-body p-0">
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="name">Name:</label>
+																<div class="col-sm-8">
+																	<input required="required" class="form-control"
+																		data-validation="required"
+																		data-validation-allowing=" "
+																		data-validation-error-msg="Name is required"
+																		placeholder="Name" name="name" type="text" id=""
+																		value="{{tournament.name}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="game">Game:</label>
+																<div class="col-sm-8">
+																	<select class="form-control" name="game" id="game">
+																		<option value="limit" {{ "selected" if
+																			tournament.game=='limit' else "" }}>Limit
+																		</option>
+																		<option value="no_limit" {{ "selected" if
+																			tournament.game=='no_limit' else "" }}>No
+																			Limit</option>
+																		<option value="pot_limit" {{ "selected" if
+																			tournament.game=='pot_limit' else "" }}>Pot
+																			Limit</option>
+																	</select>
+																</div>
+															</div>
+															{% if not tournament %}
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="stacks">Stacks:</label>
+																<div class="col-sm-8">
+																	<select required="required" class="form-control"
+																		id="stacks" name="stacks">
+																		{% for item in stacks %}
+																		<option value="{{ item._id }}" {{ "selected" if
+																			item._id.equals(tournament.stacks) else ""
+																			}}>
+																			{{ item.minStack }}/{{ item.maxStack }}
+																		</option>
+																		{% endfor %}
+																	</select>
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="buy_in">Buy-in:</label>
+																<div class="col-sm-8">
+																	<input required="required" data-validation="number"
+																		class="form-control" placeholder="BuyIn"
+																		onchange="calculatFee()" name="buy_in"
+																		type="text" id="buy_in"
+																		value="{{tournament.buy_in}}">
+																</div>
+															</div>
+															{% endif %}
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="stacks_chips">Start Stacks Chips:</label>
+																<div class="col-sm-8">
+																	<input data-validation="number" class="form-control"
+																		placeholder="Stacks Chips" name="stacks_chips"
+																		type="text" id="stacks_chips"
+																		value="{{tournament.stacks_chips}}">
+																</div>
+															</div>
+															{% if not tournament %}
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="entry_fee">Entry Fee:</label>
+																<div class="col-sm-8">
+																	<input required="required"
+																		data-validation-allowing="float"
+																		data-validation="number" class="form-control"
+																		placeholder="Entry Fee" onchange="calculatFee()"
+																		name="entry_fee" type="text" id="entry_fee"
+																		value="{{tournament.entry_fee}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="fee">Fee:</label>
+																<div class="col-sm-8">
+																	<input required="required"
+																		class="form-control bg-light" placeholder="Fee"
+																		readonly="" name="fee" type="text" id="fee">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="isFreeRoll">Is FreeRoll:</label>
+																<div class="col-sm-8">
+																	<select class="form-control" name="isFreeRoll"
+																		id="isFreeRoll">
+																		<option value="false" {{ "selected" if
+																			tournament.isFreeRoll==false else "" }}>No
+																		</option>
+																		<option value="true" {{ "selected" if
+																			tournament.isFreeRoll==true else "" }}>Yes
+																		</option>
+																	</select>
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="pricePoolType">Price Pool Type:</label>
+																<div class="col-sm-8">
+																	<select class="form-control" name="pricePoolType"
+																		id="pricePoolType">
+																		<option value="custom" {{ "selected" if
+																			tournament.pricePoolType=="custom" else ""
+																			}}>Custom</option>
+																		<option value="percentage" {{ "selected" if
+																			tournament.pricePoolType=="percentage"
+																			else "" }}>Percentage</option>
+																	</select>
+																</div>
+															</div>
+															{% endif %}
+														</div>
+													</div>
+
+													<!-- Right Column -->
+													<div class="col-md-6">
+														<div class="card-body p-0">
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="breaks_time">Break Time [Minutes]:</label>
+																<div class="col-sm-8">
+																	<select required="required" data-validation="number"
+																		class="form-control" id="breaks_time"
+																		name="breaks_time">
+																		<option selected="selected" value="0">NO BREAKS
+																		</option>
+																		{% for item in minutes %}
+																		<option value="{{ item }}" {% if
+																			item==tournament.breaks_time %} selected {%
+																			endif %}>{{ item }}</option>
+																		{% endfor %}
+																	</select>
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="gameType">Game Type:</label>
+																<div class="col-sm-8">
+																	<select class="form-control" name="gameType"
+																		id="gameType">
+																		<option value="texas" {{ "selected" if
+																			tournament.gameType=='texas' else "" }}>
+																			Texas</option>
+																		<option value="omaha" {{ "selected" if
+																			tournament.gameType=='omaha' else "" }}>
+																			Omaha</option>
+																		<option value="PLO5" {{ "selected" if
+																			tournament.gameType=='PLO5' else "" }}>PLO5
+																		</option>
+																		<option value="PLO6" {{ "selected" if
+																			tournament.gameType=='PLO6' else "" }}>PLO6
+																		</option>
+																	</select>
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="game_speed">Game Speed:</label>
+																<div class="col-sm-8">
+																	<select class="form-control" name="game_speed"
+																		id="game_speed">
+																		<option value="regular" {{ "selected" if
+																			tournament.game_speed=='regular' else "" }}>
+																			Regular</option>
+																		<option value="turbo" {{ "selected" if
+																			tournament.game_speed=='turbo' else "" }}>
+																			Turbo</option>
+																		<option value="hyper_turbo" {{ "selected" if
+																			tournament.game_speed=='hyper_turbo' else ""
+																			}}>Hyper Turbo</option>
+																	</select>
+																</div>
+															</div>
+															{% if not tournament %}
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="isCashGame">Game Type:</label>
+																<div class="col-sm-8">
+																	<select class="form-control" name="isCashGame"
+																		id="type">
+																		<option value="true" {{ "selected" if
+																			tournament.isCashGame==true else "" }}>Cash
+																		</option>
+																		<option value="false" {{ "selected" if
+																			tournament.isCashGame==false else "" }}>
+																			Chips</option>
+																	</select>
+																</div>
+															</div>
+															{% endif %}
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="max_players">Maximum Players:</label>
+																<div class="col-sm-8">
+																	<select required="required" data-validation="number"
+																		class="form-control" id="max_players"
+																		name="max_players">
+																		{% for item in maxPlayers %}
+																		<option value="{{ item }}" {% if
+																			item==tournament.max_players %} selected {%
+																			endif %}>{{ item }}</option>
+																		{% endfor %}
+																	</select>
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="blindLevels">Blind Levels:</label>
+																<div class="col-sm-8">
+																	<select required="required" class="form-control"
+																		id="blindLevels" name="blindLevels">
+																		{% for item in blindLevels %}
+																		<option value="{{ item._id }}" {{ "selected" if
+																			item._id.equals(tournament.blindLevels)
+																			else "" }}>
+																			{{ item.blindLevelName }}
+																		</option>
+																		{% endfor %}
+																	</select>
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="blind_levels_rise_time">Blind Level Raise Time
+																	[Minutes]:</label>
+																<div class="col-sm-8">
+																	<select required="required" class="form-control"
+																		data-validation="number"
+																		id="blind_levels_rise_time"
+																		name="blind_levels_rise_time">
+																		<option selected="selected" value="">Select
+																			Raise Time</option>
+																		{% for item in minutes %}
+																		<option value="{{ item }}" {% if
+																			item==tournament.blind_levels_rise_time %}
+																			selected {% endif %}>{{ item }}</option>
+																		{% endfor %}
+																	</select>
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="description">Description:</label>
+																<div class="col-sm-8">
+																	<textarea required="required" class="form-control"
+																		data-validation="letternumeric"
+																		data-validation-allowing=" "
+																		data-validation-error-msg="Description is required"
+																		name="description"
+																		rows="3">{{tournament.description}}</textarea>
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+												<div class="row">
+													<div class="col-12 d-flex justify-content-start gap-2">
+														<input type="submit" class="btn btn-primary" value="Submit"
+															id="btnsubmit">
+														<a href="/sng-tournament" class="btn btn-secondary"
+															id="btncancel">Cancel</a>
+													</div>
+												</div>
+											</form>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- /Row -->
+			</div>
+		</section>
+
+		{% endblock %}
+
+		{% block Jscript %}
+
+		<script src="/vendors/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script>
+		<script src="/vendors/bootstrap-timepicker/bootstrap-clockpicker.min.js"></script>
+
+
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.5.1/moment.min.js"></script>
+
+
+
+		<script>
+			$(document).ready(function () {
+				var host = window.location.origin;
+			});
+			$.validate({
+				form: '#tableForm',
+				onSuccess: function ($form) {
+					$('#game').prop('disabled', false);
+					$('#btnsubmit').val('Please wait ...').attr('disabled', 'disabled');
+					$('#btncancel').hide();
+				}
+			});
+
+			$('#gameType').change(function () {
+				// alert( this.value );
+				if (this.value == "PLO5" || this.value == "PLO6") {
+					$('#game option[value="pot_limit"]').prop("selected", true);
+					$('#game').prop('disabled', true);
+				} else {
+					$('#game').prop('disabled', false);
+				}
+				let maxplayerHtml = ''
+				let plyerLength = 0
+				this.value == "PLO5" ? plyerLength = 7 : this.value == "PLO6" ? plyerLength = 6 : plyerLength = 8
+				for (let i = 0; i < plyerLength; i++) {
+					if (i < 2) {
+						continue
+					}
+					maxplayerHtml += "<option value=" + (i + 1) + ">" + (i + 1) + "</option>"
+				}
+				$("#max_players").html(maxplayerHtml)
+			});
+
+			$(function () {
+				// $("#buy_in_from").datepicker({dateFormat: 'yy-mm-dd'}).val();
+				// $("#date").datepicker({dateFormat: 'yy-mm-dd'}).val();
+				// let stacks = $('#stacks option:selected').text();
+				// minBuyIn(stacks);
+				$('#time').clockpicker({
+					autoclose: true
+				});
+
+				$("#buy_in_from").datepicker({
+					format: 'yyyy-mm-dd',
+					autoclose: true,
+					// endDate: 'today',
+				}).on('changeDate', function (selected) {
+					var startDate = new Date(selected.date.valueOf());
+					$('#date').datepicker('setStartDate', startDate);
+				}).on('clearDate', function (selected) {
+					$('#date').datepicker('setStartDate', null);
+				});
+				$("#date").datepicker({
+					format: 'yyyy-mm-dd',
+					autoclose: true,
+					// endDate: 'today',
+				}).on('changeDate', function (selected) {
+					var startDate = new Date(selected.date.valueOf());
+					$('#buy_in_from').datepicker('setStartDate', startDate);
+				}).on('clearDate', function (selected) {
+					$('#buy_in_from').datepicker('setStartDate', null);
+				});
+
+				/*$('#stacks').change(function() {
+					$('#stackId').val($(this).find(':selected').data('stack'));
+				});*/
+			});
+
+			function calculatFee() {
+				var buy_in = $('#buy_in').val();
+				var entry_fee = $('#entry_fee').val();
+
+				if (buy_in != '' && entry_fee != '') {
+					if ($.isNumeric(buy_in) && $.isNumeric(entry_fee)) {
+						var fee = parseFloat(buy_in) + parseFloat(entry_fee);
+						fee += ' (Buy-in : ' + buy_in + ' + ' + entry_fee + ' Entry Fee)';
+						$('#fee').val(fee);
+					} else {
+						// alert('Plese enter numeric value for buy-in and entry fee.');
+					}
+				}
+				/*if (buy_in != '' && entry_fee != '') {
+					if ($.isNumeric(buy_in) && $.isNumeric(entry_fee)) {
+						var feemain = parseFloat(buy_in) * (parseFloat(entry_fee) / 100);
+						var fee = parseFloat(buy_in) + parseFloat(feemain);
+						fee += ' (Buy-in : ' + buy_in + ' + ' + feemain + ' Entry Fee)';
+						$('#fee').val(fee);
+					} else {
+						// alert('Plese enter numeric value for buy-in and entry fee.');
+					}
+				}*/
+			}
+			function calculatOmhFee() {
+				var buy_in = $('#buy_in').val();
+				var entry_fee = $('#entry_fee').val();
+
+				if (buy_in != '' && entry_fee != '') {
+					if ($.isNumeric(buy_in) && $.isNumeric(entry_fee)) {
+						var feemain = parseFloat(buy_in) * (parseFloat(entry_fee) / 100);
+						var fee = parseFloat(buy_in) + parseFloat(feemain);
+						fee += ' (Buy-in : ' + buy_in + ' + ' + feemain + ' Entry Fee)';
+						$('#omh_fee').val(fee);
+					} else {
+						// alert('Plese enter numeric value for buy-in and entry fee.');
+					}
+				}
+			}
+
+			// function minBuyIn(stacks){
+			// 	var minStack =  stacks.split('/');	
+			// 	var minBuyIn = minStack[0] * 10 ;
+			// 	$.formUtils.addValidator({
+			// 	name : 'minBuyIn',
+			// 	validatorFunction :  function(value, $el, config, language, $form) {
+			// 		return minBuyIn <= value;
+			// 	},
+			// 	errorMessage : 'Minimum ' + minBuyIn +' Buy-In required.',
+			// 	errorMessageKey: 'badBuyIn'
+			// });
+			//     // Initiate form validation
+			//     $.validate();
+			// };
+
+			calculatOmhFee();
+
+			calculatFee();
+
+			// $('#stacks').change(function(){
+			// let stacks = $('#stacks option:selected').text();
+			// $('#buy_in').val('');
+			// minBuyIn(stacks);
+			// });
+
+		</script>
+
+		{% endblock %}

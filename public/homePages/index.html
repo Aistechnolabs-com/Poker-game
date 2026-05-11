@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta name="description" content="Macau" />
+		<title>Poker 3D</title>
+		<link rel="icon" href="html/img/favicon.ico" type="image/x-icon" />
+		<link href="html/css/bootstrap.min.css" rel="stylesheet">
+		<link rel="stylesheet" href="html/css/font-awesome.min.css">
+		<link href="html/css/style.css" rel="stylesheet">
+		<script type="text/javascript" src="html/js/jquery-1.9.1.min.js"></script>
+		<script type="text/javascript" src="html/js/bootstrap.min.js"></script>
+	</head>
+	<body>
+		<div class="container-fluid">
+			<div class="row">
+				<header class="header admin">
+					<div class="container">
+						<div class="col-xs-12 text-center"><a class="logo" href="index.html"><img src="html/img/Logo.png" /></a>
+						</div>
+					</div>
+				</header>
+				<div class="page-content">
+					<section class="navigation">
+						<nav class="navbar navbar-inverse">
+							<div class="container">
+								<div class="navbar-header">
+									<button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#myNavbar">
+									<span class="icon-bar"></span>
+									<span class="icon-bar"></span>
+									<span class="icon-bar"></span>
+									</button>
+									<a class="navbar-brand" href="javascript:void(0)">Navigtion</a>
+								</div>
+								<div class="collapse navbar-collapse" id="myNavbar">
+									<ul class="nav navbar-nav">
+										<li class="active"><a href="index.html">Home</a></li>
+										<li class=""><a href="getting-started.html">Getting Started</a></li>
+										<li class=""><a href="aboutus.html">About us</a></li>
+										<li class=""><a href="contact.html">Contact</a></li>
+									</ul>
+								</div>
+							</div>
+						</nav>
+					</section>
+					<section class="slider">
+						<div id="home-slider" class="carousel slide" data-ride="carousel">
+							<!-- Indicators -->
+							<ol class="carousel-indicators">
+								<li data-target="#carousel-example-generic" data-slide-to="0" class="active"></li>
+								<li data-target="#carousel-example-generic" data-slide-to="1" class=""></li>
+								<li data-target="#carousel-example-generic" data-slide-to="2" class=""></li>
+								<li data-target="#carousel-example-generic" data-slide-to="3" class=""></li>
+							</ol>
+							<!-- Wrapper for slides -->
+							<div class="carousel-inner">
+								<div class="item active">
+									<img src="html/img/S-1.jpg">
+								</div>
+								<div class="item">
+									<img src="html/img/S-3.jpg">
+								</div>
+								<div class="item">
+									<img src="html/img/S-4.png">
+								</div>
+							</div>
+							<!-- Controls -->
+							<a class="left carousel-control" href="javascript:void(0)" role="button" data-slide="prev">
+								<span class="glyphicon glyphicon-chevron-left"></span>
+							</a>
+							<a class="right carousel-control" href="javascript:void(0)" role="button" data-slide="next">
+								<span class="glyphicon glyphicon-chevron-right"></span>
+							</a>
+						</div> <!-- Carousel -->
+					</section>
+					<section class="getting-started">
+						<div class="container">
+							<div class="col-sm-12">
+								<div class="col-sm-4 "><div class="row"><img src="html/img/promotion.jpg"><img src="html/img/promotion1.jpg"></div></div>
+								<div class="col-sm-3  gs-number">
+									<div class="detail"><img src="html/img/1.png"><a href="javascript:void(0)">sign up</a></div>
+								</div>
+								<div class="col-sm-3  gs-number">
+									<div class="detail"><img src="html/img/2.png"><a href="javascript:void(0)">Login</a></div>
+								</div>
+								<div class="col-sm-3  gs-number">
+									<div class="detail"><img src="html/img/3.png"><a href="play-game.html">Play</a></div>
+								</div>
+							</div>
+						</div>
+					</section>
+				</div>
+				<footer>
+					<div class="container">
+						<div class="col-sm-12">
+							<div class="col-sm-4 all-right">
+								<div class="row"><img src="html/img/Logo-footer.png">
+									<p>All Rights reserved, 2024</p>
+								</div>
+							</div>
+							<div class="col-sm-8">
+								<div class="row">
+									<div class="col-sm-12 ">
+										<div class="row">
+											<div class="col-sm-4 link">
+												<div class="row">
+													<ul>
+														<li><a href="aboutus.html">About Us</a></li>
+														<li><a href="privacy-policy.html">Privacy Policy</a></li>
+													</ul>
+												</div>
+											</div>
+											<div class="col-sm-8 saftey">
+												<div class="col-sm-12">
+													<ul class="app-icon">
+														<li><a target="_blank" href="webgl/"><i class="fa fa-windows" aria-hidden="true"></i></a></li>
+													</ul>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</footer>
+			</div>
+		</div>
+		<script>
+			$('.carousel-control.left').click(function() {
+				$('#home-slider').carousel('prev');
+			});
+
+			$('.carousel-control.right').click(function() {
+				$('#home-slider').carousel('next');
+			});
+		</script>
+	</body>
+</html>

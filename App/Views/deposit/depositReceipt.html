@@ -1,0 +1,382 @@
+{% extends "partition/layout.html" %}
+<style>
+  .box {
+    box-shadow: none !important;
+  }
+</style>
+{% block body %}
+
+<!-- Main Content -->
+<div class="content-wrapper">
+  <div class="container-xxl flex-grow-1 container-p-y">
+    <!-- Title -->
+    <h4 class="fw-bold py-3 mb-4">
+      <span class="text-muted fw-light">Dashboard /</span> Deposit Receipt
+    </h4>
+    <!-- /Title -->
+    {% include "partition/notification.html" %}
+    <!-- Row -->
+    <section class="content">
+      <div class="row">
+        <div class="col-sm-12">
+          <div class="card">
+            <div class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+              <h4 class="mb-0">Deposit Receipts</h4>
+            </div>
+            <div class="card-body pt-3">
+              <div class="table-wrap">
+                <div class="card-datatable table-responsive text-nowrap">
+                  <table id="myTable" class="datatables-users table table-hover border-top">
+                    <thead>
+                      <tr>
+                        <th>UID</th>
+                        <th>Username</th>
+                        <th>Deposit Receipt</th>
+                        <th>Deposit Amount</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<section class="content">
+  <!-- Row -->
+  <div class="row">
+    <!-- /.modal -->
+    <div
+      id="responsive-modal"
+      class="modal fade"
+      tabindex="-1"
+      role="dialog"
+      aria-labelledby="myModalLabel"
+      aria-hidden="true"
+      style="display: none;"
+    >
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Player Information</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body" id="contentBody">
+            <div class="row">
+              <div class="col-md-12">
+                <div class="box-body box-profile">
+                  <img
+                    class="profile-user-img img-responsive img-circle"
+                    src="/profile/user.png"
+                    alt="User profile picture"
+                  />
+
+                  <h3 class="profile-username text-center" id="show-email"></h3>
+                  <button
+                    type="button"
+                    class="btn btn-block btn-success .btn-lg"
+                  >
+                    Chips: <span id="show-chips"></span>
+                  </button>
+                </div>
+                <!-- /.box-body -->
+              </div>
+              <div class="col-md-6">
+                <div class="card mb-4">
+                  <div class="card-header border-bottom">
+                    <span>{{ player.device_Id }}</span>
+                    <h3 class="m-0">Player Details</h3>
+                  </div>
+                  <div class="box-body box-profile">
+                    <ul class="list-group list-group-flush">
+                      <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <b>First Name</b>
+                        <a id="show-firstname"></a>
+                      </li>
+                      <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <b>Last Name</b>
+                        <a id="show-lastname"></a>
+                      </li>
+                      <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <b>Gender</b>
+                        <a id="show-gender"></a>
+                      </li>
+                      <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <b>Mobile</b>
+                        <a id="show-mobile"></a>
+                      </li>
+                      <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <b>Registered Date</b>
+                        <a id="show-reDate"></a>
+                      </li>
+                    </ul>
+                  </div>
+                  <!-- /.box-body -->
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="card mb-4">
+                  <div class="card-header border-bottom">
+                    <h3 class="m-0">Player Bank Details</h3>
+                  </div>
+                  <!-- /.box-header -->
+                  <div class="card-body pt-3">
+                    <strong>
+                      <i class="fa fa-university" aria-hidden="true"></i> Bank
+                      Name</strong
+                    >
+                    <p class="text-muted mb-3" id="show-bank_name"></p>
+
+                    <strong>
+                      <i class="fa fa-circle-o margin-r-5"></i> Account
+                      Number</strong
+                    >
+
+                    <p class="text-muted mb-3" id="show-accountNumber"></p>
+
+                    <strong>
+                      <i class="fa fa-circle-o margin-r-5"></i> Account
+                      Type</strong
+                    >
+
+                    <p class="text-muted mb-3" id="show-accountType"></p>
+
+                    <strong>
+                      <i class="fa fa-circle-o margin-r-5"></i> CPF</strong
+                    >
+
+                    <p class="text-muted mb-3" id="show-CPF"></p>
+
+                    <strong>
+                      <i class="fa fa-circle-o margin-r-5"></i>Account Agency
+                      Number</strong
+                    >
+
+                    <p class="text-muted mb-0" id="show-agency"></p>
+
+                  </div>
+                  <!-- /.box-body -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Button trigger modal -->
+  </div>
+  <!-- /Row -->
+</section>
+
+{% endblock %} {% block Jscript %}
+<!-- <script src="https://code.jquery.com/jquery-3.3.1.js"></script> -->
+<!-- <script src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script> -->
+<script src="https://cdn.datatables.net/buttons/1.5.2/js/dataTables.buttons.min.js"></script>
+<!-- <script src="https://cdn.datatables.net/buttons/1.5.2/js/buttons.flash.min.js"></script> -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/vfs_fonts.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.5.2/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.5.2/js/buttons.print.min.js"></script>
+<script>
+  $(document).ready(function () {
+    var host = window.location.origin;
+    $('#myTable').DataTable({
+      dom: 'Blfrtip',
+      buttons: ['copy', 'csv', 'excel', 'pdf', 'print'],
+      processing: true,
+      serverSide: true,
+      ordering: false,
+      autoWidth: false,
+      pageLength: 10,
+      searching: false,
+      ajax: host + '/getDepositReceipt',
+      columns: [
+        {
+          data: 'playerId.uniqId',
+        },
+        {
+          data: 'playerId.username',
+        },
+        {
+          data: 'depositReceipt',
+          render: function (data, type, row) {
+            if (row.receipt == '') {
+              return 'No Receipt';
+            } else {
+              return (
+              '<a href="  ' + host +
+              row.receipt +
+              '" target="_blank"><button type="button" title="view Receipt" class="btn btn-primary btn-sm ">view receipt</button></a>'
+            ); 
+            }
+          },
+        },
+        {
+          data: 'depositAmount',
+        },
+        {
+          data: 'action',
+          render: function (data, type, row) {
+            if (row.action == false) {
+               return `
+                <div class="dropdown">
+                  <button type="button" class="btn p-0 table-action-btn" type="button"><i class="bx bx-dots-vertical-rounded"></i></button>
+                  <div class="dropdown-menu">
+                    <a class="dropdown-item response" href="javascript:void(0);" id="${row._id}"><i class="bx bx-check me-1 text-success"></i> Approve</a>
+                    <a class="dropdown-item deniedresponse" href="javascript:void(0);" id="${row._id}"><i class="bx bx-x me-1 text-danger"></i> Deny</a>
+                  </div>
+                </div>
+               `; 
+            } else {
+              return '<span class="badge bg-label-success">Done</span>';
+            }
+          },
+        },
+      ],
+    });
+
+    $(function () {
+      'use strict';
+
+      var SweetAlert = function () {};
+
+      (SweetAlert.prototype.init = function () {
+        $('body').on('click', '.accountinfo', function (e) {
+          var id = $(this).attr('id');
+          var response = $(this).attr('accountinfo');
+          var thisElement = this;
+          $.ajax({
+            type: 'post',
+            url: host + '/player/account_info/',
+            data: { id: id },
+            success: function (response) {
+              if (response.status == 'success') {
+                for (let key in response.result) {
+                  if ($('#show-' + key).length) {
+                    $('#show-' + key).html(response.result[key]);
+                  }
+                }
+                $('#responsive-modal').modal('show');
+              }
+            },
+            error: function (resultData) {
+              alert('fail');
+            },
+          });
+        });
+
+        //Parameter
+        $('body').on('click', '.response', function (e) {
+          var id = $(this).attr('id');
+          console.log('id: ', id);
+          var response = $(this).attr('response');
+          var thisElement = this;
+          swal(
+            {
+              title: 'Are you sure?',
+              text: 'You will not be able to Revert this Action!',
+              type: 'warning',
+              showCancelButton: true,
+              confirmButtonColor: '#e69a2a',
+              confirmButtonText: 'Yes,do it!',
+              cancelButtonText: 'No, cancel it!',
+              closeOnConfirm: false,
+              closeOnCancel: false,
+              closeOnClickOutside: false,
+              showLoaderOnConfirm: true
+            },
+            function (isConfirm) {
+              if (isConfirm) {
+                $.ajax({
+                  type: 'POST',
+                  url: host + '/depositAction',
+                  data: {
+                    id: id,
+                    flag: 1,
+                  },
+                  success: function (resultData) {
+                    console.log(resultData);
+                    if (resultData.success == 'success') {
+                      $(thisElement).parent().parent().hide(700);
+                      swal('Done', resultData.message, 'success');
+                      $('.confirm').click(function(){
+                       window.location.reload();
+                      })
+                    } else if (resultData.fail == 'fail') {
+                      swal('Alert', resultData.message, 'error');
+                    }
+                  },
+                });
+              } else {
+                swal('Cancelled', 'Something went wrong', 'error');
+              }
+            }
+          );
+          return false;
+        });
+
+        $('body').on('click', '.deniedresponse', function (e) {
+          var id = $(this).attr('id');
+          console.log('id: ', id);
+          var response = $(this).attr('deniedresponse');
+          var thisElement = this;
+          swal(
+            {
+              title: 'Are you sure?',
+              text: 'You will not be able to Revert this Action!',
+              type: 'warning',
+              showCancelButton: true,
+              confirmButtonColor: '#e69a2a',
+              confirmButtonText: 'Yes,do it!',
+              cancelButtonText: 'No, cancel it!',
+              closeOnConfirm: false,
+              closeOnCancel: false,
+            },
+            function (isConfirm) {
+              if (isConfirm) {
+                $.ajax({
+                  type: 'POST',
+                  url: host + '/depositAction',
+                  data: {
+                    id: id,
+                    flag: 2,
+                  },
+                  success: function (resultData) {
+                    console.log(resultData);
+                    if (resultData.success == 'success') {
+                      $(thisElement).parent().parent().hide(700);
+                      swal('Done', resultData.message, 'success');
+                      //   window.location.reload();
+                    } else {
+                      swal('Alert', 'Something went wrong.', 'error');
+                    }
+                  },
+                });
+              } else {
+                swal('Cancelled', 'Something went wrong', 'error');
+              }
+            }
+          );
+          return false;
+        });
+      }),
+        ($.SweetAlert = new SweetAlert()),
+        ($.SweetAlert.Constructor = SweetAlert);
+
+      $.SweetAlert.init();
+    });
+  });
+</script>
+{% endblock %}

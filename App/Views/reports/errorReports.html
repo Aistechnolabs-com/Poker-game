@@ -1,0 +1,202 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+
+		<!-- Title -->
+		<h4 class="fw-bold py-3 mb-4">
+			<span class="text-muted fw-light">Dashboard /</span> Error Reports
+		</h4>
+		<!-- /Title -->
+		{% include "partition/notification.html" %}
+		<!-- Row -->
+		<section class="content">
+			<div class="row">
+				<div class="col-sm-12">
+					<div class="card">
+						<div class="card-header border-bottom">
+							<div class="row g-3 align-items-end">
+								<!-- Date Range -->
+								<div class="col-md-3">
+									<label class="form-label">Date Range</label>
+									<div class="input-group input-group-merge" style="cursor: pointer;">
+										<input type="text" class="form-control" id="reservation" name="range"
+											placeholder="Select Range" readonly style="cursor: pointer">
+									</div>
+									<input type="hidden" name="role" id="role" value="{{Agent.role}}">
+								</div>
+
+								<!-- Total Balance -->
+								<div class="col-md-3">
+									<label class="form-label">Total Balance:</label>
+									<input type="text" class="form-control fw-bold text-primary" id="total_balance"
+										value="0.00" readonly>
+								</div>
+
+								<!-- Submit Button -->
+								<div class="col-3 mt-3 text-end">
+									<label class="form-label d-block">&nbsp;</label>
+									<button id="submit" class="btn btn-primary">
+										<i class="bx bx-filter-alt me-1"></i> Filter Results
+									</button>
+								</div>
+							</div>
+						</div>
+						<div class="">
+							<div class="card-body pt-3">
+								<div class="table-wrap">
+									<div class="card-datatable table-responsive text-nowrap">
+										<input type="hidden" id="gameType" name="gameType">
+										<table id="myTable" class="datatables-users table table-hover border-top">
+											<thead>
+												<tr>
+													<th>Date & Time</th>
+													<th>Room Id</th>
+													<th>Game Number</th>
+													<th>Game Total Chips</th>
+													<th>Total Pot</th>
+													<th>Rake Percenage</th>
+													<th>Remark</th>
+												</tr>
+											</thead>
+											<tbody></tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+
+	{% endblock %}
+	{% block Jscript %}
+
+
+
+	<script>
+		$(document).ready(function () {
+			let role = $('#role').val()
+			var host = window.location.origin;
+			$('#myTable').dataTable({
+				"ordering": false,
+				"autoWidth": false,
+				"oLanguage": {
+					"sSearch": "Game Number",
+					"sEmptyTable": "No data available"
+				},
+			});
+			today = new Date();
+			today.setHours(0, 0, 0, 0);
+			var start = moment().subtract(29, 'days');
+			var end = moment();
+			$('#reservation').daterangepicker({
+				locale: {
+					format: "YYYY/MM/DD"
+				},
+				startDate: today,
+				endDate: today,
+				ranges: {
+					'Today': [moment(), moment()],
+					'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+					'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+					'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+					'This Month': [moment().startOf('month'), moment().endOf('month')],
+					'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+				}
+			});
+			$('body').on('click', '#submit', function () {
+				$('#myTable').dataTable().fnDestroy();
+				var dateRange = $('#reservation').val().split(' - ');
+				let startDate = new Date(dateRange[0]);
+				let endDate = new Date(dateRange[1]);
+				startDate.setHours(6, 30, 0, 0);
+				endDate.setDate(endDate.getDate() + 1);
+				endDate.setHours(6, 29, 59, 999);
+				$('#myTable').DataTable({
+					"oLanguage": {
+						"sSearch": "Game Number"
+					},
+					"processing": true,
+					"serverSide": true,
+					"searching": true,
+					"ordering": false,
+					"autoWidth": false,
+					"pageLength": 100,
+					"ajax": {
+						"type": "GET",
+						"url": host + "/errorReports/getData?startDate=" + startDate + "&endDate=" + endDate,
+						"dataSrc": function (json) {
+							console.log(json)
+							if (json.total_balance) {
+								$('#total_balance').val(parseFloat(json.total_balance).toFixed(2));
+							} else {
+								$('#total_balance').val('0.00');
+							}
+							return json.data;
+						}
+					},
+					"columns": [
+						{
+							"data": "createdAt",
+							render: function (data, type, row) {
+								let dt = new Date(row.createdAt);
+								let date = dt.getDate();
+								let month = parseInt(dt.getMonth() + 1);
+								let year = dt.getFullYear();
+								let hours = dt.getHours();
+								let minutes = dt.getMinutes();
+								let ampm = hours >= 12
+									? 'pm'
+									: 'am';
+								hours = hours % 12;
+								hours = hours
+									? hours
+									: 12;
+								minutes = minutes < 10
+									? '0' + minutes
+									: minutes;
+								let createdAt = year + '/' + month + '/' + date + ' ' + hours + ':' + minutes + ' ' + ampm;
+								return createdAt;
+							}
+						}, { "data": "roomId" }, {
+							"data": "gameNumber",
+							render: function (data, type, row) {
+								return row.gameNumber = row.gameNumber
+									? role == "admin" ? '<a id="' + row.gameId + '" href="/game/allGameHistory/' + row.gameId + '">' + row.gameNumber + '</a>' : '<a>' + row.gameNumber + '</a>'
+									: "-"
+							}
+						},
+						{
+							"data": "_id",
+							render: function (data, type, row) {
+								return row.gameTotalChips = row.gameTotalChips != undefined
+									? row.gameTotalChips < 0 ? "<p style='color:red;'>" + parseFloat(row.gameTotalChips).toFixed(2) + "</p>" : "<p style='color:green;'>" + parseFloat(row.gameTotalChips).toFixed(2) + "</p>"
+									: "-";
+							}
+						},
+
+						{ "data": "pot" },
+						{
+							"data": "rakePercenage", render: function (data, type, row) {
+								return row.remark = row.remark ? row.remark : "-"
+							}
+						}
+					]
+				});
+
+			});
+		});
+	</script>
+	</script>
+	{#
+	<script type="text/javascript" src="https://cdn.datatables.net/buttons/1.5.2/js/dataTables.buttons.min.js"></script>
+	<script type="text/javascript" src="https://cdn.datatables.net/buttons/1.5.2/js/buttons.flash.min.js"></script>
+	<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+	<script type="text/javascript" src="https://cdn.datatables.net/buttons/1.5.2/js/buttons.html5.min.js"></script> #}
+	{% endblock %}

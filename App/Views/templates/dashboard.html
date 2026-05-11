@@ -1,0 +1,469 @@
+{% extends "partition/layout.html" %}
+
+
+{% block body %}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+	<h4 class="fw-bold py-3 mb-2 dashboard-header-title">
+		<span class="text-muted fw-light">Dashboard </span>
+	</h4>
+
+	<!-- /Title -->
+	{% include "partition/notification.html" %}
+	<!-- Row -->
+
+	<!-- /Main Content -->
+	<section class="content">
+		<div class="row">
+			<!-- 1. Congratulations Card -->
+			<div class="col-12 col-lg-8 mb-4 order-lg-1">
+				<div class="congrats-card card h-100">
+					<div class="congrats-card-inner">
+						<div class="congrats-card-body">
+							<h5 class="congrats-card-title">Congratulations {{user.name}}! 🎉</h5>
+							<p class="congrats-card-text">
+								A great day to manage your gaming empire! 🚀<br>
+								Monitor your real-time player activity and platform growth below.
+							</p>
+						</div>
+						<div class="congrats-card-image">
+							<img src="/sneat/assets/images/cards/illustration-john-light.png" id="john-illustration"
+								alt="John illustration" />
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- 2. Online / Played -->
+			<div class="col-12 col-lg-4 mb-2 order-lg-2">
+				<div class="row">
+					<div class="col-6 mb-2">
+						<div class="card h-100">
+							<div class="card-body">
+								<div class="card-title d-flex align-items-start justify-content-between">
+									<div class="avatar flex-shrink-0">
+										<span class="avatar-initial rounded bg-label-success">
+											<i class="bx bx-pulse"></i>
+										</span>
+									</div>
+								</div>
+								<span class="fw-semibold d-block mb-1">Online</span>
+								<h3 class="card-title mb-2">{{totalOnlinePlayers}}</h3>
+								<small class="text-success fw-semibold"><i class="bx bx-up-arrow-alt"></i> Live</small>
+							</div>
+						</div>
+					</div>
+					<div class="col-6 mb-2">
+						<div class="card h-100">
+							<div class="card-body">
+								<div class="card-title d-flex align-items-start justify-content-between">
+									<div class="avatar flex-shrink-0">
+										<span class="avatar-initial rounded bg-label-info">
+											<i class="bx bx-game"></i>
+										</span>
+									</div>
+								</div>
+								<span class="fw-semibold d-block mb-1">Played</span>
+								<h3 class="card-title mb-2">{{totalGamePlayed}}</h3>
+								<small class="text-success fw-semibold"><i class="bx bx-up-arrow-alt"></i>Game
+									Played</small>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- 6. Latest Game History -->
+			<div class="col-12 col-lg-8 mb-4 order-lg-5">
+				<div class="card h-100">
+					<div class="card-header d-flex justify-content-between align-items-center">
+						<h5 class="card-title mb-0">Latest Game History</h5>
+					</div>
+					<div class="card-body p-0">
+						<div class="table-responsive">
+							<table class="table table-hover no-margin w-100" id="myTable">
+								<thead>
+									<tr>
+										<th>Game Number</th>
+										<th>Small Blind</th>
+										<th>Big Blind</th>
+										<th>Status</th>
+										<th>Pot</th>
+									</tr>
+								</thead>
+								<tbody></tbody>
+							</table>
+						</div>
+					</div>
+					<div class="card-footer border-top d-flex justify-content-center align-items-center gap-2 py-3">
+						<a href="/game" class="btn btn-outline-primary px-4">View All History</a>
+						<a href="/dashboard/graph" target="_blank" class="btn btn-outline-primary px-4">View
+							Monthly Graph</a>
+					</div>
+				</div>
+			</div>
+
+			<!-- 4. Active / Total -->
+			<div class="col-12 col-lg-4 mb-2 order-lg-4">
+				<div class="row">
+					<div class="col-6 mb-2">
+						<div class="card h-100">
+							<div class="card-body">
+								<div class="card-title d-flex align-items-start justify-content-between">
+									<div class="avatar flex-shrink-0">
+										<span class="avatar-initial rounded bg-label-success"><i
+												class="bx bx-joystick"></i></span>
+									</div>
+								</div>
+								<span class="fw-semibold d-block mb-1">Active</span>
+								<h3 class="card-title mb-2">{{totalRunningGame}}/{{totalPlayingPly}}</h3>
+								<small class="text-success fw-semibold">Running Game/Players</small>
+							</div>
+						</div>
+					</div>
+					<div class="col-6 mb-2">
+						<div class="card h-100">
+							<div class="card-body">
+								<div class="card-title d-flex align-items-start justify-content-between">
+									<div class="avatar flex-shrink-0">
+										<span class="avatar-initial rounded bg-label-warning"><i
+												class="bx bx-group"></i></span>
+									</div>
+								</div>
+								<span class="fw-semibold d-block mb-1">Total</span>
+								<h3 class="card-title mb-2">{{toalPlayer}}</h3>
+								<small class="text-secondary fw-semibold">Total Players</small>
+							</div>
+						</div>
+					</div>
+					<div class="col-12 mb-2">
+						<div class="card h-100">
+							<div class="card-header d-flex align-items-start justify-content-between pb-0">
+								<div class="card-title mb-0">
+									<h5 class="m-0 me-2">Game Usage</h5>
+								</div>
+							</div>
+							<div class="card-body">
+								<div class="d-flex justify-content-between align-items-center mb-3">
+									<div class="d-flex flex-column align-items-start gap-1">
+										<h2 class="mb-2 totalPlayer">0</h2>
+										<span class="fs-sm text-muted">Total Players</span>
+									</div>
+									<div id="gameUsagesWrap" class="game-usage-wrap">
+										<canvas id="gameUsages" height="130" width="130"></canvas>
+									</div>
+								</div>
+								<ul class="order-list p-0 m-0">
+									<li class="order-item">
+										<div class="order-icon bg-label-success">
+											<i class="bx bxl-android"></i>
+										</div>
+										<div
+											class="order-meta d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
+											<div class="me-2">
+												<h4 class="mb-0">Android</h4>
+												<small class="text-muted">Mobile Players</small>
+											</div>
+											<div class="user-progress text-success fw-bold">
+												<span class="chartAndroid">0</span>
+											</div>
+										</div>
+									</li>
+									<li class="order-item">
+										<div class="order-icon bg-label-info">
+											<i class="bx bxl-apple"></i>
+										</div>
+										<div
+											class="order-meta d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
+											<div class="me-2">
+												<h4 class="mb-0">IOS</h4>
+												<small class="text-muted">Apple Users</small>
+											</div>
+											<div class="user-progress text-info fw-bold">
+												<span class="chartIos">0</span>
+											</div>
+										</div>
+									</li>
+									<li class="order-item">
+										<div class="order-icon bg-label-primary">
+											<i class="bx bx-globe"></i>
+										</div>
+										<div
+											class="order-meta d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
+											<div class="me-2">
+												<h4 class="mb-0">Web</h4>
+												<small class="text-muted">Desktop / Other</small>
+											</div>
+											<div class="user-progress text-primary fw-bold">
+												<span class="chartOther">0</span>
+											</div>
+										</div>
+									</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- 3. Latest Players -->
+			<div class="col-12 col-lg-8 mb-2 order-lg-3">
+				<div class="card h-100">
+					<div class="card-header d-flex justify-content-between align-items-center">
+						<h5 class="card-title mb-0">Latest Players</h5>
+						<div class="card-tools">
+							<span class="badge bg-label-danger">{{latestPalyer.length}} New Players</span>
+						</div>
+					</div>
+					<div class="card-body">
+						<ul class="users-list clearfix">
+							{%for player in latestPalyer %}
+							<li>
+								<img src="dist/img/user.png" alt="User Image" width="30" height="30"
+									class="rounded-circle mb-2">
+								<a class="users-list-name text-primary" href="#">{{player.username}}</a>
+								<span class="users-list-date text-muted users-list-date-sm">{{player.createdAtFormated}}</span>
+							</li>
+							{%endfor%}
+						</ul>
+					</div>
+					<div class="card-footer d-flex justify-content-center align-items-center border-top py-3">
+						<a href="/player" class="btn btn-outline-primary px-4">View All Users</a>
+					</div>
+				</div>
+			</div>
+
+			<!-- 7. Top Players -->
+			<div class="col-12 col-lg-4 mb-2 order-lg-7">
+				<div class="card h-100">
+					<div class="card-header d-flex justify-content-between align-items-center border-bottom">
+						<h5 class="card-title mb-0">Top Players</h5>
+					</div>
+					<div class="card-body p-0">
+						<ul class="products-list product-list-in-card list-unstyled">
+							{% for player in topPlayers %}
+							<li class="item d-flex align-items-center p-3 border-bottom">
+								<div class="product-img me-3">
+									<img src="/dist/img/logo.png" alt="Product Image" width="40" class="rounded">
+								</div>
+								<div class="product-info flex-grow-1">
+									<a href="javascript:void(0)"
+										class="product-title text-primary text-decoration-none fw-bold d-flex justify-content-between">
+										{{player.username}}
+										<span class="badge bg-label-warning">{{player.chips}}</span>
+									</a>
+									<span class="product-description text-muted d-block mt-1 product-desc-sm">
+										{{player.chips}} Chips
+									</span>
+								</div>
+							</li>
+							{% endfor%}
+						</ul>
+					</div>
+					<div class="card-footer d-flex justify-content-center align-items-center border-top py-3">
+						<a href="/player" class="btn btn-outline-primary px-4">View All Players</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	{% endblock %}
+
+
+
+
+	{% block Jscript %}
+	<script>
+		$(document).ready(function () {
+
+			var host = window.location.origin;
+
+			$('#myTable').DataTable({
+				"scrollX": true,
+				"lengthChange": false,
+				"searching": false,
+				"ajax": host + "/game/history",
+				"columns": [
+					{ "data": "gameNumber" },
+					{ "data": "smallBlind" },
+					{ "data": "bigBlind" },
+					{ "data": "status" },
+					{ "data": "pot" }
+				]
+			});
+
+
+
+			// Platform Chart
+
+			if ($('#gameUsages').length > 0) {
+				$.ajax({
+					type: 'GET',
+					url: host + "/dashboardChart/getGameUsageChart",
+					success: function (res) {
+					},
+					complete: function (data) {
+
+						var pieChartCanvas = $('#gameUsages').get(0).getContext('2d');
+
+						let webCount = 0;
+						let androidCount = 0;
+						let iosCount = 0;
+						console.log(data.responseJSON.webCount);
+						if (data.responseJSON.android.length > 0) { androidCount = data.responseJSON.android[0].count };
+						if (data.responseJSON.ios.length > 0) { iosCount = data.responseJSON.ios[0].count };
+						if (data.responseJSON.webCount.length > 0) {
+							webCount = data.responseJSON.webCount.reduce((partial_sum, a) => {
+								return partial_sum + a.count;
+							}, 0)
+						};
+
+						$('.chartAndroid').html(" " + androidCount);
+						$('.chartIos').html(" " + iosCount);
+						$('.chartOther').html(" " + webCount);
+						let totalPlayer = androidCount + iosCount + webCount;
+						$('.totalPlayer').html(" " + totalPlayer);
+
+						var config = {
+							type: 'doughnut',
+							data: {
+								datasets: [{
+									data: [
+										androidCount,
+										iosCount,
+										webCount,
+									],
+									backgroundColor: [
+										"#71DD37", // Success/Android
+										"#00e5ff", // Info/IOS
+										"#1A73E8", // Primary/Web
+									],
+									borderWidth: 0
+								}],
+								labels: [
+									'Android',
+									'IOS',
+									'Other'
+								]
+							},
+							options: {
+								cutoutPercentage: 80,
+								responsive: true,
+								maintainAspectRatio: false,
+								legend: {
+									display: false,
+								},
+								animation: {
+									animateRotate: true,
+									animateScale: false
+								},
+								tooltips: {
+									enabled: true,
+									callbacks: {
+										label: function (tooltipItem, data) {
+											var label = data.labels[tooltipItem.index] || '';
+											if (label) {
+												label += ': ';
+											}
+											label += data.datasets[0].data[tooltipItem.index];
+											return label;
+										}
+									}
+								}
+							}
+						};
+
+						var myDoughnutChart = new Chart(pieChartCanvas, config);
+
+
+					}
+				})
+			}
+
+
+
+
+
+
+			// Monthly Activity Chart
+			if ($('#activityChart').length > 0) {
+				$.ajax({
+					type: 'GET',
+					url: host + "/dashboardChart/getMonthlyPlayedGameChart",
+					success: function (res) {
+						var ctx = document.getElementById('activityChart').getContext('2d');
+						var gradient = ctx.createLinearGradient(0, 0, 0, 400);
+						gradient.addColorStop(0, 'rgba(26, 115, 232, 0.2)');
+						gradient.addColorStop(1, 'rgba(26, 115, 232, 0)');
+
+						new Chart(ctx, {
+							type: 'line',
+							data: {
+								labels: res.dateArray,
+								datasets: [{
+									label: 'Games Played',
+									data: res.dailyGamePlayedArray,
+									borderColor: '#1A73E8',
+									backgroundColor: gradient,
+									borderWidth: 3,
+									pointRadius: 2,
+									pointBackgroundColor: '#1A73E8',
+									pointBorderColor: '#fff',
+									fill: true,
+									tension: 0.4
+								}]
+							},
+							options: {
+								responsive: true,
+								maintainAspectRatio: false,
+								legend: { display: false },
+								scales: {
+									xAxes: [{ gridLines: { display: false }, ticks: { fontSize: 11, fontColor: '#2c3e50' } }],
+									yAxes: [{ gridLines: { borderDash: [5, 5], color: '#eaeaef', drawBorder: false }, ticks: { beginAtZero: true, fontSize: 11, fontColor: '#2c3e50', maxTicksLimit: 5 } }]
+								},
+								tooltips: {
+									mode: 'index',
+									intersect: false,
+									backgroundColor: '#fff',
+									titleFontColor: '#566a7f',
+									bodyFontColor: '#566a7f',
+									borderColor: '#eaeaef',
+									borderWidth: 1,
+									xPadding: 15,
+									yPadding: 15,
+									displayColors: false
+								}
+							}
+						});
+					}
+				});
+			}
+
+			// Theme-aware John illustration
+			function updateJohnIllustration() {
+				const img = document.getElementById('john-illustration');
+				if (!img) return;
+				const isDark = document.body.classList.contains('dark-theme');
+				img.src = isDark
+					? '/sneat/assets/images/cards/illustration-john-dark.png'
+					: '/sneat/assets/images/cards/illustration-john-light.png';
+			}
+
+			// Initial call
+			updateJohnIllustration();
+
+			// Listen for theme toggle click
+			const themeToggleBtn = document.getElementById('theme-toggle');
+			if (themeToggleBtn) {
+				themeToggleBtn.addEventListener('click', function () {
+					// Delay slightly to allow the body class to be toggled
+					setTimeout(updateJohnIllustration, 10);
+				});
+			}
+		});
+
+
+	</script>
+
+	{% endblock %}

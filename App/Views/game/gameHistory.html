@@ -1,0 +1,708 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-fluid flex-grow-1 container-p-y">
+
+		<!-- Title & Header -->
+		<!-- Game Profile Header Card -->
+		<div class="card mb-4 border-0 shadow-sm overflow-hidden"
+			style="background: linear-gradient(135deg, rgba(105, 108, 255, 0.05) 0%, rgba(105, 108, 255, 0) 100%);">
+			<div class="card-body py-4">
+				<div class="d-flex align-items-center gap-2">
+					<div class="avatar avatar-xl me-3">
+						<span class="avatar-initial rounded bg-label-primary shadow-sm">
+							<i class="bx bx-joystick fs-1"></i>
+						</span>
+					</div>
+					<div class="d-flex flex-column justify-content-center">
+						<h3 class="mb-1 fw-bold text-primary">Game #{{games.gameNumber}}</h3>
+						<div class="d-flex align-items-center gap-3">
+							<span class="text-muted small"><i
+									class='bx bx-calendar me-1'></i>{{gameDates.createdAt}}</span>
+							<span
+								class="badge {% if games.status == 'Finished' %}bg-label-success{% else %}bg-label-warning{% endif %} rounded-pill px-3">
+								{{games.status}}
+							</span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- /Title -->
+
+		{% include "partition/notification.html" %}
+
+		<!-- Game Overview Cards -->
+		<div class="row mb-4">
+			<!-- Game Info Card -->
+			<div class="col-lg-3 col-md-6 col-12 mb-4">
+				<div class="card h-100 shadow-sm border-0">
+					<div class="card-body">
+						<div class="card-title d-flex align-items-start justify-content-between mb-3">
+							<div class="avatar flex-shrink-0">
+								<span class="avatar-initial rounded bg-label-primary">
+									<i class="bx bx-calendar fs-4"></i>
+								</span>
+							</div>
+						</div>
+						<span class="fw-semibold d-block mb-1 text-muted">Game Date</span>
+						<h4 class="card-title mb-2 fw-bold text-heading">{{gameDates.createdAt}}</h4>
+						<small class="text-primary fw-semibold"><i class="bx bx-calendar-check"></i> Live Date</small>
+					</div>
+				</div>
+			</div>
+
+			<!-- Blinds Card -->
+			<div class="col-lg-3 col-md-6 col-12 mb-4">
+				<div class="card h-100 shadow-sm border-0">
+					<div class="card-body">
+						<div class="card-title d-flex align-items-start justify-content-between mb-3">
+							<div class="avatar flex-shrink-0">
+								<span class="avatar-initial rounded bg-label-info">
+									<i class="bx bx-bullseye fs-4"></i>
+								</span>
+							</div>
+						</div>
+						<span class="fw-semibold d-block mb-1 text-muted">Blinds (SB/BB)</span>
+						<h4 class="card-title mb-2 fw-bold text-heading">{{games.smallBlind}} / {{games.bigBlind}}</h4>
+						<small class="text-info fw-semibold"><i class="bx bx-target-lock"></i> SB / BB</small>
+					</div>
+				</div>
+			</div>
+
+			<!-- Status & Pot Card -->
+			<div class="col-lg-3 col-md-6 col-12 mb-4">
+				<div class="card h-100 shadow-sm border-0">
+					<div class="card-body">
+						<div class="card-title d-flex align-items-start justify-content-between mb-3">
+							<div class="avatar flex-shrink-0">
+								<span class="avatar-initial rounded bg-label-success">
+									<i class="bx bx-dollar-circle fs-4"></i>
+								</span>
+							</div>
+						</div>
+						<span class="fw-semibold d-block mb-1 text-muted">Status / Pot</span>
+						<h4 class="card-title mb-2 fw-bold text-heading">{{games.pot}}</h4>
+						<small class="text-success fw-semibold"><i class="bx bx-check-circle"></i>
+							{{games.status}}</small>
+					</div>
+				</div>
+			</div>
+
+			<!-- Duration Card -->
+			<div class="col-lg-3 col-md-6 col-12 mb-4">
+				<div class="card h-100 shadow-sm border-0">
+					<div class="card-body">
+						<div class="card-title d-flex align-items-start justify-content-between mb-3">
+							<div class="avatar flex-shrink-0">
+								<span class="avatar-initial rounded bg-label-warning">
+									<i class="bx bx-time fs-4"></i>
+								</span>
+							</div>
+						</div>
+						<span class="fw-semibold d-block mb-1 text-muted">Duration</span>
+						<h4 class="card-title mb-2 fw-bold text-heading">{{gameDates.gameDuration}} <small
+								class="text-muted">mins</small></h4>
+						<small class="text-warning fw-semibold"><i class="bx bx-timer"></i> End:
+							{{gameDates.updatedAt}}</small>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- /Game Overview Cards -->
+
+		<!-- Player Section -->
+		<div class="card mb-4 shadow-sm border-0">
+			<div class="card-header d-flex justify-content-between align-items-center bg-transparent py-3 gap-2">
+				<div class="d-flex align-items-center gap-1">
+					<div class="d-flex align-items-center gap-1">
+						<i class="bx bx-user me-2 text-primary"></i>
+						<h5 class="mb-0 fw-bold">Players</h5>
+					</div>
+					<span class="badge bg-label-secondary">Total: {{players.length}}</span>
+				</div>
+			</div>
+			<div class="table-responsive text-nowrap">
+				<table class="table table-hover border-top">
+					<thead class="table-light">
+						<tr>
+							<th class="fw-bold">Player Name</th>
+							<th class="fw-bold">Chips</th>
+							<th class="fw-bold text-center">Status</th>
+							<th class="fw-bold">Player Cards</th>
+						</tr>
+					</thead>
+					<tbody class="table-border-bottom-0">
+						{% if players.length==0 %}
+						<tr>
+							<td colspan="4" class="text-center py-4 text-muted small">No Player data Available</td>
+						</tr>
+						{% else %}
+						{% for player in players %}
+						<tr>
+							<td>
+								<div class="d-flex align-items-center">
+									<div class="avatar avatar-xs me-2">
+										<span class="avatar-initial rounded-circle bg-label-primary">{{
+											player.playerName[0]|upper }}</span>
+									</div>
+									<div>
+										<span class="fw-semibold d-block text-heading">{{ player.playerName }}</span>
+										{% if player.uniqId %}
+										<small class="text-muted">{{player.uniqId}}</small>
+										{% endif %}
+									</div>
+								</div>
+							</td>
+							<td><span class="fw-bold text-dark">{{ player.chips }}</span></td>
+							<td class="text-center">
+								<span
+									class="badge {% if player.status == 'Active' %}bg-label-success{% else %}bg-label-secondary{% endif %} rounded-pill">
+									{{ player.status }}
+								</span>
+							</td>
+							<td>
+								<div class="poker-cards-container">
+									{{ player.cards|safe }}
+								</div>
+							</td>
+						</tr>
+						{% endfor %}
+						{% endif %}
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<!-- Board Section -->
+		<div class="card mb-4 shadow-sm border-0">
+			<div class="card-header bg-transparent py-3 d-flex align-items-center gap-1">
+				<div class="d-flex align-items-center gap-1">
+					<i class="bx bx-layout me-2 text-info"></i>
+					<h5 class="mb-0 fw-bold">Board Cards</h5>
+				</div>
+			</div>
+			<div class="card-body">
+				<div class="d-flex flex-wrap gap-3 p-4 bg-label-secondary rounded justify-content-center">
+					{% if games.board.length==0 %}
+					<div class="text-muted small py-2 w-100 text-center">No board cards available</div>
+					{% else %}
+					{% for game in games.board %}
+					<div class="board-card-item">
+						{{ game|safe }}
+					</div>
+					{% endfor %}
+					{% endif %}
+				</div>
+			</div>
+		</div>
+
+		<!-- Winner Section -->
+		<div class="card mb-4 shadow-sm border-0">
+			<div class="card-header bg-transparent py-3 d-flex align-items-center gap-1">
+				<div class="d-flex align-items-center gap-1">
+					<i class="bx bx-trophy me-2 text-warning"></i>
+					<h5 class="mb-0 fw-bold">Winners</h5>
+				</div>
+			</div>
+			<div class="table-responsive text-nowrap">
+				<table class="table table-hover border-top">
+					<thead class="table-light">
+						<tr>
+							<th class="fw-bold">Winner Name</th>
+							<th class="fw-bold">Chips Won</th>
+							<th class="fw-bold">Winning Type</th>
+							<th class="fw-bold">Best Hand</th>
+						</tr>
+					</thead>
+					<tbody class="table-border-bottom-0">
+						{% if winners.length==0 %}
+						<tr>
+							<td colspan="4" class="text-center py-4 text-muted small">No Winner data Available</td>
+						</tr>
+						{% else %}
+						{% for winner in winners %}
+						<tr>
+							<td>
+								<div class="d-flex align-items-center">
+									<div class="avatar avatar-xs me-2">
+										<span class="avatar-initial rounded-circle bg-label-warning text-white"><i
+												class="bx bx-crown"></i></span>
+									</div>
+									<div>
+										<span class="fw-bold text-primary">{{ winner.playerName }}</span>
+										{% if winner.uniqId %}
+										<small class="text-muted d-block">{{winner.uniqId}}</small>
+										{% endif %}
+									</div>
+								</div>
+							</td>
+							<td><span class="text-success fw-bold fs-5">+{{ winner.chips }}</span></td>
+							<td><span class="badge bg-label-info">{{ winner.winningType }}</span></td>
+							<td>
+								<div class="poker-cards-container winner-cards">
+									{{ winner.bestCards|safe }}
+								</div>
+							</td>
+						</tr>
+						{% endfor %}
+						{% endif %}
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<!-- Admin Sections -->
+		{% if Agent.role=='admin' %}
+
+		<!-- Action History Accordion -->
+		<div class="card mb-4 shadow-sm border-0 overflow-hidden accordion-item">
+			<div class="card-header border-bottom bg-transparent py-3 toggle-collapse cursor-pointer"
+				data-target="#collapseHistory">
+				<div class="d-flex align-items-center justify-content-between w-100">
+					<div class="d-flex align-items-center gap-1">
+						<i class="bx bx-history me-2 text-secondary"></i>
+						<h5 class="mb-0 fw-bold">Game Action History</h5>
+					</div>
+					<button type="button"
+						class="btn btn-sm btn-icon btn-label-primary rounded-pill accordion-btn transition-all">
+						<i class="bx bx-chevron-down fs-4 transition-all"></i>
+					</button>
+				</div>
+			</div>
+			<div class="custom-collapse" id="collapseHistory" style="display: none;">
+				<div class="card-datatable table-responsive p-3">
+					<table id="actionHistoryTable" class="table table-hover border rounded">
+						<thead class="table-light text-nowrap">
+							<tr>
+								<th>Player</th>
+								<th>Bet</th>
+								<th>Total Bet</th>
+								<th>Total Pot</th>
+								<th class="text-center">Action</th>
+								<th>Remaining</th>
+								<th class="text-center">Round</th>
+								<th class="text-center">Board Cards</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% for history in historys %}
+							<tr>
+								<td class="fw-medium text-nowrap text-heading">{{ history.playerName }}</td>
+								<td>{{ (history.betAmount).toFixed(2) }}</td>
+								<td>
+									{% if history.totalBetAmount !="-" %}
+									{{ (history.totalBetAmount).toFixed(2) }}
+									{% else %}
+									{{ history.totalBetAmount }}
+									{% endif %}
+								</td>
+								<td class="fw-bold text-dark">{{ history.totalPotValue }}</td>
+								<td class="text-center">
+									{% if history.playerAction == '0' %}<span
+										class="badge bg-label-info">SmallBlind</span>
+									{% elif history.playerAction == '1' %}<span
+										class="badge bg-label-info">BigBlind</span>
+									{% elif history.playerAction == '2' %}<span
+										class="badge bg-label-secondary">Check</span>
+									{% elif history.playerAction == '3' %}<span
+										class="badge bg-label-primary">Bet</span>
+									{% elif history.playerAction == '4' %}<span
+										class="badge bg-label-primary">Call</span>
+									{% elif history.playerAction == '6' %}<span
+										class="badge bg-label-danger">Fold</span>
+									{% elif history.playerAction == '8' %}<span
+										class="badge bg-label-warning">AllIn</span>
+									{% elif history.playerAction == '9' %}<span
+										class="badge bg-label-info">Straddle</span>
+									{% elif history.playerAction == '10' %}<span
+										class="badge bg-label-dark">Revert</span>
+									{% endif %}
+								</td>
+								<td>{{ history.remaining }}</td>
+								<td class="text-center"><span class="badge rounded-pill bg-label-secondary">{{
+										history.gameRound }}</span></td>
+								<td class="text-center">
+									<div class="history-board-cards">
+										{% for boardCard in history.boardCard %}
+										<div class="history-card-item">
+											{{boardCard |safe}}
+										</div>
+										{% endfor %}
+									</div>
+								</td>
+							</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+
+		<!-- Distribution Accordion -->
+		<div class="card mb-4 shadow-sm border-0 overflow-hidden accordion-item">
+			<div class="card-header border-bottom bg-transparent py-3 toggle-collapse cursor-pointer"
+				data-target="#collapseDistribution">
+				<div class="d-flex align-items-center justify-content-between w-100">
+					<div class="d-flex align-items-center gap-1">
+						<i class="bx bx-transfer me-2 text-success"></i>
+						<h5 class="mb-0 fw-bold">Distribution Details</h5>
+					</div>
+					<button type="button"
+						class="btn btn-sm btn-icon btn-label-success rounded-pill accordion-btn transition-all">
+						<i class="bx bx-chevron-down fs-4 transition-all"></i>
+					</button>
+				</div>
+			</div>
+			<div class="custom-collapse" id="collapseDistribution" style="none" style="display: none;">
+				<div class="table-responsive p-3">
+					<table class="table table-hover border rounded">
+						<thead class="table-light">
+							<tr>
+								<th>Type</th>
+								<th>Action</th>
+								<th>Movement</th>
+								<th>Chips</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% for data in distribution %}
+							<tr>
+								<td class="fw-medium text-heading">{{ data.name }}</td>
+								<td>{{ data.action }}</td>
+								<td>
+									{% if data.type == 'Deposit' %}
+									<span class="badge bg-label-success text-uppercase">{{ data.type }}</span>
+									{% else %}
+									<span class="badge bg-label-danger text-uppercase">{{ data.type }}</span>
+									{% endif %}
+								</td>
+								<td class="fw-bold">
+									{% if data.type == 'Deposit' %}
+									<span class="text-success">+{{ (data.chips).toFixed(2) }}</span>
+									{% else %}
+									<span class="text-danger">-{{ (data.chips).toFixed(2) }}</span>
+									{% endif %}
+								</td>
+							</tr>
+							{% endfor %}
+						</tbody>
+						<tfoot class="table-light fw-bold">
+							<tr>
+								<td colspan="3" class="text-end px-4">Total Remaining Chips:</td>
+								<td class="text-primary fs-5 px-3">{{remaining_Chips}}</td>
+							</tr>
+						</tfoot>
+					</table>
+				</div>
+			</div>
+		</div>
+
+		<!-- Rake Distribution Accordion -->
+		<div class="card mb-4 shadow-sm border-0 overflow-hidden accordion-item">
+			<div class="card-header border-bottom bg-transparent py-3 toggle-collapse cursor-pointer"
+				data-target="#collapseRake">
+				<div class="d-flex align-items-center justify-content-between w-100">
+					<div class="d-flex align-items-center gap-1">
+						<i class="bx bx-pie-chart-alt me-2 text-danger"></i>
+						<h5 class="mb-0 fw-bold">Rake Distribution</h5>
+					</div>
+					<button type="button"
+						class="btn btn-sm btn-icon btn-label-danger rounded-pill accordion-btn transition-all">
+						<i class="bx bx-chevron-down fs-4 transition-all"></i>
+					</button>
+				</div>
+			</div>
+			<div class="custom-collapse" id="collapseRake" style="display: none;">
+				<div class="card-datatable table-responsive p-3">
+					<table id="rakeTable" class="table table-hover border rounded">
+						<thead class="table-light text-nowrap">
+							<tr>
+								<th>Player Name</th>
+								<th>Bet Amount</th>
+								<th>Total Rake
+									{% if games.rakeDistribution.length %}
+									<span class="badge bg-label-secondary ms-1">
+										{% if games.rakeCap[0].totalRackOfGame %}
+										@ {{games.rakeCap[0].totalRackOfGame}} {% if games.adminExtraRakePercentage > 0
+										%} + {{games.adminExtraRakePercentage}}%{% endif %}
+										{% else %}
+										{{games.rakePercenage}}% {% if games.adminExtraRakePercentage > 0 %} +
+										{{games.adminExtraRakePercentage}}%{% endif %}
+										{% endif %}
+									</span>
+									{% endif %}
+								</th>
+								{% for agents in AgentsRole %}
+								<th>{{agents.role|capitalize}}</th>
+								{% endfor %}
+							</tr>
+						</thead>
+						<tbody>
+							{% for rack in RackDeduction %}
+							<tr>
+								<td class="fw-medium text-heading">{{ rack.playerName }}</td>
+								<td>{{ rack.bets }}</td>
+								<td class="text-danger fw-bold">{{ rack.plrRake }}</td>
+								{% for agents in AgentsRole %}
+								{% set flag = true %}
+								{% for agentRake in rack.agentRake %}
+								{% if agentRake.role == agents.role %}
+								{% set flag = false %}
+								<td>
+									<div class="d-flex flex-column">
+										<span class="text-nowrap fw-bold text-dark">{{agentRake.rackTo}}</span>
+										<small class="text-muted">({{agentRake.rackPercent}}%) -
+											{{agentRake.name}}</small>
+									</div>
+								</td>
+								{% endif %}
+								{% endfor %}
+								{% if flag == true %}
+								<td>-</td>
+								{% endif %}
+								{% endfor %}
+							</tr>
+							{% endfor %}
+						</tbody>
+						<tfoot class="table-light fw-bold text-nowrap">
+							<tr>
+								<td>TOTAL</td>
+								<td class="text-primary">{{totalBet}}</td>
+								<td class="text-danger">{{totalRakes}}</td>
+								{% for agents in AgentsRole %}
+								<td></td>
+								{% endfor %}
+							</tr>
+						</tfoot>
+					</table>
+				</div>
+			</div>
+		</div>
+
+		{% endif %}
+
+	</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+	$(document).ready(function () {
+		// Enhanced Collapse Toggle for Accordion Cards
+		$('.toggle-collapse').on('click', function (e) {
+			e.preventDefault();
+			var target = $(this).attr('data-target');
+			var $target = $(target);
+			var $btn = $(this).find('.accordion-btn');
+			var $icon = $(this).find('i.bx-chevron-down');
+
+			if ($target.is(':visible')) {
+				$target.slideUp(350);
+				$icon.css('transform', 'rotate(0deg)');
+				$(this).closest('.accordion-item').removeClass('expanded-card');
+			} else {
+				$target.slideDown(350);
+				$icon.css('transform', 'rotate(180deg)');
+				$(this).closest('.accordion-item').addClass('expanded-card');
+			}
+		});
+
+		// Initialize DataTables for Admin Sections
+		if ($('#actionHistoryTable').length) {
+			$('#actionHistoryTable').DataTable({
+				"pageLength": 10,
+				"ordering": false,
+				"autoWidth": false,
+				"dom": '<"row mx-0"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row mx-0 text-center"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>'
+			});
+		}
+
+		if ($('#rakeTable').length) {
+			$('#rakeTable').DataTable({
+				"pageLength": 10,
+				"ordering": false,
+				"autoWidth": false,
+				"dom": '<"row mx-0"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row mx-0 text-center"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>'
+			});
+		}
+	});
+</script>
+<style>
+	.cursor-pointer {
+		cursor: pointer;
+	}
+
+	.transition-all {
+		transition: all 0.3s ease;
+	}
+
+	/* Mobile Portrait Grid Fix */
+	@media (max-width: 767px) {
+		.col-md-6 {
+			width: 100% !important;
+		}
+	}
+
+	/* Summary Cards Layout Fix */
+	.card-body {
+		padding: 1.25rem !important;
+	}
+
+	.content-left {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.avatar {
+		width: 42px !important;
+		height: 42px !important;
+		display: flex !important;
+		align-items: center !important;
+		justify-content: center !important;
+		flex-shrink: 0;
+	}
+
+	.avatar i {
+		font-size: 1.5rem !important;
+		line-height: 1 !important;
+	}
+
+	/* Premium Card Styling */
+	.accordion-item {
+		border: 1px solid rgba(67, 89, 113, 0.12) !important;
+		margin-bottom: 1rem;
+		border-radius: 0.5rem !important;
+	}
+
+	.expanded-card {
+		border-color: rgba(105, 108, 255, 0.3) !important;
+		box-shadow: 0 4px 12px rgba(105, 108, 255, 0.1) !important;
+	}
+
+	.accordion-btn {
+		width: 32px !important;
+		height: 32px !important;
+		display: flex !important;
+		align-items: center !important;
+		justify-content: center !important;
+		padding: 0 !important;
+		box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+	}
+
+	.text-heading {
+		color: #566a7f;
+	}
+
+	.dark-theme .text-heading {
+		color: #cbcbe2;
+	}
+
+	/* Card Animations */
+	.poker-cards-container {
+		display: flex;
+		gap: 4px;
+		align-items: center;
+	}
+
+	.poker-cards-container img {
+		height: 42px;
+		width: auto;
+		border-radius: 4px;
+		box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+		transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+	}
+
+	.poker-cards-container img:hover {
+		transform: scale(1.15) translateY(-5px);
+		z-index: 5;
+		box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+	}
+
+	/* Winner Card Special Animation */
+	.winner-cards img {
+		border: 1px solid rgba(255, 171, 0, 0.2);
+	}
+
+	.winner-cards img:hover {
+		transform: scale(1.3) translateY(-8px) rotate(2deg);
+		box-shadow: 0 12px 25px rgba(255, 171, 0, 0.3);
+		border-color: #ffab00;
+	}
+
+	.board-card-item img {
+		height: 65px;
+		width: auto;
+		border-radius: 6px;
+		box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+		transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+	}
+
+	.board-card-item img:hover {
+		transform: translateY(-8px) scale(1.05);
+		box-shadow: 0 12px 20px rgba(0, 0, 0, 0.2);
+	}
+
+	/* History Board Cards */
+	.history-board-cards {
+		display: flex;
+		gap: 6px;
+		justify-content: center;
+		padding: 4px 0;
+	}
+
+	.history-card-item img {
+		height: 48px;
+		width: auto;
+		border-radius: 4px;
+		box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+		transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+	}
+
+	.history-card-item img:hover {
+		transform: scale(1.4);
+		z-index: 10;
+		position: relative;
+		box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+	}
+
+	.custom-collapse {
+		transition: all 0.3s ease;
+	}
+
+	/* Avatar & Badge Design Tokens */
+	.bg-label-primary {
+		background-color: rgba(105, 108, 255, 0.12) !important;
+		color: #696cff !important;
+	}
+
+	.bg-label-success {
+		background-color: rgba(113, 221, 55, 0.12) !important;
+		color: #71dd37 !important;
+	}
+
+	.bg-label-info {
+		background-color: rgba(3, 195, 236, 0.12) !important;
+		color: #03c3ec !important;
+	}
+
+	.bg-label-warning {
+		background-color: rgba(255, 171, 0, 0.12) !important;
+		color: #ffab00 !important;
+	}
+
+	.bg-label-danger {
+		background-color: rgba(255, 62, 29, 0.12) !important;
+		color: #ff3e1d !important;
+	}
+
+	.bg-label-secondary {
+		background-color: rgba(133, 146, 163, 0.12) !important;
+		color: #8592a3 !important;
+	}
+</style>
+{% endblock %}

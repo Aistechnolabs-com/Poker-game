@@ -1,0 +1,169 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<!-- Content wrapper -->
+<div class="content-wrapper">
+  <!-- Content -->
+  <div class="container-xxl flex-grow-1 container-p-y">
+    <h4 class="fw-bold py-3 mb-4">
+      <span class="text-muted fw-light">Player Management /</span>
+      {% if player %} Edit Player {% else %} Add Player {% endif %}
+    </h4>
+
+    {% include "partition/notification.html" %}
+
+    <div class="row">
+      <div class="col-12">
+        <div class="card mb-4">
+          <h5 class="card-header border-bottom mb-4">
+            {% if player %} Edit Player {% else %} Add Player {% endif %}
+          </h5>
+
+          <div class="card-body">
+            <form method="POST" action="{% if player %}/playerEdit/{{player._id}}{% else %}/addPlayer{% endif %}"
+              name="adduser">
+              <input type="hidden" id="agentrole" name="agentrole" value="{{Agent.role}}">
+
+              <div class="row">
+                <!-- Left Column -->
+                <div class="col-md-6">
+                  <!-- Username -->
+                  <div class="mb-3">
+                    <label class="form-label" for="username">Username</label>
+                    <input type="text" class="form-control" id="username" placeholder="Enter username" required
+                      name="username" value="{{player.username}}" data-validation="length alphanumeric"
+                      data-validation-length="" data-validation-error-msg="Username is required"
+                      onkeyup="return forceLower(this);">
+                  </div>
+
+                  <!-- Password -->
+                  <div class="mb-3">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="text" class="form-control" id="password" placeholder="Enter password" name="password"
+                      data-validation="length" data-validation-length="min6" {% if player %} data-minlength="0"
+                      value="{{player.password}}" {% else %} data-minlength="6" {% endif %}>
+                  </div>
+
+                  <!-- Firstname -->
+                  <div class="mb-3">
+                    <label class="form-label" for="firstname">Firstname</label>
+                    <input type="text" class="form-control" id="firstname" placeholder="Enter firstname" required
+                      name="firstname" value="{{player.firstname}}" data-validation="length alphanumeric"
+                      data-validation-error-msg="Firstname is required">
+                  </div>
+
+                  <!-- Lastname -->
+                  <div class="mb-3">
+                    <label class="form-label" for="lastname">Lastname</label>
+                    <input type="text" class="form-control" id="lastname" placeholder="Enter lastname" required
+                      name="lastname" value="{{player.lastname}}" data-validation="length alphanumeric"
+                      data-validation-error-msg="Lastname is required">
+                  </div>
+
+                  <!-- Email -->
+                  <div class="mb-3">
+                    <label class="form-label" for="email">Email</label>
+                    <input type="email" class="form-control" id="email" placeholder="Enter email" {{ "readonly disabled"
+                      if player else "" }} required name="email" value="{{player.email}}" data-validation="email">
+                  </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="col-md-6">
+                  <!-- Mobile -->
+                  <div class="mb-3">
+                    <label class="form-label" for="mobile">Mobile</label>
+                    <input type="number" class="form-control" id="mobile" placeholder="Enter mobile" required
+                      name="mobile" value="{{player.mobile}}">
+                  </div>
+
+                  <!-- Gender -->
+                  <div class="mb-3">
+                    <label class="form-label" for="gender">Gender</label>
+                    <select class="form-control" name="gender" id="gender">
+                      <option value="Male" {{ "selected" if player.gender=='Male' else "" }}>Male</option>
+                      <option value="Female" {{ "selected" if player.gender=='Female' else "" }}>Female</option>
+                    </select>
+                  </div>
+
+                  <!-- Super Player (Admin Only) -->
+                  {% if Agent.role == 'admin' and session.isSuperAdmin == true %}
+                  <div class="mb-3">
+                    <label class="form-label" for="isSuperPlayer">Super Player</label>
+                    <select class="form-control" name="isSuperPlayer" id="isSuperPlayer">
+                      <option value="false" {{ "selected" if player.isSuperPlayer==false else "" }}>No</option>
+                      <option value="true" {{ "selected" if player.isSuperPlayer==true else "" }}>Yes</option>
+                    </select>
+                  </div>
+                  {% else %}
+                  <div style="display: none;">
+                    <select name="isSuperPlayer" id="isSuperPlayer">
+                      <option value="false" {{ "selected" if player.isSuperPlayer==false else "" }}>No</option>
+                      <option value="true" {{ "selected" if player.isSuperPlayer==true else "" }}>Yes</option>
+                    </select>
+                  </div>
+                  {% endif %}
+
+                  <!-- Assign Agent (Admin Only) -->
+                  {% if Agent.role == 'admin' %}
+                  <div class="mb-3">
+                    <label class="form-label" for="agentId">Assign Agent</label>
+                    <select class="form-control" name="agentId" id="agentId">
+                      <option value="admin" {% if player.agentId=='admin' or not player.agentId %} selected {% endif %}>
+                        admin</option>
+                      {% for item in agentData %}
+                      <option value="{{ item._id }}" {% if item._id==player.agentId %} selected {% endif %}>{{
+                        item.username }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  {% endif %}
+
+                  <!-- Bank Account -->
+                  <div class="mb-3">
+                    <label class="form-label" for="accountNumber">Bank Account</label>
+                    <input type="text" class="form-control" id="accountNumber" placeholder="Enter Bank Account" required
+                      name="accountNumber" value="{{player.accountNumber}}" data-validation="length alphanumeric"
+                      data-validation-error-msg="Bank Account is required">
+                  </div>
+
+                  <!-- Is Bot (Hidden) -->
+                  <div style="display:none;">
+                    <select name="bot" id="bot">
+                      <option value="false" {{ "selected" if player.isBot==false else "" }}>No</option>
+                      <option value="true" {{ "selected" if player.isBot==true else "" }}>Yes</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="mt-4 border-top pt-4 text-end">
+                <button type="submit" class="btn me-2 btn-primary">Submit</button>
+                <a href="{% if Agent.role == 'admin' %}/allplayers{% else %}/player{% endif %}"
+                  class="btn btn-outline-secondary btn-secondary">Cancel</a>
+              </div>
+
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- / Content wrapper -->
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+  $(document).ready(function () {
+    var host = window.location.origin;
+  });
+
+  function forceLower(strInput) {
+    strInput.value = strInput.value.toLowerCase();
+  }
+</script>
+{% endblock %}

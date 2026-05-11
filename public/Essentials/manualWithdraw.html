@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poker 3D - Withdraw</title>
+<link rel="stylesheet" type="text/css" href="css/bootstrap.min.css">
+<link rel="stylesheet" type="text/css" href="css/font-awesome.min.css">
+<link rel="stylesheet" type="text/css" href="css/style.css">
+<link rel="shortcut icon" href="/dist/img/favicon.ico">
+
+<style>
+	#loading {
+    background: url('img/loading.gif') no-repeat center center;
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    z-index: 9999999;
+}
+</style>
+<body>
+<section>
+	<div class="account-overview">
+		<div class="container-fluid">
+			<div class="row">
+				<div class="col-md-12">
+					<h2 class="page-title">Withdraw</h2>
+					<a href="index.html" class="back_btn"><i class="fa fa fa-angle-left"></i>Back</a>
+					<div class="row" style="margin-top: 57px;">
+						<div class="col-md-12">
+							<form id="myForm">
+								<!-- <div class="col-md-3">
+
+								</div> -->
+								<div class="form-group col-md-12">
+									<div class="row">
+										<label class="col-sm-2 col-form-label">Withdraw Dollar:</label>
+										<div class="col-sm-3">
+											<input type="number" id="withdrawAmount" class="form-control" placeholder="Enter Withdraw Dollar" min="1" onkeypress="return (event.charCode == 8 || event.charCode == 0 || event.charCode == 13) ? null : event.charCode >= 48 && event.charCode <= 57">
+										</div>
+										<label class="col-sm-2 col-form-label">Withdraw Address:</label>
+										<div class="col-sm-3">
+											<input type="text" id="withdrawAddress" class="form-control" placeholder="Enter Withdraw Address">
+										</div>
+										<div class="col-sm-2">
+											<button type="button" onclick="handleSubmit()" class="btn-comn coin_withdraw_btn p-lr-15">Withdraw</button>
+										</div>
+									</div>									
+								</div>
+								<div class="form-group col-md-12">
+									<div class="row deposite_currency_list">
+									</div>
+									<!-- <div class="row">
+										<label class="col-sm-3 col-form-label">Upload Image:</label>
+										<div class="col-sm-9">
+											<input type="file" onchange="encodeImageToBase64(this)" class="filestyle" data-icon="false">
+										</div>
+									</div>	 -->								
+								</div>
+								<div class="form-group">
+									<div class="row">
+										<div id="loading"class="col-md-6 pt-2">
+										</div>
+									</div>
+								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- Modal -->
+<div id="requst_change" class="modal fade" role="dialog">
+  <div class="modal-dialog custm_modal">
+    <!-- Modal content-->
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">Request to change</h4>
+      </div>
+      <div class="modal-body">
+      	<form>
+      		<div class="form-group row">
+      			<label class="col-sm-2 col-form-label">Title:</label>
+      			<div class="col-sm-10">
+			      <input type="text" class="form-control" placeholder="Enter Title">
+			    </div>
+      		</div>
+      		<div class="form-group row">
+      			<label class="col-sm-2 col-form-label">Description:</label>
+      			<div class="col-sm-10">
+      				<textarea class="form-control" rows="2" placeholder="Enter Description"></textarea>
+			    </div>
+      		</div>
+      		<div class="form-group row">
+      			<label class="col-sm-2 col-form-label">Your Id:</label>
+      			<div class="col-sm-10">
+			      <input type="text" class="form-control">
+			    </div>
+      		</div>
+      		<div class="form-group row">
+      			<label class="col-sm-2 col-form-label">&nbsp;</label>
+      			<div class="col-sm-10">
+			      <button type="button" class="btn-comn p-lr-15">Submit</button>
+			      <button type="button" class="btn-comn p-lr-15">Cancel</button>
+			    </div>
+      		</div>
+      	</form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/jquery-3.2.1.min.js"></script>
+<script src="js/bootstrap.min.js"></script>
+<script src="js/sweetalert.min.js"></script>
+
+<script>
+	$(document).ready(function () {
+		$('#loading').hide();
+		const host = window.location.origin;
+		$.ajax({
+			type: 'GET',
+			xhrFields: { withCredentials: true },
+			url: host + '/getCoins',
+			success: function (resultData) {
+				console.log(resultData);
+				if (resultData.success == 'success') {
+					let currencyHTML = "";
+					for (let i = 0; i < resultData.currencyDetail.length; i++) {
+						const element = resultData.currencyDetail[i];
+						element.currency_name = element.currency_name.toLowerCase()
+						currencyHTML =  currencyHTML + `<div class="col-md-2">
+							<a href="javascript:void(0);" class="depo">
+								<input type="hidden" id="${element.currency_name}" value="${element._id}" hidden>
+								<input type="radio" name="payment_type" class="check_dep payment_type" value="${element.currency_name}">
+								<div class="pay-box" for="radio1">
+									${element.currency_name}
+									<div class="g2a-pay">										
+										<img src="${host}/coins/${element.currency_name}.svg" alt="${element.currency_name}" height="40" width="40">
+									</div>
+								</div>
+							</a>
+						</div>`
+					}
+					$('.deposite_currency_list').html(currencyHTML); // update the HTML here
+				} else if (resultData.fail == 'fail') { }
+			},
+		});
+	});
+
+	function handleSubmit() {
+		$(".coin_withdraw_btn").attr('disabled', true);
+		$('#loading').show();
+		// alert("call")
+		const host = window.location.origin;
+		const withdrawAmount = $("#withdrawAmount").val()
+		const walletsAddress = $("#withdrawAddress").val()
+		const currencyType = $('input[name="payment_type"]:checked').val();
+		const currency_id = $(`#${currencyType}`).val();
+		console.log(currencyType, currency_id);
+		if (withdrawAmount <= 0 ) {
+			$(".coin_withdraw_btn").attr('disabled', false);
+			$('#loading').hide();
+			swal('Alert', "Please enter valid amount", 'error');
+			return;
+		} else if (currencyType == undefined || currencyType == " " || currencyType == null || currency_id == undefined ) {
+			$(".coin_withdraw_btn").attr('disabled', false);
+			$('#loading').hide();
+			swal('Alert', "Please select coin", 'error');
+			return;
+		} else if (walletsAddress == undefined || walletsAddress == " " || walletsAddress == null ) {
+			$(".coin_withdraw_btn").attr('disabled', false);
+			$('#loading').hide();
+			swal('Alert', "Please enter valid address", 'error');
+			return;
+		}
+
+		// document.getElementById("submit").disabled = true;
+		document.getElementById("myForm").reset();
+		$.ajax({
+			type: 'POST',
+			xhrFields: { withCredentials: true },
+			url: host + '/withdrawRequest',
+			data: {
+				amount: withdrawAmount,
+				currency_id: currency_id,
+				system_name: currencyType,
+				address: walletsAddress,
+			},
+			success: function (resultData) {
+            console.log(resultData);
+			$(".coin_withdraw_btn").attr("disabled", false);
+          	$("#loading").hide();
+            if (resultData.status == "success") {
+              //   $(thisElement).parent().parent().hide(700);
+              swal("Done!", resultData.message, "success");
+              setTimeout(function () {
+                window.location = "cryptoWithdraw.html";
+              }, 2000);
+            } else if (resultData.status == "error") {
+              swal("Alert", resultData.message, "error");
+            }
+          },
+		});
+	}
+
+</script>
+</body>
+
+</html>

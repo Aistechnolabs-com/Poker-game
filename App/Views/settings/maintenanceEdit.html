@@ -1,0 +1,172 @@
+{% extends "partition/layout.html" %}
+
+
+{% block body %}
+
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+
+		<!-- Title -->
+		<h4 class="fw-bold py-3 mb-4">
+			<span class="text-muted fw-light">Dashboard /</span> Maintenance
+		</h4>
+		<!-- /Title -->
+		{% include "partition/notification.html" %}
+		<!-- Row -->
+		<section class="content">
+			<div class="row g-4">
+
+				<!-- Quick Maintenance Card -->
+				<div class="col-md-6">
+					<div class="card h-100">
+						<div class="card-header border-bottom">
+							<h5 class="mb-0">Quick Maintenance</h5>
+						</div>
+						<div class="card-body pt-4">
+							<form method="POST" action="/maintenance/quick/edit/{{setting._id}}">
+								<div class="col-6 mb-4">
+									<label class="form-label fw-semibold" for="quickMaintenance">Maintenance
+										Status</label>
+									<select class="form-control" name="quickMaintenance" id="quickMaintenance">
+										<option value="inactive" {{ "selected" if
+											setting.maintenance.quickMaintenance=='inactive' else "" }}>Inactive
+										</option>
+										<option value="active" {{ "selected" if
+											setting.maintenance.quickMaintenance=='active' else "" }}>Active</option>
+									</select>
+									<div class="form-text">Toggle application access immediately.</div>
+								</div>
+								<div class="pt-2">
+									<button type="submit" class="btn btn-primary me-2">Submit Quick Update</button>
+									<a href="/maintenance" class="btn btn-label-secondary">Cancel</a>
+								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+
+				<!-- Scheduled Maintenance Card -->
+				<div class="col-md-6">
+					<div class="card h-100">
+						<div class="card-header border-bottom">
+							<h5 class="mb-0">Scheduled Maintenance</h5>
+						</div>
+						<div class="card-body pt-4">
+							<form method="POST" action="/maintenance/edit/{{setting._id}}">
+
+								<div class="mb-3">
+									<label class="form-label fw-semibold" for="message">Maintenance Message</label>
+									<textarea required="required" class="form-control"
+										placeholder="Enter the message to display to users..." name="message"
+										id="message" rows="3">{{setting.maintenance.message}}</textarea>
+								</div>
+
+								<div class="mb-3">
+									<label class="form-label fw-semibold" for="showBeforeMinutes">Display Message Before
+										(Minutes)</label>
+									<input required="required" class="form-control" placeholder="e.g., 60"
+										name="showBeforeMinutes" type="number" id="showBeforeMinutes" autocomplete="off"
+										value="{{setting.maintenance.showBeforeMinutes}}">
+								</div>
+
+								<div class="mb-3" {%if(isMaintenance!=true) %} style="display: block;" {% else %}
+									style="display: none;" {% endif %}>
+									<label class="form-label fw-semibold" for="maintenance_start_date">Maintenance Start
+										Date & Time</label>
+									<input {%if(isMaintenance==true) %} disabled {% endif %} required="required"
+										class="form-control" placeholder="YYYY-MM-DD HH:mm"
+										name="maintenance_start_date" type="text" id="maintenance_start_date"
+										data-date-format="YYYY-MM-DD HH:mm" value="{{maintenance_start_date}}">
+									<div class="form-text text-danger"><i class="bx bx-info-circle me-1"></i> Must be in
+										24-Hour Format</div>
+								</div>
+
+								<div class="mb-4">
+									<label class="form-label fw-semibold" for="maintenance_end_date">Maintenance End
+										Date & Time</label>
+									<input required="required" class="form-control" placeholder="YYYY-MM-DD HH:mm"
+										name="maintenance_end_date" type="text" id="maintenance_end_date"
+										data-date-format="YYYY-MM-DD HH:mm" value="{{maintenance_end_date}}">
+									<input type="hidden" name="maintenanceCheck" value="{{isMaintenance}}">
+									<div class="form-text text-danger"><i class="bx bx-info-circle me-1"></i> Must be in
+										24-Hour Format</div>
+								</div>
+
+								<div class="pt-2">
+									<button type="submit" class="btn btn-primary me-2">Save Schedule</button>
+									<a href="/maintenance" class="btn btn-label-secondary">Cancel</a>
+								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</section>
+
+		{% endblock %}
+
+		{% block Jscript %}
+
+		<script>
+			$(document).ready(function () {
+				let today = new Date();
+				let yesterday = new Date(today);
+				yesterday.setDate(today.getDate() - 1);
+				// $('#maintenance_start_date , #maintenance_end_date').datetimepicker({
+				// 	minDate: yesterday,
+				// 	icons: {
+				// 		time: 'bx bx-time',
+				// 		date: 'bx bx-calendar',
+				// 		up: 'bx bx-chevron-up',
+				// 		down: 'bx bx-chevron-down',
+				// 		previous: 'bx bx-chevron-left',
+				// 		next: 'bx bx-chevron-right',
+				// 		today: 'bx bx-screenshot',
+				// 		clear: 'bx bx-trash',
+				// 		close: 'bx bx-x'
+				// 	}
+				// });
+
+				const tdConfig = {
+					display: {
+						// sideBySide: true,
+						icons: {
+							time: 'bx bx-time',
+							date: 'bx bx-calendar',
+							up: 'bx bx-chevron-up',
+							down: 'bx bx-chevron-down',
+							previous: 'bx bx-chevron-left',
+							next: 'bx bx-chevron-right',
+							today: 'bx bx-screenshot',
+							clear: 'bx bx-trash',
+							close: 'bx bx-x'
+						}
+					},
+					localization: {
+						format: 'dd/MM/yyyy HH:mm',
+					}
+				};
+
+				// ── Start Date Picker ──
+				const startDateElem = document.getElementById('maintenance_start_date');
+				if (startDateElem) {
+					startDateElem.setAttribute('autocomplete', 'off');
+					new tempusDominus.TempusDominus(startDateElem, tdConfig);
+				}
+
+				// ── End Date Picker ──
+				const endDateElem = document.getElementById('maintenance_end_date');
+				if (endDateElem) {
+					endDateElem.setAttribute('autocomplete', 'off');
+					new tempusDominus.TempusDominus(endDateElem, tdConfig);
+				}
+
+				var host = window.location.origin;
+			});
+		</script>
+
+
+		{% endblock %}

@@ -1,0 +1,600 @@
+{% extends "partition/layout.html" %}
+
+
+{% block body %}
+
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+
+		<!-- Breadcrumb -->
+		<h4 class="fw-bold py-3 mb-4">
+			<span class="text-muted fw-light">Dashboard /</span> Regular Tournament Pricepool Table
+		</h4>
+		<!-- /Breadcrumb -->
+
+		<!-- /Title -->
+		{% include "partition/notification.html" %}
+		<!-- Row -->
+		<section class="content">
+			<div class="row">
+				<div class="col-sm-12">
+					<div class="card">
+						<div
+							class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+							<div class="pull-left">
+								{% if pricepool %}
+								<h4 class="mb-0">Edit Regular Tournament Price Pool</h4>
+								{% else %}
+								<h4 class="mb-0">Add Regular Tournament Price Pool</h4>
+								{% endif %}
+							</div>
+							<div class="clearfix"></div>
+						</div>
+						<div class="">
+							<div class="card-body pt-3">
+								<div class="table-wrap">
+									<div class="card-datatable table-responsive text-nowrap">
+										{% if pricepool %}
+										<form method="POST" action="/price-pool/regularTournament/edit/{{pricepool.id}}"
+											class="form-horizontal">
+											{% else %}
+											<form method="POST" action="/price-pool/regularTournament/add"
+												class="form-horizontal">
+												{% endif %}
+												<div class="row g-4 mb-4">
+													<div class="col-md-6">
+														<div class="card-body p-0" id="numberbox">
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="minPlayers">Minimum Players:</label>
+																<div class="col-sm-8">
+																	<input type="number" class="form-control xyz"
+																		id="minPlayers"
+																		placeholder="Enter Minimum players" required
+																		data-validation="number"
+																		data-validation-allowing="range[3;450]"
+																		name="minPlayers"
+																		value="{{pricepool.minPlayers}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="isFreeRoll">Is FreeRoll:</label>
+																<div class="col-sm-8">
+																	<select class="form-control freeRollSelect"
+																		name="isFreeRoll" id="isFreeRoll">
+																		<option value="false" {{ "selected" if
+																			pricepool.isFreeRoll==false else "" }}>No
+																		</option>
+																		<option value="true" {{ "selected" if
+																			pricepool.isFreeRoll==true else "" }}>Yes
+																		</option>
+																	</select>
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="pricePoolType">Price Pool Type:</label>
+																<div class="col-sm-8">
+																	<select class="form-control pricePoolType"
+																		name="pricePoolType" id="pricePoolType">
+																		<option value="custom" {{ "selected" if
+																			tournament.pricePoolType=="custom" else ""
+																			}}>Custom</option>
+																		<option value="percentage" {{ "selected" if
+																			tournament.pricePoolType=="percentage"
+																			else "" }}>Percentage</option>
+																	</select>
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="placeFirst">First Winner:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For First Winnner"
+																		name="placeFirst" value="{{pricepool.place_1}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="placeSecond">Second Winner:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For Second Winnner"
+																		name="placeSecond"
+																		value="{{pricepool.place_2}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="placeThird">Third Winner:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For Third Winnner"
+																		name="placeThird" value="{{pricepool.place_3}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="placeForth">Forth Winner:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For Forth Winnner"
+																		name="placeForth" value="{{pricepool.place_4}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="placeFifth">Fifth Winner:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For Fifth Winnner"
+																		name="placeFifth" value="{{pricepool.place_5}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="placeSixth">Sixth Winner:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For Sixth Winnner"
+																		name="placeSixth" value="{{pricepool.place_6}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="placeSeventh">Seventh Winner:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For Seventh Winnner"
+																		name="placeSeventh"
+																		value="{{pricepool.place_7}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="placeEigth">Eigth Winner:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For Eigth Winnner"
+																		name="placeEigth" value="{{pricepool.place_8}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="placeNine">Ninth Winner:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For Ninth Winnner"
+																		name="placeNine" value="{{pricepool.place_9}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="placeten">Tenth Winner:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For Tenth Winnner"
+																		name="placeten" value="{{pricepool.place_10}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="placeEleven">11th Winner:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For 11th Winnner"
+																		name="placeEleven"
+																		value="{{pricepool.place_11}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="placeTwelve">12th Winner:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For 12th Winnner"
+																		name="placeTwelve"
+																		value="{{pricepool.place_12}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="placeThirteen">13th Winner:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For 13th Winnner"
+																		name="placeThirteen"
+																		value="{{pricepool.place_13}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="placeFourteen">14th Winner:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For 14th Winnner"
+																		name="placeFourteen"
+																		value="{{pricepool.place_14}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="placeFifteen">15th Winner:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For 15th Winnner"
+																		name="placeFifteen"
+																		value="{{pricepool.place_15}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="placeSixteen">16th Winner:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For 16th Winnner"
+																		name="placeSixteen"
+																		value="{{pricepool.place_16}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="placeSeventeen">17th Winner:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For 17th Winnner"
+																		name="placeSeventeen"
+																		value="{{pricepool.place_17}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="placeEighteen">18th Winner:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For 18th Winnner"
+																		name="placeEighteen"
+																		value="{{pricepool.place_18}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="placeNineteen">19th Winner:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For 19th Winnner"
+																		name="placeNineteen"
+																		value="{{pricepool.place_19}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="placeTwenty">20th Winner:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For 20th Winnner"
+																		name="placeTwenty"
+																		value="{{pricepool.place_20}}">
+																</div>
+															</div>
+														</div>
+													</div>
+
+													<div class="col-md-6">
+														<div class="card-body p-0">
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="maxPlayers">Maximum Players:</label>
+																<div class="col-sm-8">
+																	<input type="number" class="form-control xyz"
+																		id="maxPlayers"
+																		placeholder="Enter Maximum players" required
+																		data-validation="number" name="maxPlayers"
+																		data-validation-allowing="range[3;450]"
+																		value="{{pricepool.maxPlayers}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="place21_30">21-30 Winners:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For 21-30 Winners"
+																		name="place21_30"
+																		value="{{pricepool.place_21_30}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="place31_40">31-40 Winners:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For 31-40 Winners"
+																		name="place31_40"
+																		value="{{pricepool.place_31_40}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="place41_50">41-50 Winners:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For 41-50 Winners"
+																		name="place41_50"
+																		value="{{pricepool.place_41_50}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="place51_60">51-60 Winners:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For 51-60 Winnners"
+																		name="place51_60"
+																		value="{{pricepool.place_51_60}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="place61_70">61-70 Winners:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For 61-70 Winnners"
+																		name="place61_70"
+																		value="{{pricepool.place_61_70}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="place71_80">71-80 Winners:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For 71-80 Winnners"
+																		name="place71_80"
+																		value="{{pricepool.place_71_80}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="place81_90">81-90 Winners:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For 81-90 Winnners"
+																		name="place81_90"
+																		value="{{pricepool.place_81_90}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="place91_100">91-100 Winners:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For 91-100 Winnners"
+																		name="place91_100"
+																		value="{{pricepool.place_91_100}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="place101_200">101-200 Winners:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For 101-200 Winnners"
+																		name="place101_200"
+																		value="{{pricepool.place_101_200}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="place201_300">201-300 Winners:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control abc"
+																		id="winner"
+																		placeholder="Enter Percentage For 201-300 Winnners"
+																		name="place201_300"
+																		value="{{pricepool.place_201_300}}">
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+												<div class="row">
+													<div class="col-12 d-flex justify-content-start gap-2">
+														<input disabled="disabled" type="submit" name="submite"
+															id="btnflatt" class="btn btn-primary" value="Submit">
+														<a href="/price-pool/regularTournament"
+															class="btn btn-secondary">Cancel</a>
+													</div>
+												</div>
+											</form>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- /Row -->
+			</div>
+		</section>
+		<!-- /Row -->
+	</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+	$(document).ready(function () {
+		var host = window.location.origin;
+		var sum = 0;
+		$(".abc").each(function () {
+			let multiTimes = getValue($(this).attr("name"));
+			let theVal = $(this).val() * multiTimes;
+			// sum += +$(this).val();
+			sum += +theVal;
+			console.log("sum", sum);
+		});
+		if ($("#isFreeRoll :selected").val() == 'true') {
+			$("#pricePoolType").val('custom').attr('selected', 'true');
+			$("#pricePoolType").prop('disabled', true);
+		} else {
+			$("#pricePoolType").prop('disabled', false);
+		}
+		sum = parseFloat(parseFloat(sum).toFixed(4));
+		if ($("#isFreeRoll :selected").val() == 'false' && $("#pricePoolType :selected").val() == "percentage") {
+			console.log("inn")
+			if (sum == 100 && eval($("#maxPlayers").val()) >= eval($("#minPlayers").val())) { $(':input[type="submit"]').prop('disabled', false); }
+			else { $(':input[type="submit"]').prop('disabled', true); }
+		} else {
+
+			if (sum > 0 && eval($("#maxPlayers").val()) >= eval($("#minPlayers").val())) { $(':input[type="submit"]').prop('disabled', false); }
+			else { $(':input[type="submit"]').prop('disabled', true); }
+		}
+
+	});	
+</script>
+
+<script>
+	function getValue(data) {
+		let value = 1;
+		switch (data) {
+			// case "place11_20":
+			// 	value = 10;
+			// 	break;
+			case "place21_30":
+				value = 10;
+				break;
+			case "place31_40":
+				value = 10;
+				break;
+			case "place41_50":
+				value = 10;
+				break;
+			case "place51_60":
+				value = 10;
+				break;
+			case "place61_70":
+				value = 10;
+				break;
+			case "place71_80":
+				value = 10;
+				break;
+			case "place81_90":
+				value = 10;
+				break;
+			case "place91_100":
+				value = 10;
+				break;
+			case "place101_200":
+				value = 100;
+				break;
+			case "place201_300":
+				value = 100;
+				break;
+			default:
+				value = 1;
+				break;
+		}
+		return value;
+	}
+
+	$(document).on("change", ".freeRollSelect, .pricePoolType", function () {
+		var sum = 0;
+		$(".abc").each(function () {
+			let multiTimes = getValue($(this).attr("name"));
+			let theVal = $(this).val() * multiTimes;
+			// sum += +$(this).val();
+			sum += +theVal;
+			console.log("sum", sum);
+		});
+		if ($("#isFreeRoll :selected").val() == 'true') {
+			$("#pricePoolType").val('custom').attr('selected', 'true');
+			$("#pricePoolType").prop('disabled', true);
+		} else {
+			$("#pricePoolType").prop('disabled', false);
+		}
+		sum = parseFloat(parseFloat(sum).toFixed(4));
+		if ($("#isFreeRoll :selected").val() == 'false' && $("#pricePoolType :selected").val() == "percentage") {
+			console.log("inn")
+			if (sum == 100 && eval($("#maxPlayers").val()) >= eval($("#minPlayers").val())) { $(':input[type="submit"]').prop('disabled', false); }
+			else { $(':input[type="submit"]').prop('disabled', true); }
+		} else {
+
+			if (sum > 0 && eval($("#maxPlayers").val()) >= eval($("#minPlayers").val())) { $(':input[type="submit"]').prop('disabled', false); }
+			else { $(':input[type="submit"]').prop('disabled', true); }
+		}
+	});
+	$(document).on("change", ".abc", function () {
+		var sum = 0;
+		$(".abc").each(function () {
+			let multiTimes = getValue($(this).attr("name"));
+			let theVal = $(this).val() * multiTimes;
+			// sum += +$(this).val();				
+			sum += +theVal;
+			console.log("sum", sum);
+		});
+		sum = parseFloat(parseFloat(sum).toFixed(4));
+		if ($("#isFreeRoll :selected").val() == 'false' && $("#pricePoolType :selected").val() == "percentage") {
+			$(".total").val(sum);
+			if (sum == 100 && eval($("#maxPlayers").val()) >= eval($("#minPlayers").val())) { $(':input[type="submit"]').prop('disabled', false); }
+			else { $(':input[type="submit"]').prop('disabled', true); }
+		} else {
+			if (sum > 0 && eval($("#maxPlayers").val()) >= eval($("#minPlayers").val())) { $(':input[type="submit"]').prop('disabled', false); }
+			else { $(':input[type="submit"]').prop('disabled', true); }
+		}
+	});
+	$(document).on("change", ".xyz", function () {
+		var sum = 0;
+		$(".abc").each(function () {
+			let multiTimes = getValue($(this).attr("name"));
+			let theVal = $(this).val() * multiTimes;
+			// sum += +$(this).val();
+			sum += +theVal;
+			console.log("sum", sum);
+		});
+		sum = parseFloat(parseFloat(sum).toFixed(4));
+		if ($("#isFreeRoll :selected").val() == 'false' && $("#pricePoolType :selected").val() == "percentage") {
+			if (sum == 100 && eval($("#maxPlayers").val()) >= eval($("#minPlayers").val())) { $(':input[type="submit"]').prop('disabled', false); }
+			else { $(':input[type="submit"]').prop('disabled', true); }
+		} else {
+			if (sum > 0 && eval($("#maxPlayers").val()) >= eval($("#minPlayers").val())) { $(':input[type="submit"]').prop('disabled', false); }
+			else { $(':input[type="submit"]').prop('disabled', true); }
+		}
+	});
+
+</script>
+
+{% endblock %}

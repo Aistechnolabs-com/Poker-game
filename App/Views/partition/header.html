@@ -1,0 +1,360 @@
+{% include "partition/dynamic_theme.html" %}
+<!-- Topbar Container -->
+<div class="topbar-wrapper">
+  <nav class="topbar">
+
+    <!-- Left: Toggle & Brand -->
+    <div class="topbar-left">
+      <button class="icon-btn" id="sidebar-toggle">
+        <i class="bx bx-menu"></i>
+      </button>
+
+      <input value="{{App.maintenanceMode}}" hidden type="text" id="maintenanceMode">
+
+      {% if App.maintenanceMode %}
+      <div class="badge bg-label-danger ms-2 d-none d-md-flex align-center gap-1">
+        <i class="bx bx-error-circle"></i>
+        <span>Maintenance Mode ON</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Right Components -->
+    <div class="topbar-right">
+      <!-- Theme Toggle (Always first) -->
+      <div class="topbar-row topbar-row-theme">
+        <button class="icon-btn" id="theme-toggle" title="Toggle Theme">
+          <i class="bx bx-moon" id="theme-icon"></i>
+        </button>
+      </div>
+
+      <!-- Theme Color Picker -->
+      <div class="topbar-row topbar-row-theme-color">
+        <div class="theme-color-wrapper" title="Change Theme Color">
+          <input type="color" id="theme-color-picker" data-validation-ignore="true"
+            value="{{ session.themeColor if session.themeColor else '#1A73E8' }}">
+          <i class="bx bx-palette"></i>
+        </div>
+        <button id="save-theme-color" class="btn btn-sm btn-primary ms-1" style="display: none;">Save</button>
+      </div>
+
+      <!-- Admin Rake Account (Landscape: Middle | Portrait: Row 2) -->
+      {% if Agent.isSuperAdmin == true %}
+      <div class="topbar-row topbar-row-admin-rake">
+        <div class="d-flex align-center">
+          <div class="rake-badge bg-label-primary d-flex align-center">
+            <div class="rake-icon"><i class="bx bx-briefcase"></i></div>
+            <div class="rake-info">
+              <span class="rake-title">Admin Rake</span>
+              <span class="rake-value">{{(Agent.extraRakeChips).toFixed(2)}}</span>
+            </div>
+          </div>
+          <div class="dropdown ms-2">
+            <button class="btn btn-sm btn-primary dropdown-toggle" data-toggle="dropdown">Transfer</button>
+            <div class="dropdown-menu dropdown-menu-end smooth-anim transfer-dropdown-menu">
+              <div class="dropdown-header px-0 transfer-dropdown-title text-info">Transfer Admin Rake</div>
+              <div class="transfer-mb">
+                <label class="form-label transfer-label">Enter Chips</label>
+                <input type="number" id="extraChips" name="extraChips" class="form-control transfer-input" min="0"
+                  step="1" max="{{Agent.extraRakeChips}}" placeholder="Max: {{(Agent.extraRakeChips).toFixed(2)}}">
+              </div>
+              <button class="btn btn-info w-100 extratransferChips transfer-btn" onclick="extratransferChips()">Transfer
+                Now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Regular Rake Account (Landscape: Middle | Portrait: Row 3) -->
+      <div class="topbar-row topbar-row-rake">
+        <div class="d-flex align-center">
+          <div class="rake-badge bg-label-primary d-flex align-center">
+            <div class="rake-icon"><i class="bx bx-wallet"></i></div>
+            <div class="rake-info">
+              <span class="rake-title">Rake</span>
+              <span class="rake-value">{{(Agent.rake_chips).toFixed(2)}}</span>
+            </div>
+          </div>
+          {% if Agent.isTransferAllow == true or Agent.isTransferAllow == "true" %}
+          <div class="dropdown ms-2">
+            <button class="btn btn-sm btn-primary dropdown-toggle" data-toggle="dropdown">Transfer</button>
+            <div class="dropdown-menu dropdown-menu-end smooth-anim transfer-dropdown-menu">
+              <div class="dropdown-header px-0 transfer-dropdown-title text-primary">Transfer Rake</div>
+              <div class="transfer-mb">
+                <label class="form-label transfer-label">Enter Chips</label>
+                <input type="number" id="userChips" name="userChips" class="form-control transfer-input" min="0.01"
+                  step="1" max="{{Agent.rake_chips}}" placeholder="Max: {{(Agent.rake_chips).toFixed(2)}}">
+              </div>
+              <button class="btn btn-primary w-100 transferChips transfer-btn" onclick="transferChips()">Transfer
+                Now</button>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Mobile Dots Toggle (Portrait Only) -->
+      <div class="topbar-row topbar-row-toggle d-md-none">
+        <button class="icon-btn" id="header-right-toggle">
+          <i class="bx bx-dots-vertical-rounded"></i>
+        </button>
+      </div>
+
+      <!-- User Profile (Always Last) -->
+      <div class="topbar-row topbar-row-profile">
+        <div class="dropdown user-profile">
+          <div class="user-avatar dropdown-toggle" data-toggle="dropdown">
+            {% if session.role == 'admin' %}
+            <img src="/profile/{{session.avatar}}" alt="User">
+            {% else %}
+            <img src="/profile/agents/{{session.avatar}}" alt="Agent">
+            {% endif %}
+            <div class="online-dot"></div>
+          </div>
+
+          <div class="dropdown-menu dropdown-menu-end smooth-anim">
+            <div class="dropdown-user-header">
+              <div class="user-avatar-sm">
+                {% if session.role == 'admin' %}
+                <img src="/profile/{{session.avatar}}" alt="User">
+                {% else %}
+                <img src="/profile/agents/{{session.avatar}}" alt="Agent">
+                {% endif %}
+                <div class="online-dot"></div>
+              </div>
+              <div>
+                <div class="dropdown-user-name">{{session.name}}</div>
+                <div class="dropdown-user-role">{{session.role|capitalize}}</div>
+              </div>
+            </div>
+            <div class="dropdown-divider"></div>
+            <div class="px-3 py-2">
+              <div class="chips-wallet-widget">
+                <span class="chips-wallet-label"><i class="bx bx-coin-stack"></i> Chips</span>
+                <span class="chips-wallet-value"
+                  title="{{(Agent.chips).toFixed(2)}}">{{(Agent.chips).toFixed(2)}}</span>
+              </div>
+            </div>
+            <div class="dropdown-divider"></div>
+
+            {% if session.role == 'admin' %}
+            <a href="/profile" class="dropdown-item">
+              <i class="bx bx-user me-2"></i> Profile
+            </a>
+            {% else %}
+            <a href="/agent/profile" class="dropdown-item">
+              <i class="bx bx-user me-2"></i> Profile
+            </a>
+            {% endif %}
+
+            <a href="/settings" class="dropdown-item">
+              <i class="bx bx-cog me-2"></i> Settings
+            </a>
+
+            <div class="dropdown-divider"></div>
+
+            {% if session.role == 'admin' %}
+            <a href="/logout" class="dropdown-item text-danger">
+              <i class="bx bx-power-off me-2"></i> Sign out
+            </a>
+            {% else %}
+            <a href="/agentLogout" class="dropdown-item text-danger">
+              <i class="bx bx-power-off me-2"></i> Sign out
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Handle Sidebar toggle
+    const sidebarToggle = document.getElementById('sidebar-toggle');
+    if (sidebarToggle) {
+      sidebarToggle.addEventListener('click', function () {
+        const sidebar = document.querySelector('.sidebar');
+        const overlay = document.querySelector('.sidebar-overlay');
+        const mainContent = document.querySelector('.main-content');
+
+        if (window.innerWidth <= 1024) {
+          if (sidebar) sidebar.classList.toggle('open');
+          if (overlay) overlay.classList.toggle('open');
+        } else {
+          if (sidebar) sidebar.classList.toggle('collapsed');
+          if (mainContent) mainContent.classList.toggle('sidebar-collapsed');
+        }
+      });
+    }
+
+    // Close sidebar when clicking overlay
+    const overlay = document.querySelector('.sidebar-overlay');
+    if (overlay) {
+      overlay.addEventListener('click', function () {
+        const sidebar = document.querySelector('.sidebar');
+        if (sidebar) sidebar.classList.remove('open');
+        this.classList.remove('open');
+      });
+    }
+
+    // Handle Dropdowns with animation
+    const dropdownToggles = document.querySelectorAll('.dropdown-toggle');
+    dropdownToggles.forEach(function (toggle) {
+      toggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var menu = this.nextElementSibling;
+        document.querySelectorAll('.dropdown-menu').forEach(function (m) {
+          if (m !== menu) m.classList.remove('open');
+        });
+        if (menu && menu.classList.contains('dropdown-menu')) {
+          menu.classList.toggle('open');
+        }
+      });
+    });
+
+    document.addEventListener('click', function () {
+      document.querySelectorAll('.dropdown-menu').forEach(function (m) {
+        m.classList.remove('open');
+      });
+    });
+
+    document.querySelectorAll('.dropdown-menu').forEach(function (menu) {
+      menu.addEventListener('click', function (e) {
+        e.stopPropagation();
+      });
+    });
+
+    // Handle Header Right toggle (Mobile)
+    const headerToggle = document.getElementById('header-right-toggle');
+    const topbarRight = document.querySelector('.topbar-right');
+    if (headerToggle && topbarRight) {
+      headerToggle.addEventListener('click', function () {
+        topbarRight.classList.toggle('show-mobile');
+      });
+    }
+
+    // Theme Color Picker Logic
+    const colorPicker = document.getElementById('theme-color-picker');
+    const saveColorBtn = document.getElementById('save-theme-color');
+
+    function hexToRgb(hex) {
+      if (!hex) return null;
+      const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return result ? {
+        r: parseInt(result[1], 16),
+        g: parseInt(result[2], 16),
+        b: parseInt(result[3], 16)
+      } : null;
+    }
+
+    function applyThemeColor(hex) {
+      try {
+        const rgb = hexToRgb(hex);
+        if (!rgb) return;
+
+        const { r, g, b } = rgb;
+        const root = document.documentElement;
+
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        const onPrimary = brightness > 150 ? "#32475C" : "#ffffff";
+
+        // If color is too light, use a safe grey for visibility
+        const safeColor = brightness > 230 ? "#d1d5db" : hex;
+        const primaryReadable = brightness > 200 ? "#32475C" : hex;
+
+        root.style.setProperty("--primary-color", hex);
+        root.style.setProperty("--primary", safeColor);
+        root.style.setProperty("--primary-rgb", `${r}, ${g}, ${b}`);
+        root.style.setProperty("--on-primary", onPrimary);
+        root.style.setProperty("--primary-readable", primaryReadable);
+        root.style.setProperty("--primary-light", `rgba(${r}, ${g}, ${b}, 0.16)`);
+
+        // Calculate a darker hover color (approx 15% darker)
+        const hr = Math.max(0, Math.floor(r * 0.85));
+        const hg = Math.max(0, Math.floor(g * 0.85));
+        const hb = Math.max(0, Math.floor(b * 0.85));
+        const hoverHex = `#${hr.toString(16).padStart(2, '0')}${hg.toString(16).padStart(2, '0')}${hb.toString(16).padStart(2, '0')}`;
+        root.style.setProperty("--primary-hover", hoverHex);
+
+        // Set primary shadow variable
+        root.style.setProperty("--primary-shadow", `rgba(${r}, ${g}, ${b}, 0.4)`);
+      } catch (e) {
+        console.error("Error applying theme color:", e);
+      }
+    }
+
+    if (colorPicker) {
+      // Initial apply
+      applyThemeColor(colorPicker.value);
+
+      colorPicker.addEventListener('input', function (e) {
+        e.stopPropagation();
+        const color = this.value;
+        applyThemeColor(color);
+        if (saveColorBtn) {
+          saveColorBtn.style.setProperty('display', 'inline-block', 'important');
+        }
+      });
+
+      if (saveColorBtn) {
+        saveColorBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          const hex = colorPicker.value;
+          this.innerHTML = '<i class="bx bx-loader-alt bx-spin"></i>';
+          this.disabled = true;
+
+          fetch('/theme/update-color', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ color: hex })
+          }).then(res => res.json())
+            .then(data => {
+              if (data.status) {
+                this.innerHTML = 'Saved!';
+                setTimeout(() => {
+                  this.style.display = 'none';
+                  this.innerHTML = 'Save';
+                  this.disabled = false;
+                }, 1500);
+              }
+            }).catch(err => {
+              console.error("Error saving theme color:", err);
+              this.innerHTML = 'Error';
+              this.disabled = false;
+            });
+        });
+      }
+    }
+
+    // Theme toggle Logic
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+
+    // Check saved theme
+    if (localStorage.getItem('theme') === 'dark') {
+      document.body.classList.add('dark-theme');
+      if (themeIcon) {
+        themeIcon.classList.remove('bx-moon');
+        themeIcon.classList.add('bx-sun');
+      }
+    }
+
+    if (themeToggle && themeIcon) {
+      themeToggle.addEventListener('click', function () {
+        document.body.classList.toggle('dark-theme');
+        const isDark = document.body.classList.contains('dark-theme');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        if (isDark) {
+          themeIcon.classList.remove('bx-moon');
+          themeIcon.classList.add('bx-sun');
+        } else {
+          themeIcon.classList.remove('bx-sun');
+          themeIcon.classList.add('bx-moon');
+        }
+      });
+    }
+  });
+</script>

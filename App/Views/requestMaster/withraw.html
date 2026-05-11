@@ -1,0 +1,121 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+{{session}}
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+
+		<!-- Title -->
+		<div class="row heading-bg">
+			<div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+				<h5 class="txt-dark">Withdraw Table</h5>
+			</div>
+			<!-- Breadcrumb -->
+			<div class="col-lg-9 col-sm-8 col-md-8 col-xs-12">
+				<ol class="breadcrumb">
+					<li><a href="/admin">Dashboard</a></li>
+					<li><a href="#"><span>Withdraw</span></a></li>
+				</ol>
+			</div>
+			<!-- /Breadcrumb -->
+		</div>
+		<!-- /Title -->
+		{% include "partition/notification.html" %}
+		<!-- Row -->
+		<div class="row">
+			<div class="col-sm-12">
+				<div class="card">
+					<!-- <div class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+								<div class="pull-left">
+									<h4 class="mb-0">data Table</h4>
+								</div> -->
+					<!-- <div class="pull-right">
+									<a href="/cashgames/addStacks"><button type="button" class="btn btn-primary btn-md"><i class="bx bx-plus"></i> Add Stack</button></a>
+								</div> -->
+					<!-- <div class="clearfix"></div> -->
+					<!-- </dsiv> -->
+					<div class="">
+						<div class="card-body pt-3">
+							<div class="table-wrap">
+								<div class="card-datatable table-responsive text-nowrap">
+									<input type="hidden" id="gameType" name="gameType">
+									<table id="myTable" class="datatables-users table table-hover border-top">
+										<thead>
+											<tr>
+												<th>Player Name</th>
+												<th>Coin Type</th>
+												<th>Amount</th>
+												<th>Address</th>
+												<th>Status</th>
+												<th>Create Date</th>
+												<th>Update Date</th>
+												<!-- <th>Max Stack</th>
+														<th>Flag</th>
+														<th>Action</th> -->
+											</tr>
+										</thead>
+										<tbody>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	{% endblock %}
+
+	{% block Jscript %}
+	<script>
+		$(document).ready(function () {
+			var host = window.location.origin;
+			$('#myTable').DataTable({
+				// "oLanguage": {
+				// 	"sSearch": "Search Username"
+				// },
+				// // "scrollX": true,
+				// "processing": true,
+				// "serverSide": true,
+				// // "searching": false,
+				"ordering": false,
+				"autoWidth": false,
+				"pageLength": 10,
+				"ajax": host + "/getWithdrawList",
+				"columns": [
+					// { "data": "_id" },
+					{ "data": "playerName" },
+					{ "data": "coin_type" },
+					{ "data": "depositAmount" },
+					{ "data": "walletsAddress" },
+					{ "data": "status" },
+					{ "data": "createdAt" },
+					{ "data": "updatedAt" },
+					// { "data": "flag" },
+					// { "data": "email" },
+					// {
+					// 	"data": "image",
+					// 	render : function(data, type, row){
+					// 		return '<img height="100px" src="'+row.image+'"></img>'
+					// 	}
+					// },
+
+					// {
+					// 	"data": "_id",
+					// 	render : function(data, type, row){
+					// 		return '<a href="/cashgames/stacksEdit/'+row._id+'"><button type="button" class="btn btn-warning btn-sm " name="edit"><i class="bx bx-edit-alt " aria-hidden="true"></i></button></a> <button type="button" name="delete" id="'+row._id+'" class="btn btn-danger btn-sm delete "><i class="bx bx-trash" aria-hidden="true"></i></button>'
+					// 		// return '<a href="/userEdit/'+row._id+'"><button type="button" class="btn btn-warning btn-sm" name="edit"><i class="bx bx-edit-alt" aria-hidden="true"></i></button></a> <button type="button" name="delete" id="'+row._id+'" class="btn btn-danger btn-sm delete"><i class="bx bx-trash" aria-hidden="true"></i></button> '
+					// 	}
+					// }
+				]
+			});
+
+		});
+
+
+	</script>
+	{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+	<h4 class="fw-bold py-3 mb-4">
+		<span class="text-muted fw-light">App /</span> {{ "Edit News" if news else "Add News" }}
+	</h4>
+
+	{% include "partition/notification.html" %}
+
+	<div class="row">
+		<div class="col-md-10 mx-auto">
+			<div class="card mb-4">
+				<h5 class="card-header">{{ "Edit Article" if news else "New Article" }}</h5>
+				<div class="card-body">
+					<form method="POST" action="{{ '/news/edit/' + news.id if news else '/news/add' }}" class="row g-3"
+						enctype="multipart/form-data" id="tableForm">
+						<div class="col-12">
+							<label class="form-label" for="title">Title*</label>
+							<div class="input-group input-group-merge">
+
+								<input type="text" class="form-control" id="title" placeholder="Enter article title"
+									name="title" value="{{news.title}}" data-validation="letternumeric"
+									data-validation-allowing=" " data-validation-error-msg="Title is required" required>
+							</div>
+						</div>
+
+						<div class="col-12">
+							<label class="form-label" for="shortDesc">Short Description (Summary)</label>
+							<textarea name="shortDesc" id="shortDesc" class="form-control" rows="3"
+								placeholder="Brief summary for list view...">{{news.shortDesc}}</textarea>
+						</div>
+
+						<div class="col-12">
+							<label class="form-label" for="longDesc">Full Content*</label>
+							<textarea name="longDesc" id="longDesc" data-validation="letternumeric"
+								data-validation-allowing=" " data-validation-error-msg="Long Description is required"
+								required>
+								{{news.longDesc}}
+							</textarea>
+						</div>
+
+						<div class="col-12 d-flex justify-content-end gap-2">
+							<button type="submit" class="btn btn-primary" id="btnsubmit">
+								<i class="bx bx-check me-1"></i> {{ "Update News" if news else "Publish News" }}
+							</button>
+							<a href="/news" class="btn btn-label-secondary" id="btncancel">
+								<i class="bx bx-x me-1"></i> Cancel
+							</a>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+<script type="text/javascript" src="/node_modules/ckeditor/ckeditor.js"></script>
+<script>
+	$(document).ready(function () {
+		if (typeof CKEDITOR !== 'undefined') {
+			CKEDITOR.replace('longDesc', {
+				height: 400,
+				removeButtons: 'About',
+				// UI color or other settings can be added here
+			});
+		}
+
+		if ($.validate) {
+			$.validate({
+				form: '#tableForm',
+				onSuccess: function ($form) {
+					$('#btnsubmit').html('<span class="spinner-border spinner-border-sm me-1"></span> Please wait...').prop('disabled', true);
+					$('#btncancel').hide();
+				}
+			});
+		}
+	});
+</script>
+{% endblock %}

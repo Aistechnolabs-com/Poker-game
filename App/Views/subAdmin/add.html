@@ -1,0 +1,146 @@
+{% extends "partition/layout.html" %}
+
+
+{% block body %}
+
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+
+		<!-- Title -->
+		<h4 class="fw-bold py-3 mb-4">
+      <span class="text-muted fw-light">Dashboard /</span> Sub Admin Table
+    </h4>
+		<!-- /Title -->
+		<!-- Row  -->
+		<section class="content">
+			<div class="row">
+				<div class="col-md-12">
+					<div class="card">
+						<div class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+							<div class="pull-left">
+								{% if user %}
+								<h4 class="mb-0">Edit Sub Admin</h4>
+								{% else %}
+								<h4 class="mb-0">Add Sub Admin</h4>
+								{% endif %}
+							</div>
+							<div class="clearfix"></div>
+						</div>
+						<div class="">
+							<div class="card-body pt-3">
+								<div class="row">
+									<div class="col-sm-12 col-xs-12">
+										<div class="form-wrap">
+											{% if user %}
+											<form method="POST" action="/subAdminEdit/{{user._id}}" name="adduser" class="form-horizontal">
+												{% else %}
+												<form method="POST" action="/addSubAdmin" name="adduser" class="form-horizontal">
+													{% endif %}
+													<div class="form-group">
+														<label for="exampleInputuname_3" class="col-sm-3 control-label">Name*</label>
+														<div class="col-sm-6">
+															<div class="input-group">
+																<div class="input-group-addon"><i class="glyphicon glyphicon-user"></i></div>
+																<input type="text" class="form-control" required name="username" id="username" value="{{user.name}}" data-validation-allowing=" " data-validation="length alphanumeric" 
+																data-validation-length="" 
+																data-validation-error-msg="Username is required">
+															</div>
+														</div>
+													</div>
+													<div class="form-group">
+														<label  for="exampleInputEmail_3" class="col-sm-3 control-label">Email*</label>
+														<div class="col-sm-6">
+															<div class="input-group">
+																<div class="input-group-addon"><i class="glyphicon glyphicon-envelope"></i></div>
+																<input type="email" class="form-control" {{ "readonly disabled" if user else "" }}  required name="email" id="email" value="{{user.email}}" data-validation="email">
+															</div>
+														</div>
+													</div>
+													{% if user %}
+													<div class="form-group">
+														<label for="exampleInputpwd_32" class="col-sm-3 control-label">Password*</label>
+														<div class="col-sm-6">
+															<div class="input-group">
+																<div class="input-group-addon"><i class="glyphicon glyphicon-lock"></i></div>
+																<input type="password" class="form-control" name="password" id="password" data-minlength="0" data-validation="length" data-validation-length="min0">
+															</div>
+														</div>
+													</div>
+													{% else %}
+													<div class="form-group">
+														<label for="exampleInputpwd_32" class="col-sm-3 control-label">Password*</label>
+														<div class="col-sm-6">
+															<div class="input-group">
+																<div class="input-group-addon"><i class="glyphicon glyphicon-lock"></i></div>
+																<input type="password" class="form-control" name="password" id="password" data-minlength="6" data-validation="length" data-validation-length="min6">
+															</div>
+														</div>
+													</div>
+													{% endif %}
+													<div class="form-group">
+														<label for="exampleInputpwd_4" class="col-sm-3 control-label">Status*</label>
+														<div class="col-sm-6">
+															<div class="input-group">
+																<div class="input-group-addon"><i class="glyphicon glyphicon-thumbs-up"></i></div>
+																<select class="form-control" name="status" id="status">
+																	<option value="active" {{ "selected" if user.status=='active' else "" }} >Active</option>
+																	<option value="inactive" {{ "selected" if user.status=='inactive' else "" }} >Inactive</option>
+																</select>
+															</div>
+														</div>
+													</div>
+													<!-- <div class="form-group">
+														<label for="exampleInputpwd_32" class="col-sm-3 control-label">IP Address*</label>
+														<div class="col-sm-6">
+															<div class="input-group">
+																<div class="input-group-addon"><i class="fa fa-laptop"></i></div>
+																<input type="text" class="form-control" name="ipAddress" value="{{user.ipAddress}}" data-inputmask="'alias': 'ip'" data-mask>
+															</div>
+														</div>
+													</div> -->
+													<div class="form-group">
+														<label for="exampleInputpwd_4" class="col-sm-3 control-label">Role*</label>
+														<div class="col-sm-6">
+															<div class="input-group">
+																<div class="input-group-addon"><i class="glyphicon glyphicon-pencil"></i></div>
+																<select class="form-control" name="role" id="role">
+																	<option value="admin" {{ "selected" if user.isSuperAdmin=='false' else "" }} >SubAdmin</option>
+																</select>
+															</div>
+														</div>
+													</div>
+													<div class="form-group mb-0">
+														<div class="col-sm-offset-3 col-sm-9">
+															<input type="submit" class="btn btn-primary" value="Submit">
+															<a href="/sub-admin" class="btn btn-secondary">Cancel</a>
+														</div>
+													</div>
+												</form>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>	
+					</div>
+					<!-- Row -->
+					
+				<!-- /Row -->
+			</div>
+		</section>
+
+	</div>
+</div>		
+
+		{% endblock %}
+
+		{% block Jscript %}
+		<script>
+			$(document).ready( function () {
+				$('[data-mask]').inputmask()
+				var host = window.location.origin;
+			} );
+		</script>
+		{% endblock %}

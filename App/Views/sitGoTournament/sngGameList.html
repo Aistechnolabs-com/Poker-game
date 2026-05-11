@@ -1,0 +1,124 @@
+{% extends "partition/layout.html" %}
+{% block body %}
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+		<!-- Title -->
+		<h4 class="fw-bold py-3 mb-4">
+			<span class="text-muted fw-light">Dashboard /</span> Game Table
+		</h4>
+		<!-- /Title -->
+		{% include "partition/notification.html" %}
+		<!-- Row -->
+		<section class="content">
+			<div class="row">
+				<div class="col-sm-12">
+					<div class="card">
+						<div
+							class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+							<div class="pull-left">
+								<h4 class="mb-0">Players</h4>
+							</div>
+
+							<div class="clearfix"></div>
+						</div>
+
+						<div class="">
+							<div class="card-body pt-3">
+								<div class="table-wrap">
+									<div class="card-datatable table-responsive text-nowrap">
+										<table id="myTable" class="datatables-users table table-hover border-top">
+											<thead>
+												<tr>
+													<th>Id</th>
+													<th>Small Blind</th>
+													<th>Big Blind</th>
+													<th>STATUS</th>
+													<th>Pot</th>
+													<th>Date</th>
+													<th>Action</th>
+												</tr>
+											</thead>
+											<tbody>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+</div>
+
+
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+
+	$(document).ready(function () {
+		var host = window.location.origin;
+
+		$('#myTable').DataTable({
+			"oLanguage": {
+				"sSearch": "Search Game"
+			},
+			"processing": true,
+			"serverSide": true,
+			"ordering": false,
+			"autoWidth": false,
+			"pageLength": 10,
+			"ajax": host + "/regular-tournament/game/{{gameId}}",
+			"dom": 'Bfrtip',
+			"buttons": [
+				'csv', 'excel'
+			],
+			"columns": [
+				// { "data": "_id" },
+				{ "data": "gameNumber" },
+				{ "data": "smallBlind" },
+				{ "data": "bigBlind" },
+				{ "data": "status" },
+				{ "data": "pot" },
+				{
+					"data": "createdAt",
+					render: function (data, type, row) {
+						let dt = new Date(row.createdAt);
+						let date = dt.getDate();
+						let month = parseInt(dt.getMonth() + 1);
+						let year = dt.getFullYear();
+						let hours = dt.getHours();
+						let minutes = dt.getMinutes();
+						let ampm = hours >= 12 ? 'pm' : 'am';
+						hours = hours % 12;
+						hours = hours ? hours : 12;
+						minutes = minutes < 10 ? '0' + minutes : minutes;
+						let createdAt = year + '/' + month + '/' + date + ' ' + hours + ':' + minutes + ' ' + ampm;
+						return createdAt;
+					}
+				}, {
+					"data": "_id",
+					render: function (data, type, row) {
+						return '<div class="dropdown"><button type="button" class="btn p-0 table-action-btn" type="button"><i class="bx bx-dots-vertical-rounded"></i></button><div class="dropdown-menu"><a class="dropdown-item" href="/game/allGameHistory/' + row._id + '"><i class="bx bx-history me-1"></i> Game History</a></div></div>'
+
+					}
+				}
+			]
+		});
+
+
+
+	});
+
+</script>
+
+<script type="text/javascript" src="https://cdn.datatables.net/buttons/1.5.2/js/dataTables.buttons.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/buttons/1.5.2/js/buttons.flash.min.js"></script>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/buttons/1.5.2/js/buttons.html5.min.js"></script>
+
+{% endblock %}

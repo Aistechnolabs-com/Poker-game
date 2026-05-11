@@ -1,0 +1,150 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+	<h4 class="fw-bold py-3 mb-4">
+		<span class="text-muted fw-light">Agent /</span> My Chips Transactions
+	</h4>
+
+	{% include "partition/notification.html" %}
+
+	<div class="card">
+		<div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+			<h5 class="mb-0">Transaction History</h5>
+			
+			<div class="d-flex align-items-center gap-2">
+				<div class="input-group input-group-merge">
+					
+					<input type="text" class="form-control" id="reservation" name="range" placeholder="Select Range" style="min-width: 200px;">
+				</div>
+				<button type="button" id="search" class="btn btn-primary">
+					<i class="bx bx-search-alt me-1"></i> Search
+				</button>
+			</div>
+		</div>
+
+		<div class="card-body pt-3">
+			<div class="table-responsive">
+				<table id="myTable" class="table table-hover border-top">
+					<thead>
+						<tr>
+							<th>Tx. Number</th>
+							<th>Provider Email</th>
+							<th>Before</th>
+							<th>After</th> 
+							<th>In (Deposit)</th>
+							<th>Out</th>
+							<th>Status</th>
+							<th>Date & Time</th>
+						</tr>
+					</thead>
+					<tbody class="table-border-bottom-0"></tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+	var orderTable = "";
+	var host = window.location.origin;
+
+	$(document).ready(function () {
+		let today = new Date();
+		let start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 2);
+		let ajaxUrl = host + "/getMyChipsTransactions";
+		let isAllAgents = "{{allAgents}}";
+		
+		if (isAllAgents == 'true') {
+			ajaxUrl = host + "/agents/getAllAgents";
+		}
+
+		$('#reservation').daterangepicker({
+			locale: { format: "YYYY-MM-DD" },
+			startDate: start,
+			endDate: today,
+			maxSpan: { "days": 7 },
+			ranges: {
+				'Today': [moment(), moment()],
+				'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+				'Last 3 Days': [moment().subtract(2, 'days'), moment()],
+			}
+		});
+
+		fetch_data(moment(start).format('YYYY-MM-DD'), moment(today).format('YYYY-MM-DD'));
+
+		function fetch_data(start_date = '', end_date = '') {
+			orderTable = $('#myTable').DataTable({
+				"oLanguage": {
+					"sSearch": "",
+					"sSearchPlaceholder": "Search Email",
+				},
+				"processing": true,
+				"serverSide": true,
+				"ordering": false,
+				"autoWidth": false,
+				"pageLength": 10,
+				"destroy": true,
+				"dom": '<"row mx-1 border-bottom-0"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex align-items-center justify-content-end"f>>t<"row mx-2"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+				"ajax": {
+					url: ajaxUrl,
+					type: "GET",
+					data: { start_date: start_date, end_date: end_date }
+				},
+				"columns": [
+					{ "data": "transactionNumber", render: function(data) { return `<span class="badge bg-label-secondary text-uppercase">#${data}</span>`; } },
+					{ "data": "providerEmail" },
+					{ "data": "beforeBalance", render: function(data) { return parseFloat(data).toFixed(2); } },
+					{ "data": "afterBalance", render: function(data) { return `<span class="fw-bold text-primary">${parseFloat(data).toFixed(2)}</span>`; } },
+					{ 
+						"data": "type",
+						render: function(data, type, row) {
+							if(row.type == 'deposit') return `<span class="text-success fw-bold">+${parseFloat(row.chips).toFixed(2)}</span>`;
+							return '<span class="text-muted">-</span>';
+						} 
+					},
+					{ 
+						"data": "type",
+						render: function(data, type, row) {
+							if(row.type != 'deposit') return `<span class="text-danger fw-bold">-${parseFloat(row.chips).toFixed(2)}</span>`;
+							return '<span class="text-muted">-</span>';
+						} 
+					},
+					{ 
+						"data": "status",
+						render: function(data) {
+							let badgeClass = data === 'success' ? 'bg-label-success' : 'bg-label-warning';
+							return `<span class="badge ${badgeClass}">${data}</span>`;
+						}
+					},
+					{ 
+						"data": "createdAt",
+						render: function(data) {
+							let dt = new Date(data);
+							return `<small class="text-muted">${dt.toLocaleDateString()} ${dt.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</small>`;
+						}
+					}
+				]
+			});
+		}
+
+		$('#search').click(function () {
+			var date = $('#reservation').val().split(' - ');
+			if (date[0] != '' && date[1] != '') {
+				fetch_data(date[0], date[1]);
+			} else {
+				swal("Error", "Both dates are required", "error");
+			}
+		});
+	});
+</script>
+
+<style>
+	#myTable td { vertical-align: middle; padding: 0.75rem 1.25rem; }
+	#myTable th { text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; }
+</style>
+{% endblock %}

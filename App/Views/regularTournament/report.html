@@ -1,0 +1,282 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+
+		<!-- Title -->
+		<h4 class="fw-bold py-3 mb-4">
+			<span class="text-muted fw-light">Dashboard /</span> Regular Tournament Profile
+		</h4>
+		<!-- /Title -->
+		{% include "partition/notification.html" %}
+
+		<section class="invoice" style="padding: 0 15px; margin: 10px 15px;">
+			<!-- title row -->
+			<div class="row">
+				<div class="col-xs-12">
+					<h2 class="page-header">
+						<i class="fa fa-gamepad"></i> {{reg_tournament.name}}
+						<small class="pull-right">Total Player Registered:
+							<b>{{reg_tournament.players.length}}</b></small>
+					</h2>
+					<h4 style="text-align: center;color: red">Tournament Status: {{reg_tournament.status}}</h4>
+				</div>
+				<!-- /.col -->
+			</div>
+			<!-- info row -->
+			<div class="row invoice-info">
+				<div class="col-sm-4 invoice-col">
+					<address>
+						<b>Registration Start Time:</b> {{reg_tournament_date.register_date}} <br>
+						{% set fee = reg_tournament.buy_in + reg_tournament.entry_fee %}
+						<b>Fee:</b> {{ fee }} (Buy-in {{reg_tournament.buy_in}} + {{reg_tournament.entry_fee}} Entry
+						Fee)<br>
+						<!-- <b>Stacks:</b> {{reg_tournament.stacks.minStack}}/{{reg_tournament.stacks.maxStack}}<br> -->
+						<b style="color:red">Winners Count:</b> {{reg_tournament.tournamentWinners.length}}<br>
+					</address>
+				</div>
+				<div class="col-sm-4 invoice-col">
+					<address>
+						<b>Tournament Start Time:</b> {{reg_tournament_date.tournament_date}} <br>
+						<b>Min Players:</b> {{reg_tournament.min_players}}<br>
+						<b>Max Players:</b> {{reg_tournament.max_players}}<br>
+						<b style="color:red">Loosers Count:</b> {{reg_tournament.tournamentLosers.length}}<br>
+					</address>
+				</div>
+				<div class="col-sm-4 invoice-col">
+					<address>
+						<b>Late Registration:</b> {{reg_tournament.late_register}} Level <br>
+						<b>Knockout Bounty:</b> {{reg_tournament.knockout_bounty}}<br>
+						<b>Rebuy:</b> {{rebuy}} <br>
+						<b>Add-On:</b> {{addOn}} <br>
+					</address>
+				</div>
+			</div>
+			<!-- /.row -->
+		</section>
+
+		<section class="content" style="min-height: 0px !important;">
+			<div class="box box-info">
+				<div class="card-header border-bottom">
+					<h3 class="m-0">Registered Players</h3>
+
+					<div class="box-tools pull-right">
+						<button type="button" class="btn btn-box-tool" data-widget="collapse"><i
+								class="fa fa-minus"></i>
+						</button>
+						<button type="button" class="btn btn-box-tool" data-widget="remove"><i
+								class="bx bx-x"></i></button>
+					</div>
+				</div>
+				<!-- /.box-header -->
+				<div class="card-body pt-3">
+					<div class="card-datatable table-responsive text-nowrap">
+						<table class="table no-margin" id="playerTable">
+							<thead>
+								<tr>
+									<th>Username</th>
+									<!-- <th>Chips</th> -->
+									<th>Rebuys</th>
+									<th>Add-On</th>
+									<!-- <th>Late Register</th> -->
+									<th>Action</th>
+								</tr>
+							</thead>
+							<tbody>
+							</tbody>
+						</table>
+					</div>
+					<!-- /.table-responsive -->
+				</div>
+			</div>
+		</section>
+
+		<section class="content" style="min-height: 0px !important;">
+			<div class="box box-info">
+				<div class="card-header border-bottom">
+					<h3 class="m-0">Rooms</h3>
+
+					<div class="box-tools pull-right">
+						<span class="label label-danger">Total Game Played: {{gameCount}}</span>
+						<button type="button" class="btn btn-box-tool" data-widget="collapse"><i
+								class="fa fa-minus"></i>
+						</button>
+						<button type="button" class="btn btn-box-tool" data-widget="remove"><i
+								class="bx bx-x"></i></button>
+					</div>
+				</div>
+				<!-- /.box-header -->
+				<div class="card-body pt-3">
+					<div class="card-datatable table-responsive text-nowrap">
+						<table class="table no-margin" id="roomTable">
+							<thead>
+								<tr>
+									<th>Room Id</th>
+									<th>Room Name</th>
+									<th>Status</th>
+								</tr>
+							</thead>
+							<tbody>
+							</tbody>
+						</table>
+					</div>
+					<!-- /.table-responsive -->
+				</div>
+			</div>
+		</section>
+
+		<section class="content" style="min-height: 0px !important;">
+			<div class="box box-info">
+				<div class="card-header border-bottom">
+					<h3 class="m-0">Winners</h3>
+
+					<div class="box-tools pull-right">
+						<button type="button" class="btn btn-box-tool" data-widget="collapse"><i
+								class="fa fa-minus"></i>
+						</button>
+						<button type="button" class="btn btn-box-tool" data-widget="remove"><i
+								class="bx bx-x"></i></button>
+					</div>
+				</div>
+				<!-- /.box-header -->
+				<div class="card-body pt-3">
+					<div class="card-datatable table-responsive text-nowrap">
+						<table class="table no-margin" id="winnerTable">
+							<thead>
+								<tr>
+									<th>Name</th>
+									<th>Chips Won</th>
+								</tr>
+							</thead>
+							<tbody>
+								{% for winner in reg_tournament.tournamentWinners %}
+								<tr>
+									<td>{{ winner.username }}</td>
+									<td>{{ winner.winningChips }}</td>
+								</tr>
+								{% endfor %}
+							</tbody>
+						</table>
+					</div>
+					<!-- /.table-responsive -->
+				</div>
+			</div>
+		</section>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+	$('#playerTable').DataTable({
+		"oLanguage": {
+			"sSearch": "Search Username"
+		},
+		"processing": true,
+		"serverSide": true,
+		"ordering": false,
+		"autoWidth": false,
+		"pageLength": 10,
+		"ajax": "/regular-tournament/{{reg_tournament._id}}/getPlayers",
+		"dom": 'Bfrtip',
+		"buttons": [
+			'csv', 'excel'
+		],
+		"columns": [
+			{ "data": "username" },
+			// { "data": "chips" },
+			{ "data": "rebuys" },
+			{ "data": "addOn" },
+			// { "data": "lateRegister" },
+			{
+				"data": "_id",
+				render: function (data, type, row) {
+					let status = '{{reg_tournament.status}}';
+					if (['Waiting', 'Running'].includes(status)) {
+						return '<button type="button" name="remove" id="' + row._id + '" class="btn btn-danger btn-sm remove ">Remove</button>';
+					} else {
+						return '-';
+					}
+				}
+			}
+		]
+	});
+
+	$('#roomTable').DataTable({
+		"processing": true,
+		"serverSide": true,
+		"ordering": false,
+		"autoWidth": false,
+		"pageLength": 10,
+		"searching": false,
+		"ajax": "/regular-tournament/{{reg_tournament._id}}/getRooms",
+		"dom": 'Bfrtip',
+		"buttons": [
+			'csv', 'excel'
+		],
+		"columns": [
+			{
+				"data": "_id",
+				render: function (data, type, row) {
+					return '<a href="/regular-tournament/room/' + row._id + '">' + row._id + '</a>';
+				}
+			},
+			{ "data": "name" },
+			{ "data": "status" }
+		]
+	});
+	$(function () {
+		"use strict";
+		const SweetAlert = function () { };
+		SweetAlert.prototype.init = function () {
+			$('body').on('click', '.remove', function (e) {
+				const playerId = $(this).attr('id');
+				const tournamentId = '{{reg_tournament._id}}';
+				var thisElement = this;
+				swal({
+					title: "Are you sure?",
+					text: "You will not be able to add this player!",
+					type: "warning",
+					showCancelButton: true,
+					confirmButtonColor: "#e69a2a",
+					confirmButtonText: "Yes, Do it!",
+					cancelButtonText: "No",
+					closeOnConfirm: false,
+					closeOnCancel: false,
+					showLoaderOnConfirm: true,
+				}, function (isConfirm) {
+					if (isConfirm) {
+						$.ajax({
+							type: 'POST',
+							url: host + "/regular-tournament/removePlayer",
+							data: {
+								playerId: playerId,
+								tournamentId: tournamentId,
+							},
+							success: function (resultData) {
+								console.log(resultData);
+								if (resultData.status == 'success') {
+									$(thisElement).parent().parent().hide(700);
+									swal("Deleted!", resultData.message, "success");
+								} else {
+									swal("Cancelled", resultData.message, "error");
+								}
+							}
+						});
+					} else {
+						swal("Cancelled", "Tournament Not Deleted", "error");
+					}
+				});
+				return false;
+			});
+		},
+			$.SweetAlert = new SweetAlert, $.SweetAlert.Constructor = SweetAlert;
+
+		$.SweetAlert.init();
+	});
+</script>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "partition/layout.html" %}
+
+
+{% block body %}
+
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+
+		<!-- Title -->
+		<h4 class="fw-bold py-3 mb-4">
+      <span class="text-muted fw-light">Dashboard /</span> Rake Cap Table
+    </h4>
+		<!-- /Title -->
+		{% include "partition/notification.html" %}
+		<!-- Row -->
+		<section class="content">	
+			<div class="row">
+				<div class="col-sm-12">
+					<div class="card">
+						<div class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+							<div class="pull-left">
+								<h4 class="mb-0">Add Rake Cap</h4>
+							</div>
+							<div class="clearfix"></div>
+						</div>
+						<div class="">
+							<div class="card-body pt-3">
+								<div class="table-wrap">
+									<div class="card-datatable table-responsive text-nowrap">
+										{% if rackCap %}
+										<form method="POST" action="/cashGames/RakeCapEdit/{{rackCap.id}}" class="form-horizontal" id="tableForm">
+											{% else %}
+											<form method="POST" action="/cashGames/addRakeCap" class="form-horizontal" id="tableForm">
+												{% endif %}
+												<table border="0" class="table display  pb-30">
+													<div class="col-sm-12">
+														<div class="">
+															<div class="card-body pt-3">
+															<!-- <input type="hidden" name="id" value="{{stacks.id}}"> -->
+															<div class="form-group">
+																	<label class="control-label mb-10 col-sm-2" for="stacks">Stacks:</label>
+																	<div class="col-sm-6">
+																		<select id="stack" name="stack" selected="{{rackCap.stack}}" class="form-control">
+																		{%for stack in stacks %}
+																		<option  {{ "selected" if rackCap.stack==stack.stack else "" }} value={{stack.stack}}>{{stack.stack}}</option>
+																		{%endfor%}
+																		</select>
+																	</div>
+																</div>
+																<div class="form-group">
+																	<label class="control-label mb-10 col-sm-2" for="Rake">%Rake:</label> 
+																	<div class="col-sm-6">
+																		<input type="number" class="form-control" id="rake" data-validation="number" data-validation-allowing="float" placeholder="Enter Rake" required name="rake" value="{{rackCap.rake}}" >
+																	</div>
+																</div>
+																<div class="form-group">
+																	<label class="control-label mb-10 col-sm-2" for="player2Cap">2Player Cap:</label>
+																	<div class="col-sm-6"> 
+																		<input type="text" class="form-control" data-validation="number rackCap" data-validation-allowing="float" id="player2Cap" placeholder="Enter 2 player Cape " name="player2Cap" value="{{rackCap.player2Cap}}">
+																	</div>
+																</div>
+																<div class="form-group">
+																	<label class="control-label mb-10 col-sm-2" for="player3Cap">3-4 Player Cap:</label>
+																	<div class="col-sm-6"> 
+																		<input type="text" class="form-control" data-validation="number rackCap" data-validation-allowing="float" id="player3Cap" placeholder="Enter 3 player Cape" name="player3Cap" value="{{rackCap.player3Cap}}">
+																	</div>
+																</div>
+																<div class="form-group">
+																	<label class="control-label mb-10 col-sm-2" for="player5Cap">5+ Player Cap:</label>
+																	<div class="col-sm-6"> 
+																		<input type="text" class="form-control" data-validation="number rackCap" data-validation-allowing="float" id="player5Cap" placeholder="Enter 5 Player Cap" name="player5Cap" value="{{rackCap.player5Cap}}">
+																	</div>
+																</div>
+
+															</div>
+														</div>
+													</div>
+													<tr>
+														<td colspan="2">
+															<input type="submit" class="btn btn-primary" value="Submit" id="btnsubmit">
+															<a href="/cashgames/rakeCap" class="btn btn-secondary" id="btncancel">Cancel</a>
+														</td>
+													</tr>
+												</table>
+										</form>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+					<!-- /Row -->
+			</div>
+	 	</section>		
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+	$(document).ready( function () {
+		var host = window.location.origin;
+	} );
+	$.formUtils.addValidator({
+			name : 'rackCap',
+			validatorFunction :  function(value, $el, config, language, $form) {
+				return value >= 0.1;
+			},
+			errorMessage : 'Minimum value 0.1 required.',
+			errorMessageKey: 'badRackCap'
+		});
+
+	// Initiate form validation
+	$.validate({
+		form : '#tableForm',
+		onSuccess : function($form) {
+		$('#btnsubmit').val('Please wait ...')
+		.attr('disabled','disabled');
+		$('#btncancel').hide();
+		}
+  	});
+
+</script>
+{% endblock %}

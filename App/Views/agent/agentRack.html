@@ -1,0 +1,163 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+	<h4 class="fw-bold py-3 mb-4">
+		<span class="text-muted fw-light">Agent /</span> Rake History
+	</h4>
+
+	{% include "partition/notification.html" %}
+
+	<div class="card">
+		<div class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+			<div>
+				<h5 class="mb-0">Agent: <span class="text-primary">{{agent.email}}</span></h5>
+				<small class="text-muted">Role: {{agentRole}}</small>
+			</div>
+
+			<div class="d-flex align-items-center flex-wrap gap-3">
+				<span class="text-secondary fw-semibold">Total Rake Received: <span id="total_rack"
+						class="text-primary">{{agentTotalRackReceived}}</span></span>
+
+				<div class="input-group input-group-merge" style="width: 250px; cursor: pointer;">
+					<input type="text" class="form-control" id="reservation" name="range"
+						placeholder="Select Date Range" readonly style="cursor: pointer;">
+					<input type="hidden" id="is_datefilter" value="0">
+				</div>
+			</div>
+		</div>
+
+		<div class="card-body pt-3">
+			<div class="table-responsive">
+				<table id="myTable" class="table table-hover border-top">
+					<thead>
+						<tr>
+							<th>Player</th>
+							<th>Game #</th>
+							<th>Rake From</th>
+							<th>Rake To</th>
+							<th>Won</th>
+							<th>Comm (%)</th>
+							<th>Total Rake</th>
+							<th>Date & Time</th>
+						</tr>
+					</thead>
+					<tbody class="table-border-bottom-0"></tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+	var dateType = "";
+	$(document).ready(function () {
+		var start = moment().subtract(29, 'days');
+		var end = moment();
+
+		$('#reservation').daterangepicker({
+			locale: { format: "YYYY-MM-DD" },
+			startDate: start,
+			endDate: end,
+			ranges: {
+				'Today': [moment(), moment()],
+				'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+				'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+				'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+			}
+		});
+
+		var host = window.location.origin;
+		let ajaxUrl = host + "/agent/getAgentRackHistory/{{agentId}}";
+
+		datatableDraw(ajaxUrl);
+
+		function datatableDraw(url) {
+			$('#myTable').DataTable({
+				"oLanguage": {
+					"sSearch": "",
+					"sSearchPlaceholder": "Search Game...",
+				},
+				"processing": true,
+				"destroy": true,
+				"serverSide": true,
+				"ordering": false,
+				"autoWidth": false,
+				"pageLength": 10,
+				"dom": '<"row mx-1 border-bottom-0"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex align-items-center justify-content-end"f>>t<"row mx-2"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+				ajax: {
+					"type": "GET",
+					"url": url,
+					"dataSrc": function (json) {
+						$('#total_rack').html(parseFloat(json.totalRack).toFixed(2));
+						return json.data;
+					}
+				},
+				"columns": [
+					{
+						"data": "player.username",
+						render: function (data) { return `<span class="fw-semibold">${data}</span>`; }
+					},
+					{ "data": "gameNumber", render: function (data) { return `<span class="badge bg-label-secondary">#${data}</span>`; } },
+					{ "data": "rackFrom" },
+					{ "data": "rackTo" },
+					{
+						"data": "won",
+						render: function (data) { return `<span class="text-success fw-medium">${parseFloat(data).toFixed(2)}</span>`; }
+					},
+					{
+						"data": "rackPercent",
+						render: function (data) { return `<span class="badge bg-label-info">${data}%</span>`; }
+					},
+					{
+						"data": "totalRack",
+						render: function (data) { return `<span class="text-primary fw-bold">${parseFloat(data).toFixed(4)}</span>`; }
+					},
+					{
+						"data": "createdAt",
+						render: function (data) {
+							let dt = new Date(data);
+							return `<small class="text-muted">${dt.toLocaleDateString()} ${dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>`;
+						}
+					}
+				]
+			});
+		}
+
+		$('#reservation').on('apply.daterangepicker', function (ev, picker) {
+			dateType = "Custom Range"; // default if needed
+			$('#is_datefilter').val('1');
+			var start = picker.startDate.format('YYYY-MM-DD');
+			var end = picker.endDate.format('YYYY-MM-DD');
+			var fullUrl = host + "/agent/getAgentRackHistory/{{agentId}}?is_datefilter=1&start_date=" + start + "&end_date=" + end + "&dateType=" + dateType;
+			datatableDraw(fullUrl);
+		});
+
+		$('.ranges ul li').click(function () {
+			dateType = $(this).text();
+		});
+	});
+</script>
+
+<style>
+	#myTable td {
+		vertical-align: middle;
+		padding: 0.75rem 1.25rem;
+	}
+
+	#myTable th {
+		text-transform: uppercase;
+		font-size: 0.75rem;
+		letter-spacing: 1px;
+	}
+
+	.badge {
+		font-weight: 600;
+		text-transform: none;
+	}
+</style>
+{% endblock %}

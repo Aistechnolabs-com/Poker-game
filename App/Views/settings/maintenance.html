@@ -1,0 +1,384 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+	<h4 class="fw-bold py-3 mb-4">
+		<span class="text-muted fw-light">Settings /</span> Maintenance
+	</h4>
+
+	{% include "partition/notification.html" %}
+
+	<div class="row g-4">
+
+		<!-- ===== Maintenance Settings Card ===== -->
+		<div class="col-12 col-lg-6">
+			<div class="card h-100">
+				<div class="card-header border-bottom d-flex justify-content-between align-items-center">
+					<div class="d-flex align-items-center gap-3">
+						<div class="avatar avatar-sm">
+							<span class="avatar-initial rounded bg-label-warning">
+								<i class="bx bx-wrench fs-5"></i>
+							</span>
+						</div>
+						<h5 class="mb-0">Maintenance Settings</h5>
+					</div>
+					<a href="/maintenance/edit/{{setting._id}}" class="btn btn-primary btn-sm">
+						<i class="bx bx-edit-alt me-1"></i> Edit
+					</a>
+				</div>
+
+				<div class="card-body">
+					<!-- Status Row -->
+					<div class="d-flex align-items-center justify-content-between py-3 border-bottom">
+						<div class="d-flex align-items-center gap-2">
+							<i class="bx bx-radio-circle-marked text-muted fs-5"></i>
+							<span class="text-muted fw-medium">Status</span>
+						</div>
+						{% if setting.maintenance.status != 'active' %}
+							<span class="badge bg-label-danger rounded-pill px-3">Inactive</span>
+						{% else %}
+							<span class="badge bg-label-success rounded-pill px-3">Active</span>
+						{% endif %}
+					</div>
+
+					<!-- Start Date Row -->
+					<div class="d-flex align-items-center justify-content-between py-3 border-bottom">
+						<div class="d-flex align-items-center gap-2">
+							<i class="bx bx-calendar-check text-muted fs-5"></i>
+							<span class="text-muted fw-medium">Start Date</span>
+						</div>
+						<span class="fw-semibold text-body">
+							{% if setting.maintenance.maintenance_start_date %}
+								{{setting.maintenance.maintenance_start_date}}
+							{% else %}
+								<span class="text-muted">—</span>
+							{% endif %}
+						</span>
+					</div>
+
+					<!-- End Date Row -->
+					<div class="d-flex align-items-center justify-content-between py-3 border-bottom">
+						<div class="d-flex align-items-center gap-2">
+							<i class="bx bx-calendar-x text-muted fs-5"></i>
+							<span class="text-muted fw-medium">End Date</span>
+						</div>
+						<span class="fw-semibold text-body">
+							{% if setting.maintenance.maintenance_end_date %}
+								{{setting.maintenance.maintenance_end_date}}
+							{% else %}
+								<span class="text-muted">—</span>
+							{% endif %}
+						</span>
+					</div>
+
+					<!-- Show Before Row -->
+					<div class="d-flex align-items-center justify-content-between py-3 border-bottom">
+						<div class="d-flex align-items-center gap-2">
+							<i class="bx bx-time-five text-muted fs-5"></i>
+							<span class="text-muted fw-medium">Notify Before</span>
+						</div>
+						<span class="fw-semibold text-body">{{setting.maintenance.showBeforeMinutes}} <small class="text-muted">minutes</small></span>
+					</div>
+
+					<!-- Message Row -->
+					<div class="pt-3">
+						<div class="d-flex align-items-center gap-2 mb-2">
+							<i class="bx bx-message-square-detail text-muted fs-5"></i>
+							<span class="text-muted fw-medium">Maintenance Message</span>
+						</div>
+						<div class="bg-label-secondary rounded p-3">
+							<p class="mb-0 text-body">{{setting.maintenance.message}}</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ===== System Operations Card ===== -->
+		<div class="col-12 col-lg-6">
+			<div class="card h-100">
+				<div class="card-header border-bottom d-flex align-items-center gap-3">
+					<div class="avatar avatar-sm">
+						<span class="avatar-initial rounded bg-label-primary">
+							<i class="bx bx-cog fs-5"></i>
+						</span>
+					</div>
+					<h5 class="mb-0">System Operations</h5>
+				</div>
+
+				<div class="card-body">
+
+					<!-- Restart Server -->
+					<div class="d-flex align-items-center justify-content-between py-3 border-bottom">
+						<div class="d-flex align-items-start gap-3">
+							<div class="avatar avatar-sm mt-1">
+								<span class="avatar-initial rounded bg-label-danger">
+									<i class="bx bx-server fs-6"></i>
+								</span>
+							</div>
+							<div>
+								<h4 class="mb-1">Server Power</h4>
+								<small class="text-muted d-block">Restart the application server manually.</small>
+								<small class="text-muted"><strong>Restart Count:</strong> {{restartCount}}</small>
+							</div>
+						</div>
+						<button type="button" id="restartServer" class="btn btn-label-danger btn-sm restartServer ms-3" style="min-width: 90px;">
+							<i class="bx bx-refresh me-1"></i>Restart
+						</button>
+					</div>
+
+					<!-- Daily Reports -->
+					<div class="d-flex align-items-center justify-content-between py-3 border-bottom">
+						<div class="d-flex align-items-start gap-3">
+							<div class="avatar avatar-sm mt-1">
+								<span class="avatar-initial rounded bg-label-success">
+									<i class="bx bx-bar-chart-alt-2 fs-6"></i>
+								</span>
+							</div>
+							<div>
+								<h4 class="mb-1">Daily Reports</h4>
+								<small class="text-muted">Trigger the generation of daily reports.</small>
+							</div>
+						</div>
+						<button type="button" id="DailyReports" class="btn btn-label-success btn-sm DailyReports ms-3" style="min-width: 90px;">
+							<i class="bx bx-play me-1"></i>Generate
+						</button>
+					</div>
+
+					<!-- Live Reports -->
+					<div class="d-flex align-items-center justify-content-between py-3">
+						<div class="d-flex align-items-start gap-3">
+							<div class="avatar avatar-sm mt-1">
+								<span class="avatar-initial rounded bg-label-info">
+									<i class="bx bx-pulse fs-6"></i>
+								</span>
+							</div>
+							<div>
+								<h4 class="mb-1">Live Reports</h4>
+								<small class="text-muted">Generate current live player reports.</small>
+							</div>
+						</div>
+						<button type="button" id="liveReports" class="btn btn-label-info btn-sm liveReports ms-3" style="min-width: 90px;">
+							<i class="bx bx-play me-1"></i>Generate
+						</button>
+					</div>
+
+				</div>
+			</div>
+		</div>
+
+	</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+	<script>
+		$(document).ready(function () {
+			var host = window.location.origin;
+			$(function () {
+				"use strict";
+
+				var SweetAlert = function () {};
+				SweetAlert.prototype.init = function () {
+					$('body').on('click', '.maintenanceActive', function (e) {
+						var id = $(this).attr('id');
+						var thisElement = this;
+						swal({
+							title: "Are you sure?",
+							text: "Do you want to update the status?",
+							type: "warning",
+							showCancelButton: true,
+							confirmButtonColor: "#e69a2a",
+							confirmButtonText: "Yes, Update it!",
+							cancelButtonText: "No, cancel pls!",
+							closeOnConfirm: false,
+							closeOnCancel: false
+						}, function (isConfirm) {
+							if (isConfirm) {
+								$.ajax({
+									type: 'POST',
+									url: host + "/maintenance/statusChange",
+									data: {
+										id: id
+									},
+									success: function (resultData, data) {
+										console.log(data);
+										if (resultData == 'success') {
+											//location.reload();
+											var changeText = 'active';
+											if ($(thisElement).parent().parent().find('td  .maintenanceActive').text() == 'active') {
+												changeText = 'inactive';
+											}
+											console.log($(thisElement).parent().parent().find('td .maintenanceActive').text(changeText));
+											//$(thisElement).parent().parent().hide(700);
+											//swal("Update!", "Player Status Updated Successfully..", "success");
+										} else {
+											alert("Something went wrong")
+										}
+
+									}
+								});
+								swal("Success!", "Maintenance Status Updated Succesfully.", "success");
+							} else {
+								swal("Cancelled", "Maintenance Status not Updated)", "error");
+							}
+						});
+						return false;
+					});
+					$('body').on('click', '.DailyReports', function (e) {
+						var id = $(this).attr('id');
+						var thisElement = this;
+						swal({
+							title: "Are you sure?",
+							text: "Do you want to Generate Today Reports?",
+							type: "warning",
+							showCancelButton: true,
+							confirmButtonColor: "#e69a2a",
+							confirmButtonText: "Yes, Generate it!",
+							cancelButtonText: "No, cancel pls!",
+							closeOnConfirm: false,
+							showLoaderOnConfirm: true,
+							closeOnCancel: false
+						}, function (isConfirm) {
+							if (isConfirm) {
+								$.ajax({
+									type: 'POST',
+									url: host + "/maintenance/DailyReports",
+									success: function (resultData, data) {
+										console.log("DailyReports",data);
+										if (resultData == 'success') {
+											swal("Success!", "reports generated Succesfully.", "success")
+										} else if (resultData == 'SomePlayer') {
+											swal({
+												title: "Some Player Playing Game..!",
+												text: "Do you want to Start maintenance forcefully?",
+												type: "warning",
+												showCancelButton: true,
+												confirmButtonColor: "#e69a2a",
+												confirmButtonText: "Yes, forcefully !",
+												cancelButtonText: "No, cancel pls!",
+												closeOnConfirm: false,
+												showLoaderOnConfirm: true,
+												closeOnCancel: false
+											}, function (isConfirm) {
+											if (isConfirm) {
+												$.ajax({
+													type: 'POST',
+													url: host + "/maintenance/DailyReportsWithMaintenance",
+													success: function (resultData, data) {
+													console.log("in maintenance",data);
+														if (resultData == 'success') {
+															swal("Success!", "maintenance Will set schedule", "success")
+														} else {
+															swal("Error", "Error In Maintenance Start", "error");
+															return
+														}
+													}
+												})
+												}else {
+													swal("Ohh...", "Cancelled maintenance forcefully", "error");
+												}
+											});
+
+										} else if (resultData == "alreadyData") {
+											swal("Oops...", "Already Today Reports Generated.", "error");
+										}
+									}
+								});
+							} else {
+								swal("Cancelled", "Error while Daily Reports", "error");
+							}
+						});
+						return false;
+					});
+					$('body').on('click', '.liveReports', function (e) {
+						var id = $(this).attr('id');
+						var thisElement = this;
+						swal({
+							title: "Are you sure?",
+							text: "Do you want to Generate Reports?",
+							type: "warning",
+							showCancelButton: true,
+							confirmButtonColor: "#e69a2a",
+							confirmButtonText: "Yes, Generate it!",
+							cancelButtonText: "No, cancel pls!",
+							closeOnConfirm: false,
+							showLoaderOnConfirm: true,
+							closeOnCancel: false
+						}, function (isConfirm) {
+							if (isConfirm) {
+								$.ajax({
+									type: 'POST',
+									url: host + "/allUserLiveBalanceReports",
+									success: function (resultData, data) {
+										console.log("DailyReports",data);
+										if (resultData == 'success') {
+											swal("Success!", "reports generated Succesfully.", "success")
+										} 
+									}
+								});
+							} else {
+								swal("Cancelled", "Error while Daily Reports", "error");
+							}
+						});
+						return false;
+					});
+
+					// restart server
+					$('body').on('click', '.restartServer', function (e) {
+						var id = $(this).attr('id');
+						var thisElement = this;
+						swal({
+							title: "Are you sure?",
+							text: "Do you want to Restart the server?",
+							type: "warning",
+							showCancelButton: true,
+							confirmButtonColor: "#e69a2a",
+							confirmButtonText: "Yes, Restart it!",
+							cancelButtonText: "No, cancel pls!",
+							closeOnConfirm: false,
+							closeOnCancel: false
+						}, function (isConfirm) {
+							if (isConfirm) {
+								$.ajax({
+									type: 'POST',
+									url: host + "/maintenance/restartServer",
+									success: function (resultData, data) {
+										console.log(data);
+										if (resultData == 'success') {
+											location.reload();
+											/*var changeText = 'active';
+													if( $(thisElement).parent().parent().find('td  .maintenanceActive').text() == 'active' ){
+														changeText = 'inactive';
+													}
+													console.log( $(thisElement).parent().parent().find('td .maintenanceActive').text(changeText) );*/
+											//$(thisElement).parent().parent().hide(700);
+											//swal("Update!", "Player Status Updated Successfully..", "success");
+										} else {
+											alert("Something went wrong")
+										}
+
+									}
+								});
+								swal("Success!", "Server Restarted Succesfully.", "success");
+							} else {
+								swal("Cancelled", "Error while Restarting server)", "error");
+							}
+						});
+						return false;
+					});
+
+				},
+				$.SweetAlert = new SweetAlert,
+				$.SweetAlert.Constructor = SweetAlert;
+
+				$
+					.SweetAlert
+					.init();
+			});
+		});
+	</script>
+{% endblock %}

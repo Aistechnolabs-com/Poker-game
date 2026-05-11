@@ -1,0 +1,194 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+<!-- Main Content -->
+<div class="content-wrapper">
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <!-- Title -->
+        <h4 class="fw-bold py-3 mb-4">
+      <span class="text-muted fw-light">Dashboard /</span> Roulette Game Details
+    </h4>
+        <!-- /Title -->
+        {% include "partition/notification.html" %}
+        
+        <!-- Row -->
+        <section class="content">
+            <div class="row">
+                <!-- Game Details Card -->
+                <div class="col-sm-12">
+                    <div class="card">
+                        <div class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+                            <div class="pull-left">
+                                <h4 class="mb-0">Game Details</h4>
+                            </div>
+                            <div class="pull-right">
+                                <a href="/roulette-game-management"><button type="button" class="btn btn-primary btn-md"><i class="fa fa-arrow-left"></i> Back to Games</button></a>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="">
+                            <div class="card-body pt-3">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td><strong>Game Name:</strong></td>
+                                                <td>{{ game.gameName }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Game Type:</strong></td>
+                                                <td><span class="label label-info">{{ game.gameType|title }}</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Bet Amount:</strong></td>
+                                                <td>${{ game.betAmount }}</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td><strong>Buy-In:</strong></td>
+                                                <td>{{ game.buyIn }}</td>
+                                            </tr>
+                                            <!-- <tr>
+                                                <td><strong>Admin Commission:</strong></td>
+                                                <td>{{ game.adminCommission }}%</td>
+                                            </tr> -->
+                                            <tr>
+                                                <td><strong>Status:</strong></td>
+                                                <td>
+                                                    {% if game.status == 'active' %}
+                                                        <span class="label label-success">Active</span>
+                                                    {% else %}
+                                                        <span class="label label-danger">Inactive</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game History Table -->
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="card">
+                        <div class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+                            <div class="pull-left">
+                                <h4 class="mb-0">Room History</h4>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="">
+                            <div class="card-body pt-3">
+                                <div class="table-wrap">
+                                    <div class="card-datatable table-responsive text-nowrap">
+                                        <table id="gameHistoryTable" class="table table-hover display pb-30">
+                                            <thead>
+                                                <tr>
+                                                    <!-- <th>Player Name</th>
+                                                    <th>Player ID</th>
+                                                    <th>Date & Time</th>
+                                                    <th>Bet Amount</th>
+                                                    <th>Selected Number</th>
+                                                    <th>Bet Type</th>
+                                                    <th>Winning Number</th>
+                                                    <th>Win/Loss Amount</th>
+                                                    <th>Status</th> -->
+
+                                                    <th>Sr no</th>
+                                                    <th>Room Id</th>
+                                                    <th>Win Number</th>
+                                                    <th>Total Player</th>
+                                                    <th>Total Bet Amount</th>
+                                                    <th>Total Won Amount</th>
+                                                    <th>Status</th>
+                                                    <th>CreatedAt</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block Jscript %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.5.1/moment.min.js"></script>
+<script>
+$(document).ready(function() {
+    var host = window.location.origin;
+    var gameId = '{{ gameId }}';
+    
+    $('#gameHistoryTable').DataTable({
+        "oLanguage": {
+            "sSearch": "Search History"
+        },
+        "processing": true,
+        "serverSide": true,
+        "ordering": true,
+        "searching": true,
+        "autoWidth": false,
+        "pageLength": 10,
+        "ajax": host + "/roulette/getGameHistory/" + gameId,
+        "columns": [
+            { "data": "srNo",
+                render: function(data, type, row,meta) {
+                    return meta.row + 1;
+                }
+            },
+            { "data": "_id" },
+            { "data": "winNumber" },
+            { "data": "players",
+                render: function(data, type, row) {
+                    return data.length;
+                }
+            },
+            { "data": "totalBets" },
+            { "data": "totalWins" },
+            { 
+                "data": "status",
+                render: function(data, type, row) {
+                    return data;
+                }
+            },
+            { 
+                "data": "createdAt",
+                render: function(data, type, row) {
+                    if (type === 'display') {
+                        return moment(data).format('YYYY-MM-DD HH:mm:ss');
+                    }
+                    return data;
+                }
+            },
+            { 
+                "data": null,
+                render: function(data, type, row) {
+                    return '<a href="/roulette/viewPlayerBet/' + row._id + '" class="btn btn-primary btn-sm"><i class="bx bx-show"></i></a>';
+                }
+            }
+        ],
+        "order": [[2, "desc"]], // Sort by date descending
+        "responsive": true,
+        "dom": 'Bfrtip',
+        "buttons": [
+            'copy', 'csv', 'excel', 'pdf', 'print'
+        ]
+    });
+});
+</script>
+{% endblock %} 

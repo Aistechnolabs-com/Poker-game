@@ -1,0 +1,162 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+<!-- Main Content -->
+<div class="content-wrapper">
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <!-- Title -->
+        <h4 class="fw-bold py-3 mb-4">
+            <span class="text-muted fw-light">Dashboard /</span> Roulette Game Management
+        </h4>
+        <!-- /Title -->
+        {% include "partition/notification.html" %}
+
+        <!-- Row -->
+        <section class="content">
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="card">
+                        <div
+                            class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+                            <div class="pull-left">
+                                <h4 class="mb-0">Roulette Games</h4>
+                            </div>
+                            <div class="pull-right">
+                                <a href="/roulette/add-game"><button type="button" class="btn btn-primary btn-md"><i
+                                            class="bx bx-plus"></i> Add New Game</button></a>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="">
+                            <div class="card-body pt-3">
+                                <div class="table-wrap">
+                                    <div class="card-datatable table-responsive text-nowrap">
+                                        <table id="myTable" class="table table-hover display pb-30">
+                                            <thead>
+                                                <tr>
+                                                    <th>Game Name</th>
+                                                    <th>Game Type</th>
+                                                    <th>Bet Amount</th>
+                                                    <th>Buy-In</th>
+                                                    <!-- <th>Admin Commission</th> -->
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block Jscript %}
+<script>
+    $(document).ready(function () {
+        var host = window.location.origin;
+        $('#myTable').DataTable({
+            "oLanguage": {
+                "sSearch": "Search Games"
+            },
+            "processing": true,
+            "serverSide": false,
+            "ordering": false,
+            "autoWidth": false,
+            "pageLength": 25,
+            "ajax": host + "/roulette/getGames",
+            "columns": [
+                { "data": "gameName" },
+                { "data": "gameType" },
+                {
+                    "data": "betAmount",
+                    render: function (data, type, row) {
+                        return '$' + data;
+                    }
+                },
+                {
+                    "data": "buyIn",
+                    render: function (data, type, row) {
+                        return data;
+                    }
+                },
+                // { 
+                //     "data": "adminCommission",
+                //     render: function(data, type, row) {
+                //         return parseFloat(data).toFixed(2) + '%';
+                //     }
+                // },
+                {
+                    "data": "_id",
+                    render: function (data, type, row) {
+                        return '<div class="dropdown"><button type="button" class="btn p-0 table-action-btn" type="button"><i class="bx bx-dots-vertical-rounded"></i></button><div class="dropdown-menu"><a class="dropdown-item" href="/roulette/edit-game/' + row._id + '"><i class="bx bx-edit-alt me-1"></i> Edit</a><a class="dropdown-item view" href="javascript:void(0);" id="' + row._id + '"><i class="bx bx-show me-1"></i> View</a><a class="dropdown-item text-danger delete" href="javascript:void(0);" id="' + row._id + '"><i class="bx bx-trash me-1"></i> Delete</a></div></div>';
+                    }
+                }
+            ]
+        });
+
+        $(function () {
+            "use strict";
+
+            var SweetAlert = function () { };
+
+            SweetAlert.prototype.init = function () {
+                // Delete Game
+                $('body').on('click', '.delete', function (e) {
+                    var id = $(this).attr('id');
+                    var thisElement = this;
+                    swal({
+                        title: "Are you sure?",
+                        text: "You will not be able to recover this Roulette Game!",
+                        type: "warning",
+                        showCancelButton: true,
+                        confirmButtonColor: "#e69a2a",
+                        confirmButtonText: "Yes, delete it!",
+                        cancelButtonText: "No, cancel please!",
+                        closeOnConfirm: false,
+                        closeOnCancel: false
+                    }, function (isConfirm) {
+                        if (isConfirm) {
+                            $.ajax({
+                                type: 'POST',
+                                url: host + "/roulette/deleteGame",
+                                data: { id: id },
+                                success: function (resultData) {
+                                    console.log(resultData);
+                                    if (resultData.status === 'success') {
+                                        $(thisElement).closest('tr').hide(700);
+                                        swal("Deleted!", "Roulette Game deleted successfully.", "success");
+                                    } else {
+                                        swal("Error!", resultData.message || "Something went wrong while deleting the game.", "error");
+                                    }
+                                },
+                                error: function () {
+                                    swal("Error!", "Something went wrong while deleting the game.", "error");
+                                }
+                            });
+                        } else {
+                            swal("Cancelled", "Game not deleted", "error");
+                        }
+                    });
+                    return false;
+                });
+
+                // View Game Details
+                $('body').on('click', '.view', function (e) {
+                    var id = $(this).attr('id');
+                    window.location.href = host + "/roulette/view-game/" + id;
+                });
+            },
+                $.SweetAlert = new SweetAlert, $.SweetAlert.Constructor = SweetAlert;
+
+            $.SweetAlert.init();
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+<!-- Main Content -->
+<div class="content-wrapper">
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <!-- Title -->
+        <h4 class="fw-bold py-3 mb-4">
+      <span class="text-muted fw-light">Dashboard /</span> Player Bet History
+    </h4>
+        <!-- /Title -->
+        {% include "partition/notification.html" %}
+        
+        <!-- Row -->
+        <section class="content">
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="card">
+                        <div class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+                            <div class="pull-left">
+                                <h4 class="mb-0">Player Bet History</h4>
+                            </div>
+                            <div class="pull-right">
+                                <a {% if gameType == 'private' %} href="/roulette-private-game-history" {% else %} href="/roulette/view-game/{{gameId}}" {% endif %}><button type="button" class="btn btn-primary btn-md"><i class="fa fa-arrow-left"></i> Back</button></a>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="">
+                            <div class="card-body pt-3">
+                                <div class="table-wrap">
+                                    <div class="card-datatable table-responsive text-nowrap">
+                                        <table id="myTable" class="table table-hover display pb-30">
+                                            <thead>
+                                                <tr>
+                                                    <th>Player ID</th>
+                                                    <th>Game ID</th>
+                                                    <th>Room ID</th>
+                                                    <th>Player Name</th>
+                                                    <th>Bet Number</th>
+                                                    <th>Bet Amount</th>
+                                                    <th>Win Amount</th>
+                                                    <th>Bet Type</th>
+                                                    <th>Bet Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block Jscript %}
+<script>
+$(document).ready(function() {
+    var host = window.location.origin;
+    var id = "{{ id }}";
+    $('#myTable').DataTable({
+        "oLanguage": {
+            "sSearch": "Search Games"
+        },
+        "processing": true,
+        "serverSide": true,
+        "searching": true,
+        "ordering": false,
+        "autoWidth": false,
+        "pageLength": 10,
+        "ajax": host + "/roulette/getPlayerBet/" + id,
+        "columns": [
+            { "data": "playerId",
+                render: function(data, type, row) {
+                    return data._id;
+                }
+            },
+            { "data": "gameData",
+                render: function(data, type, row) {
+                    return data.gameId;
+                }
+            },
+            { "data": "roomId",
+                render: function(data, type, row) {
+                    return data;
+                }
+            },
+            { "data": "playerId",
+                render: function(data, type, row) {
+                    return data.username;
+                }
+            },
+            { "data": "betValue" },
+            { "data": "betAmount",
+                render: function(data, type, row) {
+                    return '$' + data;
+                }
+            },
+            { "data": "winAmount",
+                render: function(data, type, row) {
+                    return '$' + data;
+                }
+            },
+            { "data": "betType" },
+            { "data": "status" }
+        ]
+    });
+});
+</script>
+{% endblock %}
+

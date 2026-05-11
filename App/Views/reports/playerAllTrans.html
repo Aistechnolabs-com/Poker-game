@@ -1,0 +1,223 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+
+		<!-- Title -->
+		<h4 class="fw-bold py-3 mb-4">
+			<span class="text-muted fw-light">Dashboard /</span> Player Reports
+		</h4>
+		<!-- /Title -->
+		{% include "partition/notification.html" %}
+		<!-- Row -->
+		<section class="content">
+			<div class="row">
+				<div class="col-sm-12">
+					<div class="card">
+						<div class="card-header border-bottom">
+							<div class="row g-3 align-items-end">
+								<!-- Player -->
+								<div class="col-md-4">
+									<label class="form-label">Player</label>
+									<select id="player" class="form-control">
+										{% for player in players %}
+										<option value="{{player._id}}">{{player.username}}</option>
+										{% endfor %}
+									</select>
+								</div>
+
+								<!-- Date Range -->
+								<div class="col-md-4">
+									<label class="form-label">Date Range</label>
+									<div class="input-group input-group-merge" style="cursor: pointer;">
+										<input type="text" class="form-control" id="reservation" name="range"
+											placeholder="Select Range" readonly style="cursor: pointer">
+									</div>
+								</div>
+
+								<!-- Submit Button -->
+								<div class="col-md-4">
+									<label class="form-label d-block">&nbsp;</label>
+									<button id="submit" class="btn btn-primary w-100">
+										<i class="bx bx-filter-alt me-1"></i> Filter Results
+									</button>
+								</div>
+
+								{% if Agent.role=='admin' %}
+								<div id="playerNevigation" class="col-12 mt-3 fw-bold fs-5"></div>
+								{% endif %}
+							</div>
+						</div>
+						<div class="">
+							<div class="card-body pt-3">
+								<div class="table-wrap">
+									<div class="card-datatable table-responsive text-nowrap">
+										<input type="hidden" id="gameType" name="gametype">
+										<table id="myTable" class="datatables-users table table-hover border-top">
+											<thead>
+												<tr>
+													<th>Date & Time</th>
+													<th>Table Name</th>
+													<th>Game Number</th>
+													<th>From/To</th>
+													<th>Previous Balance</th>
+													<th>In</th>
+													<th>Out</th>
+													<th>After Balance</th>
+													<th>Type</th>
+												</tr>
+											</thead>
+											<tbody></tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+
+	{% endblock %}
+
+	{% block Jscript %}
+	<script>
+		$(document).ready(function () {
+
+			today = new Date();
+			startDate = new Date(today);
+			endDate = new Date(today);
+			startDate.setHours(00, 00, 00, 000);
+			endDate.setHours(23, 59, 59, 999);
+			var start = moment().subtract(29, 'days');
+			var end = moment();
+			$('#reservation').daterangepicker({
+				locale: {
+					format: "YYYY-MM-DD"
+				},
+				startDate: startDate,
+				endDate: endDate
+			});
+
+			$("#player").select2();
+			var host = window.location.origin;
+
+			getTransData(host + "/get/all/transaction");
+			function getTransData(url) {
+				$('#myTable').dataTable().fnDestroy();
+				$('#myTable').DataTable({
+					"oLanguage": {
+						"sSearch": "Game Id"
+					},
+					"processing": true,
+					"serverSide": true,
+					"searching": true,
+					"ordering": false,
+					"autoWidth": false,
+					"lengthMenu": [100, 200, 500, 1000],
+					"pageLength": 100,
+					ajax: {
+						"type": "GET",
+						"url": url,
+					},
+					"columns": [
+						{
+							"data": "createdAt",
+							render: function (data, type, row) {
+
+								let dt = new Date(row.createdAt);
+								let date = dt.getDate();
+								let month = parseInt(dt.getMonth() + 1);
+								let year = dt.getFullYear();
+								let hours = dt.getHours();
+								let minutes = dt.getMinutes();
+								let ampm = hours >= 12
+									? 'pm'
+									: 'am';
+								hours = hours % 12;
+								hours = hours
+									? hours
+									: 12;
+								minutes = minutes < 10
+									? '0' + minutes
+									: minutes;
+								let createdAt = year + '/' + month + '/' + date + ' ' + hours + ':' + minutes + ' ' + ampm;
+								return createdAt;
+							}
+						}, {
+							"data": "tableName", render: function (data, type, row) {
+								return row.tableName = row.tableName != undefined ? row.tableName : "-";
+							}
+						}, {
+							"data": "gameNumber", render: function (data, type, row) {
+								return row.gameNumber = row.gameNumber != undefined ? row.gameNumber : "-";
+							}
+						}, {
+							"data": "username", render: function (data, type, row) {
+								return row.username = row.username != undefined ? row.username : "-";
+							}
+						}, {
+							"data": "previousBalance", render: function (data, type, row) {
+								return row.previousBalance = row.previousBalance != undefined ? parseFloat(row.previousBalance).toFixed(4) : "-";
+							}
+						}, {
+							"data": "chips",
+							render: function (data, type, row) {
+								if (row.category == 'credit') {
+									return "<p style='color:green;'>" + parseFloat(row.chips).toFixed(4) + "</p>";
+								}
+								else {
+									return "<p style='color:green;'>-</p>";
+								}
+							}
+						}, {
+							"data": "chips",
+							render: function (data, type, row) {
+								if (row.category == 'debit') {
+									return "<p style='color:red;'>" + parseFloat(row.chips).toFixed(4) + "</p>";
+								} else {
+									return "<p style='color:red;'>-</p>";
+								}
+							}
+						}, {
+							"data": "afterBalance",
+							render: function (data, type, row) {
+								return row.afterBalance = row.afterBalance != undefined
+									? parseFloat(row.afterBalance).toFixed(2)
+									: "-";
+							}
+						}, {
+							"data": "remark"
+						}
+					]
+				});
+			}
+
+			var isDateFilter = 0;
+			$('#submit').click(function () {
+				let userId = $('#player').val();
+				console.log("userId: ", userId);
+				if (isDateFilter == 1) {
+					var url = host + "/get/all/transaction?user_id=" + userId + "&startDate=" + date[0] + "&endDate=" + date[1];
+				} else {
+					var url = host + "/get/all/transaction?user_id=" + userId;
+				}
+				getTransData(url);
+			});
+
+			$('.applyBtn').click(function () {
+				var isDateFilter = 1;
+				setTimeout(function () {
+					var date = $('#reservation').val().split(' - ');
+					var url = host + "/get/all/transaction?startDate=" + date[0] + "&endDate=" + date[1];
+					console.log("url:", url);
+					getTransData(url);
+				}, 100);
+			});
+		});
+	</script>
+	{% endblock %}

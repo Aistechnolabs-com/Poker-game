@@ -1,0 +1,246 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+
+		<!-- Title -->
+		<h4 class="fw-bold py-3 mb-4">
+			<span class="text-muted fw-light">Dashboard /</span> System Reports
+		</h4>
+		<!-- /Title -->
+		{% include "partition/notification.html" %}
+		<!-- Row -->
+		<section class="content">
+			<div class="row">
+				<div class="col-sm-12">
+					<div class="card">
+						<div class="card-header border-bottom">
+							<div class="row g-3 align-items-end">
+								<!-- Date Range -->
+								<div class="col-md-3">
+									<label class="form-label">Date Range</label>
+									<div class="input-group input-group-merge" style="cursor: pointer;">
+										<input type="text" class="form-control datetimepicker-input" id="reservation"
+											name="range" placeholder="Select Range" readonly
+											data-toggle="datetimepicker" data-target="#reservation"
+											style="cursor: pointer">
+									</div>
+									<input type="hidden" name="agent" id="agent" value="{{Agent.role}}">
+								</div>
+
+								<!-- Type -->
+								<div class="col-md-3">
+									<label class="form-label">Type</label>
+									<select id="types" class="form-control">
+										{% for type in types %}
+										<option value="{{type.name}}">{{type.value}}</option>
+										{% endfor %}
+									</select>
+								</div>
+
+								<!-- Submit Button -->
+								<div class="col-3 mt-3">
+									<label class="form-label">&nbsp;</label>
+									<button id="submit" class="btn btn-primary w-100">
+										<i class="bx bx-filter-alt me-1"></i> Filter Results
+									</button>
+								</div>
+								<div class="col-md-3"></div>
+
+								<!-- System Balance -->
+								<div class="col-md-3">
+									<label class="form-label">System Balance:</label>
+									<input type="text" class="form-control fw-bold text-primary" id="system_balance"
+										value="0.00" readonly>
+								</div>
+
+								<!-- Total Balance -->
+								<div class="col-md-3">
+									<label class="form-label">Total Balance:</label>
+									<input type="text" class="form-control fw-bold text-primary" id="total_balance"
+										value="0.00" readonly>
+								</div>
+
+
+							</div>
+						</div>
+						<div class="">
+							<div class="card-body pt-3">
+								<div class="table-wrap">
+									<div class="card-datatable table-responsive text-nowrap">
+										<input type="hidden" id="gameType" name="gameType">
+										<table id="myTable" class="datatables-users table table-hover border-top">
+											<thead>
+												<tr>
+													<th>Date & Time</th>
+													{# <th>Game Id</th> #}
+													<th>Transaction Id</th>
+													<th>From/To</th>
+													<th>In</th>
+													<th>Out</th>
+													<th>Balance</th>
+													<th>Type</th>
+													<th>Remark</th>
+												</tr>
+											</thead>
+											<tbody></tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+
+	{% endblock %}
+	{% block Jscript %}
+
+	<script>
+		$(document).ready(function () {
+			let agent = $('#agent').val()
+			var host = window.location.origin;
+			$('#myTable').dataTable({
+				"ordering": false,
+				"autoWidth": false,
+				"oLanguage": {
+					"sSearch": "Transaction Id",
+					"sEmptyTable": "No data available"
+				},
+				"pageLength": 100
+			});
+			today = new Date();
+			startDate = new Date(today.getFullYear(), today.getMonth(), 1);
+			endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+			startDate.setHours(00, 00, 00, 000);
+			endDate.setHours(23, 59, 59, 999);
+			var start = moment().subtract(29, 'days');
+			var end = moment();
+			$('#reservation').daterangepicker({
+				locale: {
+					format: "YYYY-MM-DD"
+				},
+				startDate: startDate,
+				endDate: endDate,
+				minDate: "2019-09-20",
+				maxSpan: {
+					days: 7
+				},
+				ranges: {
+					'Today': [moment(), moment()],
+					'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+					'Last 3 Days': [moment().subtract(2, 'days'), moment()],
+				}
+			});
+
+			$('body').on('click', '#submit', function () {
+				$('#myTable')
+					.dataTable()
+					.fnDestroy();
+				var date = $('#reservation')
+					.val()
+					.split(' - ');
+				let types = $('#types').val();
+				$('#myTable').DataTable({
+					"oLanguage": {
+						"sSearch": "Transaction Id"
+					},
+					"processing": true,
+					"serverSide": true,
+					"searching": true,
+					"ordering": false,
+					"autoWidth": false,
+					"pageLength": 100,
+					"ajax": {
+						"type": "GET",
+						"url": host + "/systemChips/getData?startDate=" + date[0] + "&endDate=" + date[1] + "&types=" + types,
+						"dataSrc": function (json) {
+							if (json.system_balance) {
+								$('#system_balance').val(parseFloat(json.system_balance).toFixed(2));
+							} else {
+								$('#system_balance').val('0.00');
+							}
+
+							if (json.total_balance) {
+								$('#total_balance').val(parseFloat(json.total_balance).toFixed(2));
+							} else {
+								$('#total_balance').val('0.00');
+							}
+							//console.log("json.openingData: ", json.openingData);
+							//console.log("json.closingData: ", json.closingData);
+							return json.data;
+						}
+					},
+					"columns": [
+						{
+							"data": "createdAt",
+							render: function (data, type, row) {
+								let dt = new Date(row.createdAt);
+								let date = dt.getDate();
+								let month = parseInt(dt.getMonth() + 1);
+								let year = dt.getFullYear();
+								let hours = dt.getHours();
+								let minutes = dt.getMinutes();
+								let ampm = hours >= 12
+									? 'pm'
+									: 'am';
+								hours = hours % 12;
+								hours = hours
+									? hours
+									: 12;
+								minutes = minutes < 10
+									? '0' + minutes
+									: minutes;
+								let createdAt = year + '/' + month + '/' + date + ' ' + hours + ':' + minutes + ' ' + ampm;
+								return createdAt;
+							}
+						},
+						{
+							"data": "transactionNumber"
+						}, {
+							"data": "from"
+						}, {
+							"data": "in",
+							render: function (data, type, row) {
+								return row.in = row.in != undefined
+									? "<p style='color:green;'>" + parseFloat(row.in).toFixed(2) + "</p>"
+									: "-";
+							}
+						}, {
+							"data": "out",
+							render: function (data, type, row) {
+								return row.out = row.out != undefined
+									? "<p style='color:red;'>" + parseFloat(row.out).toFixed(2) + "</p>"
+									: "-";
+							}
+						}, {
+							"data": "afterBalance",
+							render: function (data, type, row) {
+								return row.afterBalance = row.afterBalance
+									? parseFloat(row.afterBalance).toFixed(2)
+									: "-"
+							}
+						}, {
+							"data": "type", render: function (data, type, row) {
+								return row
+									.type
+									.charAt(0)
+									.toUpperCase() + row
+										.type
+										.slice(1);
+							}
+						}, {
+							"data": "remark"
+						}
+					]
+				});
+
+			});
+		});
+	</script>
+	{% endblock %}

@@ -1,0 +1,267 @@
+{% extends "partition/layout.html" %}
+{% block body %}
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.37/css/bootstrap-datetimepicker.min.css" />
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+		<!-- Title -->
+		<h4 class="fw-bold py-3 mb-4">
+			<span class="text-muted fw-light">Dashboard /</span> Game Table
+		</h4>
+		<!-- /Title -->
+		{% include "partition/notification.html" %}
+		<!-- Row -->
+		<section class="content">
+			<div class="row">
+				<div class="col-sm-12">
+					<div class="card">
+						<div class="card-header border-bottom">
+							<div class="row g-3 align-items-end">
+								<!-- Date Range -->
+								<div class="col-md-4">
+									<label class="form-label">Date Range</label>
+									<div class="input-group input-group-merge" style="cursor: pointer;">
+										<input type="text" class="form-control datetimepicker-input" id="reservation"
+											name="range" placeholder="Select Range" readonly
+											data-toggle="datetimepicker" data-target="#reservation"
+											style="cursor: pointer">
+									</div>
+								</div>
+
+								<!-- Table Type -->
+								<div class="col-md-4">
+									<label class="form-label">Table Type</label>
+									<select name="tableType" id="tableType" class="form-control">
+										<option value='all' selected>All</option>
+										<option value='texas'>Texas</option>
+										<option value='omaha'>Omaha</option>
+										<option value='PLO5'>PLO5</option>
+										<option value='PLO6'>PLO6</option>
+									</select>
+								</div>
+
+								<!-- Submit Button -->
+								<div class="col-md-4">
+									<label class="form-label d-block">&nbsp;</label>
+									<button type="button" name="search" id="search" class="btn btn-primary w-100">
+										<i class="bx bx-filter-alt me-1"></i> Filter Results
+									</button>
+								</div>
+							</div>
+						</div>
+
+						<div class="">
+							<div class="card-body pt-3">
+								<h5 class="card-title">Cash Games</h5>
+								<div class="table-wrap">
+									<div class="card-datatable table-responsive text-nowrap">
+										<table id="cashTable" class="datatables-users table table-hover border-top">
+											<thead>
+												<tr>
+													<th>Game</th>
+													<th>Total Game</th>
+													<th>Total Pot</th>
+													<th>Total Payout</th>
+													<th>Total Rake</th>
+													<th>Action</th>
+												</tr>
+											</thead>
+											<tbody>
+											</tbody>
+										</table>
+									</div>
+								</div>
+								<!-- Tournaments -->
+								<h5 class="card-title">Tournaments</h5>
+								<div class="table-wrap">
+									<div class="card-datatable table-responsive text-nowrap">
+										<table id="tournamentTable"
+											class="datatables-users table table-hover border-top">
+											<thead>
+												<tr>
+													<th>Game</th>
+													<th>Total Tournaments</th>
+													<th>Total BuyIn</th>
+													<th>Total Payout</th>
+													<th>GGR</th>
+													<th>Action</th>
+												</tr>
+											</thead>
+											<tbody>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+</div>
+
+
+
+{% endblock %}
+
+{% block Jscript %}
+
+
+<script>
+
+	$(document).ready(function () {
+		const host = window.location.origin;
+		today = new Date();
+		start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 2);
+		end = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+		let tableType = $('#tableType').val();
+		let ajaxUrl = host + "/getProfitReportCash";
+		$('#reservation').daterangepicker({
+			locale: {
+				format: "YYYY-MM-DD"
+			},
+			startDate: start,
+			endDate: today,
+			maxSpan: { "days": 30 },
+			ranges: {
+				'Today': [moment(), moment()],
+				'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+				'Last 3 Days': [moment().subtract(2, 'days'), moment()],
+			}
+		});
+		const date = $('#reservation').val().split(' - ');
+		const start_date = date[0];
+		const end_date = date[1];
+		fetch_data(start_date || '', end_date || '');
+		function fetch_data(start_date = '', end_date = '') {
+
+			$('#tournamentTable').DataTable({
+				"serverSide": true,
+				"ordering": false,
+				"autoWidth": false,
+				"bPaginate": false, //hide pagination
+				"bFilter": false, //hide Search bar
+				"bInfo": false, // hide showing entries
+				"ajax": {
+					url: host + "/getProfitReportTournament",
+					type: "GET",
+					data: {
+						start_date: start_date,
+						end_date: end_date,
+						gameType: $('#tableType').val()
+					}
+				},
+				"columns": [
+					{
+						"data": null,
+						render: function (data, type, row) {
+							return $('#tableType').val();
+						}
+					},
+					{ "data": "gameCount" },
+					{
+						"data": "totalBuyIn",
+						render: function (data, type, row) {
+							return parseFloat(row.totalBuyIn).toFixed(2) || 0;
+						}
+					},
+					{
+						"data": "totalPayout",
+						render: function (data, type, row) {
+							return parseFloat(row.totalPayout).toFixed(2) || 0;
+						}
+					},
+					{
+						"data": null,
+						render: function (data, type, row) {
+							return parseFloat(row.totalBuyIn - row.totalPayout).toFixed(2) || 0;
+						}
+					},
+					{
+						"data": null,
+						render: function (data, type, row) {
+							return '<a href="/financeInsight" class="btn btn-info btn-sm " title="Finance Insights"><i class="bx bx-show" aria-hidden="true"></i></a>'
+						}
+					}
+				]
+			});
+
+			$('#cashTable').DataTable({
+				"serverSide": true,
+				"ordering": false,
+				"autoWidth": false,
+				"bPaginate": false, //hide pagination
+				"bFilter": false, //hide Search bar
+				"bInfo": false, // hide showing entries
+				"ajax": {
+					url: ajaxUrl,
+					type: "GET",
+					data: {
+						start_date: start_date,
+						end_date: end_date,
+						gameType: $('#tableType').val()
+					}
+				},
+				"columns": [
+					{
+						"data": null,
+						render: function (data, type, row) {
+							return $('#tableType').val();
+						}
+					},
+					{ "data": "gameCount" },
+					{
+						"data": "totalPot",
+						render: function (data, type, row) {
+							return parseFloat(row.totalPot).toFixed(2) || 0;
+						}
+					},
+					{
+						"data": null,
+						render: function (data, type, row) {
+							return parseFloat(row.totalPot - row.totalRake).toFixed(2) || 0;
+						}
+					},
+					{
+						"data": "totalRake",
+						render: function (data, type, row) {
+							return parseFloat(row.totalRake).toFixed(2) || 0;
+						}
+					},
+					{
+						"data": null,
+						render: function (data, type, row) {
+							return '<a href="/financeInsight" class="btn btn-info btn-sm " title="Finance Insights"><i class="bx bx-show" aria-hidden="true"></i></a>'
+						}
+					}
+				]
+			});
+		}
+
+
+
+		$('#search').click(function () {
+			const date = $('#reservation').val().split(' - ');
+			const start_date = date[0];
+			const end_date = date[1];
+			if (start_date != '' && end_date != '') {
+				$('#cashTable').DataTable().destroy();
+				$('#tournamentTable').DataTable().destroy();
+				fetch_data(start_date, end_date);
+			}
+			else {
+				alert("Both Date is Required");
+			}
+		});
+
+	});
+
+</script>
+
+<script type="text/javascript" src="https://cdn.datatables.net/buttons/1.5.2/js/dataTables.buttons.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/buttons/1.5.2/js/buttons.flash.min.js"></script>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/buttons/1.5.2/js/buttons.html5.min.js"></script>
+{% endblock %}

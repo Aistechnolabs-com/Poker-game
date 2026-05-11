@@ -1,0 +1,45 @@
+{% if session.themeColor %}
+<style id="dynamic-theme-style">
+  :root {
+    --primary-color: {{ session.themeColor }};
+    --primary: {{ session.themeColor }};
+  }
+</style>
+<script>
+  (function () {
+    const hex = "{{ session.themeColor }}";
+    if (!hex) return;
+    function hToR(h) {
+      const r = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(h);
+      return r ? { r: parseInt(r[1], 16), g: parseInt(r[2], 16), b: parseInt(r[3], 16) } : null;
+    }
+    const rgb = hToR(hex);
+    if (rgb) {
+      const { r, g, b } = rgb;
+      const root = document.documentElement;
+
+      // Calculate brightness
+      const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+
+      // If color is too light, use a safe grey for visibility
+      const safeColor = brightness > 230 ? "#d1d5db" : hex;
+      const onPrimary = brightness > 150 ? "#32475C" : "#ffffff";
+      const primaryReadable = brightness > 200 ? "#32475C" : hex;
+
+      root.style.setProperty("--primary", safeColor);
+      root.style.setProperty("--primary-rgb", `${r}, ${g}, ${b}`);
+      root.style.setProperty("--on-primary", onPrimary);
+      root.style.setProperty("--primary-readable", primaryReadable);
+      root.style.setProperty("--primary-light", `rgba(${r}, ${g}, ${b}, 0.16)`);
+      
+      const hr = Math.max(0, Math.floor(r * 0.85));
+      const hg = Math.max(0, Math.floor(g * 0.85));
+      const hb = Math.max(0, Math.floor(b * 0.85));
+      const hoverHex = "#" + hr.toString(16).padStart(2, '0') + hg.toString(16).padStart(2, '0') + hb.toString(16).padStart(2, '0');
+      
+      root.style.setProperty("--primary-hover", hoverHex);
+      root.style.setProperty("--primary-shadow", `rgba(${r}, ${g}, ${b}, 0.4)`);
+    }
+  })();
+</script>
+{% endif %}

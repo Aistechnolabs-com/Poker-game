@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poker 3D - Deposit</title>
+<link rel="stylesheet" type="text/css" href="css/bootstrap.min.css">
+<link rel="stylesheet" type="text/css" href="css/font-awesome.min.css">
+<link rel="stylesheet" type="text/css" href="css/style.css">
+<link rel="shortcut icon" href="/dist/img/favicon.ico">
+
+<style>
+	#loading {
+    background: url('img/loading.gif') no-repeat center center;
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    z-index: 9999999;
+	}
+	.btn-default {
+		background-image: linear-gradient(to bottom, #f85c72, #eb4959, #dd3640, #cd2125, #bb0506);
+	}
+</style>
+<body>
+<section>
+	<div class="account-overview">
+		<div class="container-fluid">
+			<div class="row">
+				<div class="col-md-12">
+					<h2 class="page-title">Deposit</h2>
+					<a href="index.html" class="back_btn"><i class="fa fa fa-angle-left"></i>Back</a>
+					<div class="row" style="margin-top: 57px;">
+						<div class="col-md-12">
+							<form id="myForm">
+
+								<div class="col-md-12">
+									<div class="col-md-3"></div>
+									<div class="form-group col-md-6">
+										<div class="row">
+											<label class="col-sm-3 col-form-label">Deposit USD:</label>
+											<div class="col-sm-6">
+												<input type="number" id="depositChips" class="form-control" placeholder="Enter amount in USD" min="1" onkeypress="return (event.charCode == 8 || event.charCode == 0 || event.charCode == 13) ? null : event.charCode >= 48 && event.charCode <= 57">
+											</div>
+											<div class="col-sm-3">
+											</div>
+											<label class="col-form-label">1 USD = 1 Chip</label>
+										</div>
+									</div>
+								</div>
+
+								<div class="col-md-12">
+									<div class="col-md-3"></div>
+									<div class="form-group col-md-6">
+										<div class="row">
+											<label class="col-sm-3 col-form-label">Upload Image:</label>
+											<div class="col-sm-6">
+												<input
+													type="file"
+													onchange="encodeImageToBase64(this)"
+													class="filestyle"
+													data-icon="false"
+													accept="image/jpeg, image/png, .pdf"
+												/>
+											</div>
+											<div class="form-group pull-left">
+												<div class="row">
+													<div class="col-lg-4 col-lg-offset-3 col-sm-offset-3">
+														<button
+															type="button"
+															id="submit"
+															onclick="handleSubmit()"
+															class="btn-comn p-lr-15 depbtn"
+														>
+															Deposit
+														</button>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+
+								<div class="form-group col-md-12">
+								</div>
+								<div class="form-group">
+									<div class="row">
+										<div id="loading"class="col-md-6 pt-2">
+										</div>
+									</div>
+								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script src="js/jquery-3.2.1.min.js"></script>
+<script src="js/bootstrap.min.js"></script>
+<script src="js/sweetalert.min.js"></script>
+<script src="https://www.jquery-az.com/boots/js/bootstrap-filestyle.min.js"></script>
+
+<script>
+	$(document).ready(function () {
+		$('#loading').hide();
+	});
+
+	var Image = "";
+	function encodeImageToBase64(element) {
+    var file = element.files[0];
+		if(file && (file.size/1000/1000) >= 20){ // limit image size of 20 mb
+			swal('Alert', "Image size must be less than 20 MB", 'info');
+			$(element).val("");
+			return false;
+		}
+
+    var reader = new FileReader();
+    reader.onloadend = function() {
+			var res = reader.result.split(",");
+			Image = res[1];
+			// Image = "";
+    }
+
+    reader.readAsDataURL(file);
+	}
+
+	function handleSubmit() {
+		$('#loading').show();
+		const host = window.location.origin;
+		const depositChips = $('#depositChips').val();
+		if (depositChips < 1) {
+			swal('Alert', 'Enter valid USD amount', 'info');
+			$('#loading').hide();
+			return;
+		}
+		const receipt = Image;
+		// $(':input[type="submit"]').attr('disabled', true);
+		document.getElementById('submit').disabled = true;
+		document.getElementById('myForm').reset();
+		let previousReqCount = 0;
+		$.ajax({
+			type: 'GET',
+			xhrFields: { withCredentials: true },
+			url: host + '/checkPreviousReqStatus',
+			data: {
+				depositChips: depositChips
+			},
+			success: function (resultData) {
+				console.log(resultData);
+				// document.getElementById('submit').disabled = false;
+				if (resultData.status == 'success') {
+					console.log(resultData);
+					previousReqCount = resultData.result;
+					if (previousReqCount > 0) {
+						$('#loading').hide();
+						swal({
+							title: 'Are you sure?',
+							text: 'Are you sure to delete the previous request?',
+							icon: 'warning',
+							buttons: true,
+							dangerMode: true
+						}).then((willDelete) => {
+							if (willDelete) {
+								$('#loading').show();
+								Image = '';
+								$.ajax({
+									type: 'POST',
+									xhrFields: { withCredentials: true },
+									url: host + '/uploadDepositReceipt',
+									data: {
+										depositChips: depositChips,
+										receipt: receipt
+									},
+									success: function (resultData) {
+										$('#loading').hide();
+										console.log(resultData);
+										document.getElementById('submit').disabled = false;
+										if (resultData.status == 'success') {
+											swal('Success', resultData.message, 'success');
+										} else if (resultData.status == 'failed') {
+											swal('Alert', resultData.message, 'error');
+										} else if (resultData.status == 'expired') {
+											swal('Alert', resultData.message, 'info');
+											window.localStorage.removeItem('user');
+										}
+									},
+									error: function (err) {
+										$('#loading').hide();
+										console.log("Error in uploadDepositReceipt API Call", err);
+									}
+								});
+							} else {
+								// swal('Your imaginary file is safe!');
+								document.getElementById('submit').disabled = false;
+							}
+						});
+					} else {
+						Image = '';
+						$.ajax({
+							type: 'POST',
+							xhrFields: { withCredentials: true },
+							url: host + '/uploadDepositReceipt',
+							data: {
+								depositChips: depositChips,
+								receipt: receipt,
+							},
+							success: function (resultData) {
+								$('#loading').hide();
+								console.log(resultData);
+								document.getElementById('submit').disabled = false;
+								if (resultData.status == 'success') {
+									// $(thisElement).parent().parent().hide(700);
+									swal('Done', resultData.message, 'success');
+								} else if (resultData.status == 'failed') {
+									swal('Alert', resultData.message, 'error');
+								} else if (resultData.status == 'expired') {
+									swal('Alert', resultData.message, 'info');
+									window.localStorage.removeItem('user');
+								}
+							},
+							error: function (err) {
+								$('#loading').hide();
+								console.log("Error in uploadDepositReceipt API Call", err);
+							}
+						});
+					}
+				} else if (resultData.status == 'failed') {
+					$('#loading').hide();
+					swal('Failed', resultData.message, 'error');
+				} else if (resultData.status == 'expired') {
+					$('#loading').hide();
+					document.getElementById('submit').disabled = false;
+					swal('Expired', resultData.message, 'info');
+					window.localStorage.removeItem('user');
+				}
+			},
+			error: function (err) {
+				$('#loading').hide();
+				console.log("Error in checkPreviousReqStatus function", err);
+			}
+		});
+	}
+
+</script>
+</body>
+
+</html>

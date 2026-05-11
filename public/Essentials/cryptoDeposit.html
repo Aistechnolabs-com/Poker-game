@@ -1,0 +1,422 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poker 3D - Deposit</title>
+<link rel="stylesheet" type="text/css" href="css/bootstrap.min.css">
+<link rel="stylesheet" type="text/css" href="css/font-awesome.min.css">
+<link rel="stylesheet" type="text/css" href="css/style.css">
+<link rel="shortcut icon" href="/dist/img/favicon.ico">
+
+<style>
+	#loading {
+    background: url('img/loading.gif') no-repeat center center;
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    z-index: 9999999;
+	}
+	.btn-default {
+		background-image: linear-gradient(to bottom, #f85c72, #eb4959, #dd3640, #cd2125, #bb0506);
+	}
+</style>
+<body>
+<section>
+	<div class="account-overview">
+		<div class="container-fluid">
+			<div class="row">
+				<div class="col-sm-12">
+					<h2 class="page-title">Deposit</h2>
+					<a href="index.html" class="back_btn"><i class="fa fa fa-angle-left"></i>Back</a>
+					<div class="row" style="margin-top: 57px;">
+						<div class="col-sm-12">
+							<form id="myForm">
+
+								<div class="col-sm-12">
+									<div class="col-sm-3"></div>
+									<div class="form-group col-sm-6">
+										<div class="row">
+											<label class="col-sm-3 col-form-label">Deposit USD:</label>
+											<div class="col-sm-6">
+												<input type="number" id="depositChips" class="form-control" placeholder="Enter amount in USD" min="1" onkeypress="return (event.charCode == 8 || event.charCode == 0 || event.charCode == 13) ? null : event.charCode >= 48 && event.charCode <= 57">
+												<label class="col-form-label">1 USD = 1 Chip</label>
+												<label class="col-form-label coinRate"></label>
+											</div>
+											<div class="col-sm-3 pull-left">
+												<button
+													type="button"
+													id="submit"
+													onclick="handleSubmit()"
+													class="btn-comn p-lr-15 coin_deposit_btn"
+												>
+													Deposit
+												</button>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="form-group col-sm-12">
+									<div class="row deposite_currency_list">
+									</div>									
+								</div>
+								<div class="form-group">
+									<div class="row">
+										<div id="loading"class="col-sm-6 pt-2">
+										</div>
+									</div>
+								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- Modal -->
+<div id="requst_change" class="modal fade" role="dialog">
+  <div class="modal-dialog custm_modal">
+    <!-- Modal content-->
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">Request to change</h4>
+      </div>
+      <div class="modal-body">
+      	<form>
+      		<div class="form-group row">
+      			<label class="col-sm-2 col-form-label">Title:</label>
+      			<div class="col-sm-10">
+			      <input type="text" class="form-control" placeholder="Enter Title">
+			    </div>
+      		</div>
+      		<div class="form-group row">
+      			<label class="col-sm-2 col-form-label">Description:</label>
+      			<div class="col-sm-10">
+      				<textarea class="form-control" rows="2" placeholder="Enter Description"></textarea>
+			    </div>
+      		</div>
+      		<div class="form-group row">
+      			<label class="col-sm-2 col-form-label">Your Id:</label>
+      			<div class="col-sm-10">
+			      <input type="text" class="form-control">
+			    </div>
+      		</div>
+      		<div class="form-group row">
+      			<label class="col-sm-2 col-form-label">&nbsp;</label>
+      			<div class="col-sm-10">
+			      <button type="button" class="btn-comn p-lr-15">Submit</button>
+			      <button type="button" class="btn-comn p-lr-15">Cancel</button>
+			    </div>
+      		</div>
+      	</form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<button style="display:none;" id="qr_model" data-toggle="modal" data-target="#bitcoin_qr_modal"></button>
+
+<div class="modal" id="bitcoin_qr_modal" tabindex="-1" role="dialog" aria-labelledby="bitcoin_modal_modal" aria-hidden="true" data-keyboard="false">
+	<div class="modal-dialog modal-dialog-centered modal-sm" role="document">
+		<div class="modal-content bg-inverse ">
+			<div class="modal-body">
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+				<div class="row">
+					<div class="text-center qr_code_div">
+						<img src="" class="coin_qr_code"><br />
+						<label class="coin_name_code">
+							<span class="deposit_add"></span>
+						</label>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script src="js/jquery-3.2.1.min.js"></script>
+<script src="js/bootstrap.min.js"></script>
+<script src="js/sweetalert.min.js"></script>
+<script src="https://www.jquery-az.com/boots/js/bootstrap-filestyle.min.js"></script>
+
+<script>
+	var rates = {};
+	$(document).ready(function () {
+		$("#loading").hide();
+		const host = window.location.origin;
+		$.ajax({
+						type: 'POST',
+						url: host + '/getRates',
+						data: {currency_name:"USD"},
+						success:  function (resp) {
+							if(resp.status == "success"){
+								rates["USD"] = {rate_btc: resp.result.value}
+							}	
+						},
+					});
+		$.ajax({
+			type: 'GET',
+			xhrFields: { withCredentials: true },
+			url: host + '/getCoins',
+			success:  function (resultData) {
+				if (resultData.success == 'success') {
+					let currencyHTML = "";
+					for (let i = 0; i < resultData.currencyDetail.length; i++) {
+						const element = resultData.currencyDetail[i];
+						element.currency_name = element.currency_name.toLowerCase()
+						$.ajax({
+						type: 'POST',
+						url: host + '/getRates',
+						data: {currency_name:element.currency_name},
+						success:  function (resp) {
+							if(resp.status == "success"){
+								rates[""+element.currency_name] = {rate_btc: resp.result.value}
+							element.rate=resp.result.value
+							}
+						},
+					});
+					
+						currencyHTML = currencyHTML + `<div class="col-sm-2">
+							<a href="javascript:void(0);" class="depo">
+								<input type="hidden" id="${element.currency_name}" value="${element._id}" data-rate="${element.rate}" hidden>
+								<input type="radio" name="payment_type" class="check_dep payment_type" value="${element.currency_name}">
+								<div class="pay-box" for="radio1">
+									${element.currency_name}
+									<div class="g2a-pay">
+										<img src="${host}/coins/${element.currency_name}.svg" alt="${element.currency_name}" height="40" width="40">
+									</div>
+								</div>
+							</a>
+						</div>`
+					}
+					$('.deposite_currency_list').html(currencyHTML); // update the HTML here
+					$('#loading').hide();
+				} else if (resultData.fail == 'fail') { }
+			},
+		});
+	});
+
+	var Image = "";
+	function encodeImageToBase64(element) {
+    var file = element.files[0];
+    var reader = new FileReader();
+    reader.onloadend = function() {
+			var res = reader.result.split(",");
+			Image = res[1];
+			Image = "";
+    }
+
+    reader.readAsDataURL(file);
+	}
+
+	/* function hidecode(t) {
+    t1 = t + 1000;
+    t = parseInt(t.toString() + "00");
+    // console.log("Timte Out", t);
+    // console.log("t1", t1);
+    setTimeout(() => {
+			if ($("#bitcoin_qr_modal").data('bs.modal').isShown) {
+				$('#bitcoin_qr_modal').modal('hide');
+				$.toast({ heading: '', text: "QR Code Session Time Out.", position: 'top-right', icon: 'info' });
+			}
+			$(".coin_deposit_btn").attr('disabled', false);
+    }, t);
+	} */
+
+	function handleSubmit() {
+		$(".coin_deposit_btn").attr('disabled', true);
+		$('#loading').show();
+		const host = window.location.origin;
+		const amount = $("#depositChips").val();
+		// const receipt = Image;
+		const currencyName = $('input[name="payment_type"]:checked').val();
+		const currency_id = $(`#${currencyName}`).val();
+		console.log(currencyName, currency_id);
+		if (amount <= 0) {
+			$(".coin_deposit_btn").attr('disabled', false);
+			$('#loading').hide();
+			swal('Alert', "Please enter valid amount", 'error');
+			return;
+		} else if (currencyName == undefined || currencyName == " " || currencyName == null || currency_id == undefined ) {
+			$(".coin_deposit_btn").attr('disabled', false);
+			$('#loading').hide();
+			swal('Alert', "Please select coin", 'error');
+			return;
+		}
+
+		document.getElementById("myForm").reset();
+		$(".coinRate").html("");
+		$.ajax({
+			type: 'POST',
+			xhrFields: { withCredentials: true },
+			url: host + '/postDeposit',
+			data: {
+				amount: amount,
+				currencyName: currencyName,
+				currency_id: currency_id
+			},
+			success: function (resultData) {
+				console.log(resultData);
+				$('#loading').hide();
+				$(".coin_deposit_btn").attr("disabled", false);
+            if (resultData.status == "success") {              
+			  window.location.href=resultData.data.paymentLink;
+            } else {
+              $(".coin_deposit_btn").attr("disabled", false);
+              swal("Alert", resultData.message, "error");
+            }
+			},
+		});
+	}
+
+	$('body').on("click", ".depo", async function(){
+		const selectedCurrency = $('input[name="payment_type"]:checked').val();
+		let enteredAmount = $("#depositChips").val();
+		enteredAmount = (enteredAmount) ? enteredAmount : 1;
+		getExchangeRates(selectedCurrency, enteredAmount);
+	});
+
+	$('body').on("keyup", "#depositChips", async function(){
+		const selectedCurrency = $('input[name="payment_type"]:checked').val();
+		if(selectedCurrency){
+			let enteredAmount = $(this).val();
+			enteredAmount = (enteredAmount) ? enteredAmount : 1;
+			getExchangeRates(selectedCurrency, enteredAmount);
+		}
+	});
+
+	function getExchangeRates(currency, USDAmount){
+		$(".coinRate").html("");
+		if(rates && rates["USD"]){
+			if(rates[currency]){
+				let USDtoBTC =  parseFloat(rates[currency].rate_btc);
+				let currencyToBTC = parseFloat(rates["USD"].rate_btc);
+				let currencyToUSD = parseFloat(USDtoBTC / currencyToBTC);
+				let currencyToUSDAmount = parseFloat(currencyToUSD * USDAmount);
+				$(".coinRate").html(USDAmount + " USD = " + currencyToUSDAmount + " " + currency);
+			}
+			else {
+				console.log(currency + " coin is not enabled for acceptance by the host");
+				swal('Alert', currency + " coin is not enabled for acceptance by the host", 'error');
+			}
+		}
+		else {
+			console.log("Could not get Rate OR USDRate");
+		}
+	}
+
+	/* function handleSubmit() {
+		// const host = window.location.origin;
+		const host = "http://localhost:7490";
+		const depositChips = $('#depositChips').val();
+		if (depositChips < 1) {
+			swal('Alert', 'Enter valid chips', 'info');
+			return;
+		}
+		const receipt = Image;
+		// $(':input[type="submit"]').attr('disabled', true);
+		document.getElementById('submit').disabled = true;
+		document.getElementById('myForm').reset();
+		let previousReqCount = 0;
+		$.ajax({
+			type: 'GET',
+			xhrFields: { withCredentials: true },
+			url: host + '/checkPreviousReqStatus',
+			data: {
+				depositChips: depositChips,
+				// receipt: receipt,
+			},
+			success: function (resultData) {
+				console.log(resultData);
+				// document.getElementById('submit').disabled = false;
+				if (resultData.status == 'success') {
+					console.log(resultData);
+					previousReqCount = resultData.result;
+					if (previousReqCount > 0) {
+						swal({
+							title: 'Are you sure?',
+							text:
+								'you are sure to delete the previous request!',
+							icon: 'warning',
+							buttons: true,
+							dangerMode: true
+						}).then((willDelete) => {
+							if (willDelete) {
+								Image = '';
+								$.ajax({
+									type: 'POST',
+									xhrFields: { withCredentials: true },
+									url: host + '/uploadDepositReceipt',
+									data: {
+										depositChips: depositChips,
+										receipt: receipt,
+									},
+									success: function (resultData) {
+										console.log(resultData);
+										document.getElementById('submit').disabled = false;
+										if (resultData.status == 'success') {
+											// $(thisElement).parent().parent().hide(700);
+											swal('Done', resultData.message, 'success');
+										} else if (resultData.status == 'failed') {
+											swal('Alert', resultData.message, 'error');
+										} else if (resultData.status == 'expired') {
+											swal('Alert', resultData.message, 'info');
+											window.localStorage.removeItem('user');
+										}
+									},
+								});
+							} else {
+								// swal('Your imaginary file is safe!');
+								document.getElementById('submit').disabled = false;
+							}
+						});
+					} else {
+						Image = '';
+						$.ajax({
+							type: 'POST',
+							xhrFields: { withCredentials: true },
+							url: host + '/uploadDepositReceipt',
+							data: {
+								depositChips: depositChips,
+								receipt: receipt,
+							},
+							success: function (resultData) {
+								console.log(resultData);
+								document.getElementById('submit').disabled = false;
+								if (resultData.status == 'success') {
+									// $(thisElement).parent().parent().hide(700);
+									swal('Done', resultData.message, 'success');
+								} else if (resultData.status == 'failed') {
+									swal('Alert', resultData.message, 'error');
+								} else if (resultData.status == 'expired') {
+									swal('Alert', resultData.message, 'info');
+									window.localStorage.removeItem('user');
+								}
+							},
+						});
+					}
+					// $(thisElement).parent().parent().hide(700);
+					// swal('Done', resultData.message, 'success');
+				} else if (resultData.status == 'failed') {
+					// swal('Alert', resultData.message, 'error');
+				} else if (resultData.status == 'expired') {
+					document.getElementById('submit').disabled = false;
+					swal('Alert', resultData.message, 'info');
+					window.localStorage.removeItem('user');
+				}
+			},
+		});
+	}
+ */
+</script>
+</body>
+
+</html>

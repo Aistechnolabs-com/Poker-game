@@ -1,0 +1,155 @@
+{% extends "partition/layout.html" %}
+
+
+{% block body %}
+
+	<!-- Breadcrumb -->
+	<section class="content-header">
+	  <h1>
+	    {{App.name}}
+	    <small>Version 1.0.0</small>
+	  </h1>
+	  <ol class="breadcrumb">
+	    <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+	    <li class="active">Dashboard</li>
+	  </ol>
+	</section>
+
+	<!-- /Title -->
+	{% include "partition/notification.html" %}
+	<!-- Row -->
+
+    <!-- /Main Content -->
+    <section class="content">
+      
+
+      <!-- /.row -->
+
+	              	<div class="row">
+  					<div class="col-md-12">
+	          <div class="box">
+	            <div class="box-header with-border">
+	              <h3 class="box-title">Monthly Recap Report</h3>
+	              <div class="box-tools pull-right">
+	            </div>
+
+	            
+	            <div class="box-body">
+	              <div class="row">
+	                <div class="col-md-12">
+	                  <p class="text-center">
+	                    <strong>Game Played By User from: {{chartStartDate}} - {{chartEndDate}} </strong>
+	                  </p>
+	                  <div class="chart">
+	                    
+	                    <canvas id="monthlyPlayedGameChart" style="height: 180px;"></canvas>
+	                  </div>
+	                 
+	                </div>
+	               
+	              </div>
+	              
+	            </div>
+
+	          </div>
+	        </div> 
+
+
+
+      <!-- /.row -->
+<!-- Main row -->
+
+      <!-- /.row -->
+    </section>
+    <!-- /.content -->
+
+ </div>
+ <!-- /.content-wrapper -->
+
+<!-- Footer -->
+<footer class="main-footer">
+    <div class="pull-right hidden-xs">
+      <b>Version</b> 1.0.0
+    </div>
+    <strong>Copyright &copy; 2024-2025 <a href="#">Poker 3D</a>.</strong> All rights
+    reserved.
+</footer>
+<!-- /Footer -->
+
+</div>
+	<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/2.2.0/socket.io.js"></script>
+{% endblock %}
+
+
+{% block Jscript %}
+<script>
+	$(document).ready( function () {
+
+		var host = window.location.origin;
+		
+
+
+
+	 // Game Play Chart
+		 var theMonths = ["January", "February", "March", "April", "May",
+		  "June", "July", "August", "September", "October", "November", "December"];
+		var labels =[];
+		for (var i = 0; i <= 11; i++) {
+		  labels.push(theMonths[i]);
+		}
+
+		var host = window.location.origin;
+		if( $('#monthlyPlayedGameChart').length > 0 ){
+		  // Get context with jQuery - using jQuery's .get() method.
+		  var GameCanvas = $('#monthlyPlayedGameChart').get(0).getContext('2d');
+		  // This will get the first returned node in the jQuery collection.
+			$.ajax({
+			    type: 'GET',
+			    url :host + "/dashboardChart/getMonthlyPlayedGameChart",
+			    success:function(res){
+			    },
+			    complete: function(data){
+				    var gameConfig = {
+				   	  	type: 'line',
+				   	  	data: {
+				   	  		labels  : data.responseJSON.dateArray,
+				   	  		datasets: [{
+				   	  			label               : 'Game Played By Player',
+				   	  			backgroundColor: "#3b8bba",
+				   	  			borderColor: "rgba(60,141,188,0.8)",
+				   	  			data:  data.responseJSON.dailyGamePlayedArray,
+				   	  			fill: true,
+				   	  		}],
+				   	  	},
+				   	  	options: {
+				   	  		display: false,
+				   	  		responsive: true,
+				   	  		legend: {
+				   	  			//position: 'top',
+				   	  			display: false,
+				   	  		},
+				   	  	}
+				   	};
+				    var chart = new Chart(GameCanvas, gameConfig)
+			    }
+			})
+		}
+
+
+		
+		// Platform Chart
+
+
+
+
+ 
+
+
+		// Platform Chart
+
+	});
+
+
+</script>
+
+{% endblock %}

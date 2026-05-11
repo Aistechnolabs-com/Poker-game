@@ -1,0 +1,756 @@
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="description" content="Wonga Swiss 4.0" />
+    <title>Wonga Swiss 4.0</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+    <link rel="icon" href="/html/img/favicon.ico" type="image/x-icon" />
+    <!-- 786 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Wonga Swiss 4.0">
+    <!-- Latest compiled and minified CSS -->
+    <link rel="stylesheet" href="html/css/style.css">
+    <script type="text/javascript" src="/html/dist/web/js/jquery-1.9.1.min.js"></script>
+    <script type="text/javascript" src="/html/dist/web/js/bootstrap.min.js"></script>
+</head>
+
+<body class="log_bg">
+    <style type="text/css">
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Plus+Jakarta+Sans:wght@300;500;800&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #050505;
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Majestic Background */
+        .hero-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background:
+                radial-gradient(circle at 10% 20%, rgba(0, 170, 255, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(0, 80, 255, 0.2) 0%, transparent 40%),
+                url('data:image/svg+xml;utf8,<svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="1" fill="rgba(0,170,255,0.05)"/></svg>') repeat;
+            animation: breath 8s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        @keyframes breath {
+            0% {
+                transform: scale(1);
+            }
+
+            100% {
+                transform: scale(1.05);
+            }
+        }
+
+        /* Header Nav */
+        .master-nav {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 50px;
+            z-index: 20;
+        }
+
+        .master-nav .nav-logo img {
+            height: 60px;
+            filter: drop-shadow(0 5px 15px rgba(0, 170, 255, 0.3));
+            transition: transform 0.3s;
+        }
+
+        .master-nav .nav-logo img:hover {
+            transform: scale(1.05);
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            margin-left: 30px;
+            font-weight: 500;
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #00aaff;
+        }
+
+        /* Hero Content */
+        .hero-container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 100px 20px 50px;
+        }
+
+        .hero-title {
+            font-family: 'Cinzel', serif;
+            font-size: 80px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: linear-gradient(to bottom, #FFF 0%, #00aaff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
+            animation: slideUp 1s ease-out;
+        }
+
+        .hero-subtitle {
+            font-size: 18px;
+            color: #aaa;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 50px;
+            font-weight: 300;
+            animation: slideUp 1s ease-out 0.2s backwards;
+        }
+
+        .premium-banner {
+            position: relative;
+            margin-bottom: 50px;
+            border-radius: 35px;
+            border: 14px solid #111;
+            box-shadow:
+                0 0 0 2px #333,
+                0 0 0 4px #000,
+                0 30px 60px rgba(0, 0, 0, 0.8),
+                0 0 40px rgba(0, 170, 255, 0.2);
+            background-color: #000;
+            overflow: hidden;
+            max-width: 800px;
+            animation: popIn 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.4s backwards;
+        }
+
+        /* Phone Screen Glare */
+        .premium-banner::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 50%);
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        /* Mobile Notch (Landscape left side) */
+        .premium-banner::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -1px;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 140px;
+            background: #111;
+            border-top-right-radius: 20px;
+            border-bottom-right-radius: 20px;
+            z-index: 2;
+        }
+
+        .premium-banner img,
+        .premium-banner video {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: 400px;
+            object-fit: cover;
+            /* Image cover */
+            /* object-fit: contain; */
+            transition: transform 0.7s;
+        }
+
+        .premium-banner:hover img,
+        .premium-banner:hover video {
+            transform: scale(1.05);
+        }
+
+        /* The Ultimate Button */
+        .cta-wrapper {
+            position: relative;
+            animation: slideUp 1s ease-out 0.6s backwards;
+        }
+
+        .playnow-btn {
+            display: inline-block;
+            padding: 22px 70px;
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff !important;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            border-radius: 5px;
+            background: linear-gradient(135deg, #0051ff 0%, #00d4ff 50%, #0051ff 100%);
+            background-size: 200% auto;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 10px 30px rgba(0, 115, 255, 0.4);
+            transition: all 0.3s;
+            border: none;
+            overflow: hidden;
+        }
+
+        .playnow-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: 0.5s;
+        }
+
+        .playnow-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 115, 255, 0.6);
+            background-position: right center;
+            color: #fff !important;
+        }
+
+        .playnow-btn:hover::before {
+            left: 100%;
+        }
+
+        /* Animations */
+        @keyframes slideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Notifications overlay */
+        .notifications {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            min-width: 300px;
+            text-align: center;
+            border: none;
+        }
+
+        /* Media Queries */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 40px;
+            }
+
+            .master-nav {
+                padding: 20px;
+                justify-content: center;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-links a {
+                margin: 0 10px;
+                font-size: 13px;
+            }
+        }
+
+        /* Feature Cards Selection */
+        .features-section {
+            position: relative;
+            z-index: 10;
+            padding: 80px 20px;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            background: linear-gradient(to bottom, transparent, #06020c);
+        }
+
+        .feature-card {
+            background: rgba(10, 15, 30, 0.7);
+            border: 1px solid rgba(0, 170, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px 30px;
+            width: 320px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            transform: translateY(50px);
+            animation: slideUpFade 1s forwards;
+        }
+
+        .feature-card:nth-child(1) {
+            animation-delay: 1.2s;
+        }
+
+        .feature-card:nth-child(2) {
+            animation-delay: 1.4s;
+        }
+
+        .feature-card:nth-child(3) {
+            animation-delay: 1.6s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-15px) !important;
+            box-shadow: 0 25px 50px rgba(0, 170, 255, 0.2);
+            border-color: rgba(0, 170, 255, 0.8);
+        }
+
+        .feature-icon {
+            font-size: 45px;
+            margin-bottom: 20px;
+            color: #00aaff;
+            filter: drop-shadow(0 0 10px rgba(0, 170, 255, 0.5));
+        }
+
+        .feature-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .feature-desc {
+            font-size: 15px;
+            color: #aaa;
+            line-height: 1.6;
+        }
+
+        @keyframes slideUpFade {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+
+    <div class="hero-bg"></div>
+
+    <!-- Custom Nav Header -->
+    <div class="master-nav">
+        <div class="nav-logo">
+            <a href="/web">
+                <img src="html/images/logo.png" alt="Wonga Swiss Logo">
+            </a>
+        </div>
+        <!-- <div class="nav-links">
+            <a href="aboutus.html">About</a>
+            <a href="play-game.html">Games</a>
+            <a href="contact.html">Contact</a>
+        </div> -->
+    </div>
+
+    <!-- Main Landing Container -->
+    <div class="hero-container">
+
+        <!-- System Notifications -->
+        <div class="alert alert-success alert-dismissable notifications" style="display:none">
+            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+            <span class="alert-success-message"></span>
+        </div>
+        <div class="alert alert-danger alert-dismissable notifications" style="display:none">
+            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+            <span class="alert-danger-message"></span>
+        </div>
+
+        <!-- Intro Text -->
+        <div class="hero-title">Wonga Swiss 4.0</div>
+        <div class="hero-subtitle">The Ultimate Poker Experience</div>
+
+        <!-- The Grand Visual -->
+        <div class="premium-banner">
+            <!-- <img src="html/images/banner.png" alt="Play The Ultimate Poker Game"> -->
+            <video autoplay loop muted playsinline controls>
+                <source src="html/images/video.mp4" type="video/mp4">
+            </video>
+        </div>
+
+        <!-- The Action -->
+        <div class="cta-wrapper">
+            <a href="/web" class="playnow-btn">
+                Play Now
+            </a>
+        </div>
+    </div>
+
+    <!-- New Animated Cards Section -->
+    <div class="features-section">
+        <div class="feature-card">
+            <div class="feature-icon"><i class="fa fa-users"></i></div>
+            <div class="feature-title">Live Multiplayer</div>
+            <div class="feature-desc">Play against real players worldwide in real-time. Join active tables 24/7.</div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon"><i class="fa fa-trophy"></i></div>
+            <div class="feature-title">Tournament</div>
+            <div class="feature-desc">Win massive rewards by climbing the global leaderboard.</div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon"><i class="fa fa-shield"></i></div>
+            <div class="feature-title">Fair Play Guaranteed</div>
+            <div class="feature-desc">Our RNG system ensures completely fair card distribution and a secure platform.
+            </div>
+        </div>
+    </div>
+
+    <div class="forgot_password" id="forgot">
+        <form action="/web/forgot-password" method="post">
+            <div class="input_item_container">
+                <input type="email" id="email" required name="email" class="input" placeholder="Enter email"
+                    data-validation="email">
+                <label for="semail" class="input_label">Email</label>
+                <span class="border"></span>
+            </div>
+
+            <button type="submit" id="btnSubmit" class="btn btn-primary">Verify Email</button>
+        </form>
+    </div>
+    <div class="registration_form" id="signup">
+        <form action="/web/register" method="post">
+            <div class="input_item_container">
+                <input type="text" id="fname" name="firstname" required class="input" placeholder="Enter First name">
+                <label for="fname" class="input_label">First name</label>
+                <span class="border"></span>
+            </div>
+            <div class="input_item_container">
+                <input type="text" id="lastname" required name="lastname" class="input" placeholder="Enter Last name">
+                <label for="lname" class="input_label">Last name</label>
+                <span class="border"></span>
+            </div>
+            <div class="input_item_container">
+                <input type="text" id="username" required name="username" class="input" placeholder="Enter User name">
+                <label for="uname" class="input_label">User name</label>
+                <span class="border"></span>
+            </div>
+            <div class="input_item_container">
+                <input type="email" id="email" required name="email" class="input" placeholder="Enter email"
+                    data-validation="email">
+                <label for="semail" class="input_label">Email</label>
+                <span class="border"></span>
+            </div>
+            <div class="input_item_container">
+                <input type="number" id="mobile" required name="mobile" class="input" placeholder="Enter Phone Number"
+                    pattern=".{10,10}" min="1" data-validation="length" data-validation-length="min10"
+                    data-validation-length="min10" title="required 10 digits, match requested format!">
+                <label for="semail" class="input_label">Phone Number</label>
+                <span class="border"></span>
+            </div>
+            <div class="input_item_container">
+                <input type="password" id="password" name="password" required class="input" pattern=".{8,30}"
+                    data-validation-length="min8" placeholder="Enter Password"
+                    title="Password must be  8 characters minimum">
+                <label for="password" class="input_label">Password</label>
+                <span class="border"></span>
+            </div>
+            <div class="input_item_container">
+                <input type="password" id="confirm_password" required name="confirm_password" class="input"
+                    pattern=".{8,30}" data-validation-length="min8"
+                    title="Conform password must be  8 characters minimum" placeholder="Enter Confirm password">
+                <label for="confirm_password" class="input_label">Confirm Password</label>
+                <span class="border"></span>
+            </div>
+            <button type="submit" id="btnSubmit" class="btn btn-primary">Sign up</button>
+        </form>
+        <div class="sign_up_link">
+            <a href="/auth/facebook">Sign In with Facebook</a>
+            <a href="/auth/google">Sign In with Google</a>
+        </div>
+    </div>
+
+
+    <input type="hidden" id="playerId" value="{{session.id}}">
+    <input type="hidden" id="loggedInToken" value="{{session.loggedInToken}}">
+    <input type="hidden" id="allLoggedInTokens" value='{{allLoggedInTokens}}'>
+    <input type="hidden" id="successIdTag" value='{{success}}'>
+    <input type="hidden" id="sessionIdTag" value='{{session}}'>
+
+    <script>
+        function check() {
+            var pass1 = document.getElementById('mobile');
+            var message = document.getElementById('message');
+            if (mobile.value.length != 10) {
+                mobile.style.backgroundColor = "#ffffff";
+                message.style.color = "#f00";
+                message.innerHTML = "required 10 digits, match requested format!"
+                $("#btnSubmit").attr("disabled", true);
+            } else {
+                mobile.style.backgroundColor = "#ffffff";
+                message.style.color = "#ffffff !important";
+                message.innerHTML = ""
+                $("#btnSubmit").attr("disabled", false);
+            }
+        }
+        $("#fogot_password").submit(function (e) {
+            $("#btnSubmit").attr("disabled", true);
+            $("#cancel").attr("disabled", true);
+        })
+
+
+        $(".forgt_link").click(function () {
+            $(".login_regis_sw").hide();
+            $(".forg_pas").show();
+        });
+
+        $(".signup").click(function () {
+            $(".signInLi").removeClass('active');
+            $(".signUpLi").addClass('active');
+        });
+
+        /* Confirm Passwords */
+        var password = document.getElementsByName("password");
+        var confirm_password = document.getElementsByName("confirm_password");
+
+        function validatePassword() {
+            console.log("password", password.value, "confirm_password", confirm_password.value)
+            if (password.value != confirm_password.value) {
+                confirm_password.setCustomValidity("Passwords Don't Match");
+            } else {
+                confirm_password.setCustomValidity('');
+            }
+        }
+        password.onchange = validatePassword;
+        confirm_password.onkeyup = validatePassword;
+        /* Confirm Passwords */
+
+        $(document).ready(function () {
+            var host = window.location.origin;
+
+            // Read a page's GET URL variables and return them as an associative array.
+            function getQueryParams() {
+                let params = {}, hash;
+                let hashes = window.location.href.slice((window.location.href.indexOf('?') >= 0) ? (window.location.href.indexOf('?') + 1) : -1).split('&');
+                if (hashes.length > 1) {
+                    for (let i = 0; i < hashes.length; i++) {
+                        hash = hashes[i].split('=');
+                        params[hash[0]] = hash[1];
+                    }
+                }
+                return params;
+            }
+
+            $(".loader").hide();
+            $(".loginModal").show();
+            var allLoggedInTokens;
+            var session;
+            $.ajax({
+                type: 'get',
+                url: host + '/webLogin',
+                success: function (res) {
+                    console.log("res", res);
+                    allLoggedInTokens = res.allLoggedInTokens;
+                    session = res.session;
+                    sessionIdTag = session;
+                    console.log("sessionIdTag", sessionIdTag);
+                    if (sessionIdTag) {
+                        console.log("true");
+                        redirectToWebGL();
+                    }
+                    if (res.error) {
+                        $('.errModal').show();
+                        $('.errModalHeader').text(res.error);
+                    }
+                }
+            });
+
+            // WebGL redirection
+            function redirectToWebGL() {
+                console.log("login clicked");
+                var host = window.location.origin;
+                var playerId = session.id;
+                var loggedInToken = session.loggedInToken;
+                allLoggedInTokens = JSON.parse(allLoggedInTokens);
+                let logIn = null;
+                $.each(allLoggedInTokens, function (i, value) {
+                    if (loggedInToken == value.loginToken) {
+                        logIn = value.loginToken;
+                    }
+                });
+                if (logIn) {
+                    console.log("logIn", logIn);
+                    if (playerId != "") {
+                        console.log("playerId", playerId);
+                        let randomvalue = randomString(36);
+                        $.ajax({
+                            type: 'post',
+                            url: host + "/identifiertoken",
+                            data: { id: playerId, identifiertoken: randomvalue },
+                            success: function (r) {
+                                if (r == 'success') {
+                                    console.log("r", r);
+                                    var url = host + "/webgl/index.html?token=" + randomvalue + "&u=" + playerId;
+                                    alert(url)
+                                    window.open(url, '_self');
+                                }
+                                else {
+                                    console.log("r", r);
+                                }
+                            },
+                            error: function (jqXHR, exeption) {
+                                console.log("exeption", exeption);
+                            }
+                        });
+                    }
+                }
+                else {
+                    setTimeout(function () {
+                        var cells = $('.notificationsLogout');
+                        if (cells.hasClass('mobileChange')) {
+                            cells.addClass('mobile');
+                        }
+                        cells.addClass('alert alert-danger alert-dismissable');
+                        cells.text('New Login Has Made.');
+                        setTimeout(function () {
+                            cells.remove();
+                            window.location.href = '/web/logout';
+                        }, 2000);
+                    }, 500);
+                }
+            };
+
+            function randomString(length) {
+                var chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+                var result = '';
+                for (var i = length; i > 0; --i) {
+                    result += chars[Math.floor(Math.random() * chars.length)];
+                }
+                return result;
+            }
+
+            let publicVapidKey = "BJR84Np1Hivozlx6xC2enhCCyTUgJjBqWdblDPz_GKiomCm1OhQLk3FFS-wczacsxXlgCWIO_BSc6XrVVA7UQ9M";
+            if ('serviceWorker' in navigator) {
+                console.log('Registering service worker');
+                notify().catch(error => console.log(error));
+            }
+            async function notify() {
+                console.log('Registering service worker');
+                const registration = await navigator.serviceWorker.register('/worker.js', { scope: '/' });
+                let isAlreadyRegister = await registration.pushManager.getSubscription();
+                console.log("IS ALREADY REGISTER", isAlreadyRegister)
+                console.log('Registered service worker');
+                console.log('Registering push');
+
+                if (!isAlreadyRegister) {
+                    const subscription = await registration.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: urlBase64ToUint8Array(publicVapidKey)
+                    });
+                    console.log('Registered push');
+                    console.log("SUBSCRIPTION", subscription)
+                    $('#subscription').val(JSON.stringify(subscription));
+                    console.log('Sending push');
+                    console.log('Sent push');
+                } else {
+                    $('#subscription').val(JSON.stringify(isAlreadyRegister));
+                }
+            }
+
+            function urlBase64ToUint8Array(base64String) {
+                const padding = '='.repeat((4 - base64String.length % 4) % 4);
+                const base64 = (base64String + padding)
+                    .replace(/\-/g, '+')
+                    .replace(/_/g, '/');
+
+                const rawData = window.atob(base64);
+                const outputArray = new Uint8Array(rawData.length);
+
+                for (let i = 0; i < rawData.length; ++i) {
+                    outputArray[i] = rawData.charCodeAt(i);
+                }
+                console.log(outputArray)
+                return outputArray;
+            }
+        });
+    </script>
+    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"
+        integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg=="
+        crossorigin="anonymous"></script>
+    <script src="./html/js/script.js"></script>
+    <script>
+        var currentUrl = window.location.href;
+        function getParameterValue(url, parameterName) {
+            parameterName = parameterName.replace(/[\[\]]/g, "\\$&");
+            var regex = new RegExp("[?&]" + parameterName + "(=([^&#]*)|&|#|$)"),
+                results = regex.exec(url);
+            if (!results) return null;
+            if (!results[2]) return '';
+            return decodeURIComponent(results[2].replace(/\+/g, " "));
+        }
+        var validValue = getParameterValue(currentUrl, 'status');
+        var cells = $('.notifications');
+
+        if (validValue == "userTaken" || validValue == "numberTaken" || validValue == "error") {
+            message = validValue == "userTaken" ? "Username already taken." : validValue == "numberTaken" ? 'Phone Number already taken.' : 'Player Not Created';
+            $('.alert-danger-message').text(message);
+            document.querySelector('.alert-danger').style.display = 'block';
+
+            cells = $('.alert-danger');
+        } else if (validValue == "success") {
+            $('.alert-success-message').text("Player create successfully");
+            document.querySelector('.alert-success').style.display = 'block';
+            cells = $('.alert-success');
+        }
+        setTimeout(function () {
+            cells.slideUp('slow');
+            setTimeout(function () {
+                cells.remove();
+            }, 1000);
+        }, 5000);
+    </script>
+
+</body>
+
+</html>

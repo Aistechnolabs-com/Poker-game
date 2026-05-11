@@ -1,0 +1,230 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+	<h4 class="fw-bold py-3 mb-4">
+		<span class="text-muted fw-light">Reports /</span> Player Activity
+	</h4>
+
+	{% include "partition/notification.html" %}
+
+	<div class="card mb-4">
+		<div class="card-header border-bottom">
+			<div class="row g-3 align-items-end">
+
+				<!-- Date Range -->
+				<div class="col-md-3">
+					<label class="form-label">Date Range</label>
+					<div class="input-group input-group-merge" style="cursor: pointer;">
+						<input type="text" class="form-control" id="reservation" name="range" placeholder="Select Range"
+							readonly style="cursor: pointer">
+					</div>
+				</div>
+
+				<!-- Player -->
+				<div class="col-md-3">
+					<label class="form-label">Player</label>
+					<select id="player" class="form-control select2">
+						{% for player in players %}
+						<option value="{{player._id}}">{{player.username}} ({{player.uniqId}})</option>
+						{% endfor %}
+					</select>
+				</div>
+
+				<!-- Type -->
+				<div class="col-md-3">
+					<label class="form-label">Type</label>
+					<select id="types" class="form-control">
+						{% for type in types %}
+						<option value="{{type.name}}">{{type.value}}</option>
+						{% endfor %}
+					</select>
+				</div>
+
+				<!-- Submit Button -->
+				<div class="col-md-3">
+					<label class="form-label d-block">&nbsp;</label>
+					<button id="submit" class="btn btn-primary w-100">
+						<i class="bx bx-filter-alt me-1"></i> Filter Results
+					</button>
+				</div>
+
+				<!-- Opening Balance -->
+				<div class="col-md-3">
+					<label class="form-label">Opening Balance:</label>
+					<input type="text" class="form-control fw-bold text-primary" id="opening_balance" value="0.00"
+						readonly>
+				</div>
+
+				<!-- Closing Balance -->
+				<div class="col-md-3">
+					<label class="form-label">Closing Balance:</label>
+					<input type="text" class="form-control fw-bold text-primary" id="closing_balance" value="0.00"
+						readonly>
+				</div>
+
+				<div id="playerNevigation" class="col-12 mt-3 fw-bold fs-5"></div>
+			</div>
+		</div>
+
+		<div class="card-body pt-4">
+			<div class="table-responsive">
+				<input type="hidden" id="gameType" name="gametype">
+				<table id="myTable" class="table table-hover border-top">
+					<thead>
+						<tr>
+							<th>Date & Time</th>
+							<th>Unique ID</th>
+							<th>Session ID</th>
+							<th>Tx. ID</th>
+							<th>In (+)</th>
+							<th>Out (-)</th>
+							<th>Balance</th>
+							<th>Type</th>
+							<th>Remark</th>
+						</tr>
+					</thead>
+					<tbody class="table-border-bottom-0"></tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+	$(document).ready(function () {
+		if ($.fn.select2) {
+			$("#player").select2();
+		}
+
+		var host = window.location.origin;
+
+		// Initial table
+		var reportTable = $('#myTable').DataTable({
+			"ordering": false,
+			"autoWidth": false,
+			"oLanguage": {
+				"sSearch": "",
+				"sSearchPlaceholder": "Search by Session ID...",
+				"sEmptyTable": "Use filters to see results"
+			},
+			"dom": '<"row mx-1 border-bottom-0"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex align-items-center justify-content-end"f>>t<"row mx-2"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+			"pageLength": 100
+		});
+
+		let today = new Date();
+		let startDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 2);
+
+		$('#reservation').daterangepicker({
+			locale: { format: "YYYY-MM-DD" },
+			maxSpan: { days: 7 },
+			startDate: startDate,
+			endDate: today,
+			ranges: {
+				'Today': [moment(), moment()],
+				'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+				'Last 3 Days': [moment().subtract(2, 'days'), moment()],
+			}
+		});
+
+		$('body').on('click', '#submit', function () {
+			if ($.fn.DataTable.isDataTable('#myTable')) {
+				$('#myTable').DataTable().destroy();
+			}
+
+			var date = $('#reservation').val().split(' - ');
+			let types = $('#types').val();
+			let player = $('#player').val();
+
+			$('#myTable').DataTable({
+				"oLanguage": {
+					"sSearch": "",
+					"sSearchPlaceholder": "Search Session..."
+				},
+				"processing": true,
+				"serverSide": true,
+				"searching": true,
+				"ordering": false,
+				"autoWidth": false,
+				"pageLength": 100,
+				"dom": '<"row mx-1 border-bottom-0"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex align-items-center justify-content-end"f>>t<"row mx-2"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+				ajax: {
+					"type": "GET",
+					"url": host + "/playerRepots/getData?startDate=" + date[0] + "&endDate=" + date[1] + "&types=" + types + "&player=" + player,
+					"dataSrc": function (json) {
+						if (json.closingData) $('#closing_balance').val(parseFloat(json.closingData).toFixed(2));
+						else $('#closing_balance').val('0.00');
+
+						if (json.openingData) $('#opening_balance').val(parseFloat(json.openingData).toFixed(2));
+						else $('#opening_balance').val('0.00');
+
+						if (json.id) $('#playerNevigation').html(`<i class="bx bx-navigation me-2"></i><strong>Navigation Path:</strong> ${json.id}`);
+
+						return json.data;
+					}
+				},
+				"columns": [
+					{
+						"data": "createdAt",
+						render: function (data) {
+							let dt = new Date(data);
+							return `<span class="text-nowrap">${dt.toLocaleDateString()} <small class="text-muted">${dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small></span>`;
+						}
+					},
+					{ "data": "uniqId", render: d => d || "-" },
+					{ "data": "sessionId", render: d => d || "-" },
+					{ "data": "transactionNumber", render: d => d ? `<span class="badge bg-label-secondary">${d}</span>` : "-" },
+					{
+						"data": "chips",
+						render: function (data, type, row) {
+							if (row.type == "deposit" || row.category == "credit" || row.type == "Opening") {
+								return `<span class="text-success fw-bold">+${parseFloat(row.chips).toFixed(2)}</span>`;
+							}
+							return "-";
+						}
+					},
+					{
+						"data": "chips",
+						render: function (data, type, row) {
+							if ((row.type == "deduct" && row.chips) || row.category == "debit" || row.type == "Opening") {
+								return `<span class="text-danger fw-bold">-${parseFloat(row.chips).toFixed(2)}</span>`;
+							} else if (row.type == "deposit" && row.bet_amount) {
+								return `<span class="text-danger">-${parseFloat(row.bet_amount).toFixed(2)}</span>`;
+							}
+							return "-";
+						}
+					},
+					{
+						"data": "afterBalance",
+						render: d => d !== undefined ? `<span class="fw-medium text-primary">${parseFloat(d).toFixed(2)}</span>` : "-"
+					},
+					{
+						"data": "type",
+						render: d => `<span class="badge bg-label-info text-capitalize">${d}</span>`
+					},
+					{ "data": "remark", render: d => `<small class="text-muted">${d || ""}</small>` }
+				]
+			});
+		});
+	});
+</script>
+
+<style>
+	#myTable td {
+		vertical-align: middle;
+		padding: 0.75rem 1.25rem;
+	}
+
+	#myTable th {
+		text-transform: uppercase;
+		font-size: 0.75rem;
+		letter-spacing: 1px;
+	}
+
+
+</style>
+{% endblock %}

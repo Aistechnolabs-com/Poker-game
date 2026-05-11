@@ -1,0 +1,395 @@
+<!-- Sidebar -->
+<aside class="sidebar">
+  
+  <!-- Sidebar Logo -->
+  <a href="/admin" class="sidebar-logo">
+    <img src="/dist/img/logo.png" alt="Logo" height="40" style="object-fit: contain;">
+  </a>
+
+  <!-- Navigation List -->
+  <ul class="nav-list sidebar-menu" data-widget="tree">
+
+				<li class="nav-section-title">MAIN NAVIGATION</li>
+				{% if session.role == 'admin'%}
+					<li class="nav-item {{classActive}}">
+						<a href="/admin">
+							<i class="fa fa-dashboard"></i>
+							<span>Dashboard</span>
+						</a>
+					</li>
+					<li class="nav-item {{settingActive}}">
+						<a href="/settings">
+							<i class="fa fa-gears "></i>
+							<span> Settings</span>
+						</a>
+					</li>
+					<li class="nav-item {{startGameActive}}">
+						<a href="/startgame">
+							<i class="fa fa-gears "></i>
+							<span> Start Stuck Tournament</span>
+						</a>
+					</li>
+					<li class="nav-item {{currencyActive}}">
+						<a href="/currency">
+							<i class="fa fa-btc "></i>
+							<span> Currency Management</span>
+						</a>
+					</li>
+					<li class="nav-item {{notificationActive}}">
+							<a href="/notification">
+								<i class="fa fa-bell "></i>
+								<span> Notification</span>
+							</a>
+						</li>
+					<li class="nav-item {{gameRulesActive}}">
+						<a href="/gameRules">
+							<i class="fa fa-book "></i>
+							<span> Rules of Play</span>
+							</a>
+					</li>
+					<li class="nav-item treeview {{PlayerMenu}}">
+						<a href="#">
+							<i class="fa fa-users"></i>
+							<span>Player Management</span>
+						</a>
+						<ul class="treeview-menu">
+
+							<li class="nav-item  {{myPlayerActive}}">
+								<a href="/allplayers">
+									<i class="fa fa-circle-o"></i> All Players
+								</a>
+							</li>
+							<li class="nav-item  {{acctReqActive}}">
+								<a href="/accountNumberUpdateRequest">
+									<i class="fa fa-circle-o"></i> A/C Update Request
+								</a>
+							</li>
+						</ul>
+					</li>
+					<li class="nav-item treeview {{AgentMenu}}">
+						<a href="#">
+							<i class="fa fa-user-secret"></i>
+							<span>Agent Management</span>
+						</a>
+						<ul class="treeview-menu">
+							<li class="nav-item  {{agentActive}}">
+								<a href="/agents">
+									<i class="fa fa-circle-o"></i> My Agents
+								</a>
+							</li>
+							<li class="nav-item  {{allAgentActive}}">
+								<a href="/allagents">
+									<i class="fa fa-circle-o"></i> All Agents
+								</a>
+							</li>
+							<li class="nav-item  {{myRackActive}}">
+								<a href="/my-rack-history">
+									<i class="fa fa-circle-o"></i> My Rake
+								</a>
+							</li>
+							<li class="nav-item  {{myChipsTransactionsActive}}">
+								<a href="/my-chips-transactions">
+									<i class="fa fa-circle-o"></i> My Chips History
+								</a>
+							</li>
+						</ul>
+					</li>
+					{% if session.isSuperAdmin == true %}
+					<li class="nav-item {{smartbotActive}}">
+						<a href="/smartbot">
+							<i class="fa fa-user-plus "></i>
+							<span> Smart Bot</span>
+						</a>
+					</li>
+					{% endif %}
+				    <li class="nav-item treeview {{reportMenu}}">
+						<a href="#">
+							<i class="fa fa-file"></i>
+							<span>Reports</span>
+						</a>
+						<ul class="treeview-menu">
+							<li class="nav-item  {{playerHistory}}">
+								<a href="/playerSummary">
+									<i class="fa fa-circle-o"></i> Player Summary Report 
+								</a>
+							</li>
+							<li class="nav-item  {{selfActive}}">
+								<a href="/selfReports">
+									<i class="fa fa-circle-o"></i> Self Report 
+								</a>
+							</li>
+							<li class="nav-item  {{agentActive}}">
+								<a href="/agentReports">
+									<i class="fa fa-circle-o"></i> Agents Report 
+								</a>
+							</li>
+							<li class="nav-item  {{playerActive}}">
+								<a href="/playerReports">
+									<i class="fa fa-circle-o"></i> Player Report
+								</a>
+							</li>
+							<li class="nav-item  {{playerOldactive}}">
+									<a href="/playerOldReports">
+										<i class="fa fa-circle-o"></i> Player Old Report
+									</a>
+								</li>
+							<li class="nav-item  {{allUsersChips}}">
+								<a href="/allUsersChips">
+									<i class="fa fa-circle-o"></i> All Chips Report
+								</a>
+							</li>
+							<li class="nav-item  {{liveReports}}">
+								<a href="/liveReports">
+									<i class="fa fa-circle-o"></i> Live Report
+								</a>
+							</li>
+							<li class="nav-item  {{systemChips}}">
+								<a href="/systemChips">
+									<i class="fa fa-circle-o"></i> System Chips Report
+								</a>
+							</li>
+							<li class="nav-item  {{profitReport}}">
+								<a href="/reportsDashboard">
+									<i class="fa fa-circle-o"></i> Profit Report
+								</a>
+							</li>
+							<li class="nav-item  {{financialInsights}}">
+								<a href="/financeInsight">
+									<i class="fa fa-circle-o"></i> Financial Insights
+								</a>
+							</li>
+							<li class="nav-item  {{errorReports}}">
+								<a href="/errorReports">
+									<i class="fa fa-circle-o"></i> Error Reports Report
+								</a>
+							</li>
+							<li class="nav-item  {{errorReportValidation}}">	
+								<a href="/errorReportValidation">	
+									<i class="fa fa-circle-o"></i> Error Reports Validation	
+								</a>	
+							</li>
+						</ul>
+					</li>    
+					<li class="nav-item {{maintenanceActive}}">
+						<a href="/maintenance">
+							<i class="bx bx-wrench"></i>
+							<span> Maintenance</span>
+						</a>
+					</li>
+					<li class="nav-item {{blockedIpActive}}">
+						<a href="/blockedip">
+							<i class="fa fa-exclamation-circle "></i>
+							<span> Blocked Ip</span>
+						</a>
+					</li>
+					<li class="nav-item {{stackActive}}">
+						<a href="/cashgames/stacks">
+							<i class="fa fa-stack-exchange "></i>
+							<span> Stacks</span>
+						</a>
+					</li>
+					<li class="nav-item {{RakeCapActive}}">
+						<a href="/cashgames/rakecap">
+							<i class="fa fa-usd"></i>
+							<span> Rake Cap</span>
+						</a>
+					</li>
+					<li class="nav-item treeview {{pricepoolManagementMenu}}">
+						<a href="#">
+							<i class="fa fa-users"></i>
+							<span>Price Pool</span>
+						</a>
+						<ul class="treeview-menu">
+							<li class="nav-item  {{regularPricepoolActive}}">
+								<a href="/price-pool/regulartournament">
+									<i class="fa fa-circle-o"></i> Regular Tournament
+								</a>
+							</li>
+							<li class="nav-item  {{sngPricepoolActive}}">
+								<a href="/price-pool/sngtournament">
+									<i class="fa fa-circle-o"></i> Sit & Go Tournament
+								</a>
+							</li>
+						</ul>
+					</li>
+					<li class="nav-item {{allGameHistory}}">
+						<a href="/game">
+							<i class="fa fa-gamepad "></i>
+							<span> Game History</span>
+						</a>
+					</li>
+					<li class="nav-item {{cashTexasActive}}">
+						<a href="/table">
+							<i class="fa fa-table "></i>
+							<span> Table Master</span>
+						</a>
+					</li>
+					<li class="nav-item treeview {{GameManagementMenu}}">
+						<a href="#">
+							<i class="fa fa-share"></i>
+							<span>Game Management</span>
+						</a>
+						<ul class="treeview-menu">
+							<li class="nav-item  {{tournamentActive}}">
+								<a href="/regular-tournament">
+									<i class="fa fa-circle-o"></i> Regular Tournament
+								</a>
+							</li>
+							<li class="nav-item  {{tournamentFinishActive}}">
+								<a href="/finished-regular-tournament">
+									<i class="fa fa-circle-o"></i>Finished Regular Tournament
+								</a>
+							</li>
+							<li class="nav-item  {{sngTournamentActive}}">
+								<a href="/sng-tournament">
+									<i class="fa fa-circle-o"></i> Sit & Go Tournament
+								</a>
+							</li>
+							<li class="nav-item  {{blindLevelsActive}}">
+								<a href="/blindLevels">
+									<i class="fa fa-circle-o"></i> Blind Levels
+								</a>
+							</li>
+						</ul>
+					</li>
+					<li class="nav-item treeview {{RouletteGameManagementMenu}}">
+						<a href="#">
+							<i class="fa fa-adjust"></i>
+							<span>Roulette Management</span>
+						</a>
+						<ul class="treeview-menu">
+							<li class="nav-item  {{rouletteGameManagementActive}}">
+								<a href="/roulette-game-management">
+									<i class="fa fa-circle-o"></i> Game Management
+								</a>
+							</li>
+							<li class="nav-item  {{rouletteGameHistoryActive}}">
+								<a href="/roulette-private-game-history">
+									<i class="fa fa-circle-o"></i>Private Game History
+								</a>
+							</li>
+
+						</ul>
+					</li>
+					<li class="nav-item {{promocodeActive}}">
+						<a href="/promocode">
+							<i class="fa fa-barcode "></i>
+							<span> Promocode</span>
+						</a>
+					</li>
+					<li class="nav-item {{newsActive}}">
+						<a href="/news">
+							<i class="fa fa-newspaper-o "></i>
+							<span> News</span>
+						</a>
+					</li>
+					<li class="nav-item {{withdrawActive}}">
+						<a href="/withdraw">
+							<i class="fa fa-credit-card "></i>
+							<span> Withdraw</span>
+            				<span class="pull-right-container">
+              					<span id="withdrawNotification" class="label label-primary pull-right"></span>
+            				</span>
+						</a>
+					</li>
+					<li class="nav-item {{depositActive}}">
+						<a href="/deposit-receipt">
+							<i class="fa fa-money "></i>
+							<span> Deposit Receipt</span>
+							<span class="pull-right-container">
+								<span id="depositNotification" class="label label-primary pull-right"></span>
+						  	</span>
+						</a>
+					</li>
+
+					{% if session.isSuperAdmin == true %}
+					<li class="nav-item {{subAdminActive}}">
+						<a href="/sub-admin">
+							<i class="fa fa-user-o "></i>
+							<span> Sub-Admin</span>
+						</a>
+					</li>
+					{% endif %}
+
+					<li class="nav-item {{inAppPurchaseActive}}">
+						<a href="/inapppurchase">
+							<i class="fa fa-newspaper-o "></i>
+							<span> In-app Purchase</span>
+						</a>
+					</li>
+				{% endif %}
+				{% if session.role != 'admin' %}
+					<li class="nav-item {{playerActive}}">
+						<a href="/player">
+							<i class="fa fa-users "></i>
+							<span>
+							Player Master
+</span>
+						</a>
+					</li>
+					{% if session.role != 'childAgent'%}
+						<li class="nav-item treeview {{AgentMenu}}">
+							<a href="#">
+								<i class="fa fa-user-secret"></i>
+								<span>Agent Management</span>
+							</a>
+							<ul class="treeview-menu">
+								<li class="nav-item {{agentActive}}">
+									<a href="/agents">
+										<i class="fa fa-user-secret "></i>
+										<span> Agents</span>
+									</a>
+								</li>
+								<li class="nav-item  {{myRackActive}}">
+									<a href="/my-rack-history">
+										<i class="fa fa-circle-o"></i> My Rake
+									</a>
+								</li>
+								<li class="nav-item  {{myChipsTransactionsActive}}">
+									<a href="/my-chips-transactions">
+										<i class="fa fa-circle-o"></i> My Chips History
+									</a>
+								</li>
+							</ul>
+						</li>
+
+					{% endif %}
+					{% if session.role == 'childAgent'%}
+						<li class="nav-item  {{myRackActive}}">
+							<a href="/my-rack-history">
+								<i class="fa fa-money"></i>
+								<span>My Rake</span>
+							</a>
+						</li>
+						<li class="nav-item  {{myChipsTransactionsActive}}">
+							<a href="/my-chips-transactions">
+								<i class="fa fa-circle-o"></i> My Chips History
+							</a>
+						</li>
+						{% if session.level != 100%}
+						<li class="nav-item {{agentActive}}">
+							<a href="/agents">
+								<i class="fa fa-user-secret "></i>
+								<span> Agents</span>
+							</a>
+						</li>
+						{%endif%}
+						<ul class="treeview-menu">
+							<li class="nav-item  {{myRackActive}}">
+								<a href="/my-rack-history">
+									<i class="fa fa-circle-o"></i> My Rake
+								</a>
+							</li>
+							<li class="nav-item  {{myChipsTransactionsActive}}">
+								<a href="/my-chips-transactions">
+									<i class="fa fa-circle-o"></i> My Chips History
+								</a>
+							</li>
+						</ul>
+					</li>
+
+				{% endif %}
+			{% endif %}
+		
+  </ul>
+</aside>

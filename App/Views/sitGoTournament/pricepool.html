@@ -1,0 +1,167 @@
+{% extends "partition/layout.html" %}
+
+
+{% block body %}
+
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+
+		<!-- Breadcrumb -->
+		<h4 class="fw-bold py-3 mb-4">
+      <span class="text-muted fw-light">Dashboard /</span> Sit & Go Price Pool
+    </h4>
+		<!-- /Breadcrumb -->
+
+		<!-- /Title -->
+		{% include "partition/notification.html" %}
+		<!-- Row -->
+		<section class="content">
+			<div class="row">
+				<div class="col-sm-12">
+					<div class="card">
+						<div class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+							<div class="pull-left">
+								<h4 class="mb-0">Sit & Go Price pool</h4>
+							</div>
+							<div class="clearfix"></div>
+						</div>
+						<div class="">
+							<div class="card-body pt-3">
+								<div class="table-wrap">
+									<div class="card-datatable table-responsive text-nowrap">
+										{% if pricepool %}
+										<form method="POST" action="/price-pool/sngTournament/update" class="form-horizontal">
+										{% else %}
+										<form method="POST" action="/price-pool/sngTournament/add" class="form-horizontal">
+										{% endif %}
+											<table border="0" class="table display  pb-30">
+												<div class="col-sm-12">
+													<h2 class="page-header"><i class=""></i> Paid Tournament with percentage pricePool</h2>
+													<div class="">
+														<div class="card-body pt-3">
+														<input type="hidden" name="id" value="{{pricepool.id}}">
+															<div class="form-group">
+																<label class="control-label mb-10 col-sm-2" for="winner">Winner's Percentage:</label>
+																<div class="col-sm-6">
+																	<input type="text" class="form-control" id="winner" placeholder="Enter Winner's Percentage" required data-validation="number" data-validation-allowing="float" name="winner" value="{{pricepool.winner}}" >
+																</div>
+															</div>
+															<div class="form-group">
+																<label class="control-label mb-10 col-sm-2" for="firstRunnerUp">First RunnerUp's Percentage:</label>
+																<div class="col-sm-6">
+																	<input type="text" class="form-control" id="firstRunnerUp" placeholder="Enter Rake Percentage" required data-validation="number" data-validation-allowing="float"name="firstRunnerUp" value="{{pricepool.firstRunnerUp}}" >
+																</div>
+															</div>
+															<div class="form-group">
+																<label class="control-label mb-10 col-sm-2" for="secondRunnerUp">Second RunnerUp's Percentage:</label>
+																<div class="col-sm-6">
+																	<input type="text" class="form-control" id="secondRunnerUp" placeholder="Enter Rake Percentage" required data-validation="number" data-validation-allowing="float" name="secondRunnerUp" value="{{pricepool.secondRunnerUp}}" >
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+												<div class="col-sm-12">
+													<h2 class="page-header"><i class=""></i> Paid Tournament with Custom pricePool</h2>
+													<div class="">
+														<div class="card-body pt-3">
+														<input type="hidden" name="id" value="{{pricepool.id}}">
+															<div class="form-group">
+																<label class="control-label mb-10 col-sm-2" for="cust_winner">Winner's Percentage:</label>
+																<div class="col-sm-6">
+																	<input type="text" class="form-control" id="cust_winner" placeholder="Enter Winner's Percentage" required data-validation="number" data-validation-allowing="float" name="cust_winner" value="{{pricepool.cust_winner}}" >
+																</div>
+															</div>
+															<div class="form-group">
+																<label class="control-label mb-10 col-sm-2" for="cust_firstRunnerUp">First RunnerUp's Percentage:</label>
+																<div class="col-sm-6">
+																	<input type="text" class="form-control" id="cust_firstRunnerUp" placeholder="Enter Rake Percentage" required data-validation="number" data-validation-allowing="float"name="cust_firstRunnerUp" value="{{pricepool.cust_firstRunnerUp}}" >
+																</div>
+															</div>
+															<div class="form-group">
+																<label class="control-label mb-10 col-sm-2" for="cust_secondRunnerUp">Second RunnerUp's Percentage:</label>
+																<div class="col-sm-6">
+																	<input type="text" class="form-control" id="cust_secondRunnerUp" placeholder="Enter Rake Percentage" required data-validation="number" data-validation-allowing="float" name="cust_secondRunnerUp" value="{{pricepool.cust_secondRunnerUp}}" >
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+
+
+												<div class="col-sm-12">
+													<h2 class="page-header"><i class=""></i>Free Tournament with Custom pricePool</h2>
+													<div class="">
+														<div class="card-body pt-3">
+														<input type="hidden" name="id" value="{{pricepool.id}}">
+															<div class="form-group">
+																<label class="control-label mb-10 col-sm-2" for="fr_winner">Freeroll Winner's Amount:</label>
+																<div class="col-sm-6">
+																	<input type="text" class="form-control" id="fr_winner" placeholder="Enter Winner's Percentage" required data-validation="number" data-validation-allowing="float" name="fr_winner" value="{{pricepool.fr_winner}}" >
+																</div>
+															</div>
+															<div class="form-group">
+																<label class="control-label mb-10 col-sm-2" for="fr_firstRunnerUp">Freeroll First RunnerUp's Amount:</label>
+																<div class="col-sm-6">
+																	<input type="text" class="form-control" id="fr_firstRunnerUp" placeholder="Enter Rake Percentage" required data-validation="number" data-validation-allowing="float"name="fr_firstRunnerUp" value="{{pricepool.fr_firstRunnerUp}}" >
+																</div>
+															</div>
+															<div class="form-group">
+																<label class="control-label mb-10 col-sm-2" for="fr_secondRunnerUp">Freeroll Second RunnerUp's Amount:</label>
+																<div class="col-sm-6">
+																	<input type="text" class="form-control" id="fr_secondRunnerUp" placeholder="Enter Rake Percentage" required data-validation="number" data-validation-allowing="float" name="fr_secondRunnerUp" value="{{pricepool.fr_secondRunnerUp}}" >
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+
+												<tr>
+													<td colspan="2">
+														<input type="submit" class="btn btn-primary" value="Submit">
+														<!-- <a href="/settings" class="btn btn-lg btn-secondary">Cancel</a> -->
+													</td>
+												</tr>
+											</table>
+										</form>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+		<!-- /Row -->
+	</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+	<script>
+		$(document).ready( function () {
+			var host = window.location.origin;
+			function roundUp(num, precision) {
+			  precision = Math.pow(10, precision)
+			  return Math.ceil(num * precision) / precision
+			}
+			$("form").submit(function (e) {
+				var winner  = $("#winner").val();
+				var firstRunnerUp = $("#firstRunnerUp").val();
+				var secondRunnerUp = $("#secondRunnerUp").val();
+				if( roundUp( ( parseFloat(winner) + parseFloat(firstRunnerUp) + parseFloat(secondRunnerUp) ) ,1) != 100 ){
+					e.preventDefault();
+					console.log("percentage", ( parseFloat(winner) + parseFloat(firstRunnerUp) + parseFloat(secondRunnerUp) ) )
+					alert("Percentage Total must be 100%");
+					return false;
+					
+				} 
+			  
+			}); 
+
+		} );
+	</script>
+{% endblock %}

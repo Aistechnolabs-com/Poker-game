@@ -1,0 +1,557 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+	<h4 class="fw-bold py-3 mb-4">
+		<span class="text-muted fw-light">Agent /</span> Management
+	</h4>
+
+	{% include "partition/notification.html" %}
+
+	<div class="card">
+		<div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+			<div class="d-flex align-items-center gap-3">
+				<h5 class="mb-0">Agents</h5>
+				<div class="input-group input-group-merge w-auto">
+					
+					<select name="pokerTables" id="pokerTables" class="form-control form-control-sm"
+						style="min-width: 120px;">
+						<option value="active" selected>Active</option>
+						<option value="Block">Blocked</option>
+					</select>
+				</div>
+			</div>
+
+			<div class="d-flex gap-2">
+				{% if agentLevel < 100 %} <a href="/addAgent" class="btn btn-primary">
+					<i class="bx bx-plus me-1"></i> Add Agent
+					</a>
+					{% endif %}
+			</div>
+		</div>
+
+		<div class="card-body pt-3">
+			<div class="table-responsive">
+				<table id="myTable" class="table table-hover border-top">
+					<thead>
+						<tr>
+							<th>Username</th>
+							<th>Email</th>
+							<th>Rake(%)</th>
+							<th>Chips</th>
+							<th>Rake Chips</th>
+							<th>Admin In/Out</th>
+							<th>Agent Player In</th>
+							<th>Created At</th>
+							<th class="text-center" style="width: 100px;">Action</th>
+						</tr>
+					</thead>
+					<tbody class="table-border-bottom-0"></tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Modal: Add/Deduct Cash -->
+<div class="modal fade" id="responsive-modal" tabindex="-1" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered">
+		<div class="modal-content">
+			<form method="POST" name="adduser" id="cashAddFrm" action="/agent/requestCash">
+				<div class="modal-header border-bottom">
+					<h5 class="modal-title"><i class="bx bx-wallet me-2"></i>Add/Deduct Cash</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<div id="requestCash"></div>
+
+					<div class="mb-3">
+						<label for="action_chips" class="form-label">Amount</label>
+						<div class="input-group input-group-merge">
+							
+							<input type="text" name="chips" maxlength="14" class="form-control" id="action_chips"
+								placeholder="0.00" required>
+						</div>
+						<div id="displayError" class="invalid-feedback mt-1" style="display: none;"></div>
+					</div>
+
+					<div class="mb-0">
+						<label for="chips_note" class="form-label">Internal Note</label>
+						<textarea name="chips_note" class="form-control" id="chips_note"
+							placeholder="Reason for adjustment..." rows="3"></textarea>
+					</div>
+				</div>
+				<input type="hidden" name="requestType" id="requestType" value="">
+				<div class="modal-footer border-top">
+					<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+					<button type="button" onclick="checkAmount('add')" class="btn btn-success">
+						<i class="bx bx-plus-circle me-1"></i> Add
+					</button>
+					<button type="button" onclick="checkAmount('deduct')" class="btn btn-danger">
+						<i class="bx bx-minus-circle me-1"></i> Deduct
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+
+<!-- Modal: Edit Chips Note -->
+<div class="modal fade" id="chips-note-modal" tabindex="-1" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered">
+		<div class="modal-content">
+			<form method="POST" name="adduser" action="/agent/update/chipNotes">
+				<div class="modal-header border-bottom">
+					<h5 class="modal-title"><i class="bx bx-note me-2"></i>Edit Chips Note</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<div id="editChipsNote"></div>
+					<div class="mb-0">
+						<label for="edit_chips_note" class="form-label">Note Content</label>
+						<textarea name="edit_chips_note" class="form-control" id="edit_chips_note"
+							placeholder="Update the chips note here..." rows="4"></textarea>
+					</div>
+				</div>
+				<div class="modal-footer border-top">
+					<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+					<button type="submit" name="requestType" class="btn btn-primary" value="Update">
+						<i class="bx bx-refresh me-1"></i> Update Note
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+
+<!-- Modal: Transfer Chips -->
+<div id="transfer-Chips-modal" class="modal fade" tabindex="-1" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered">
+		<div class="modal-content">
+			<form method="POST" name="transfer" action="/agent/update/chipTransfer">
+				<div class="modal-header border-bottom">
+					<h5 class="modal-title"><i class="bx bx-transfer me-2"></i>Transfer Chips</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<div id="transferChips"></div>
+
+					<div class="mb-3">
+						<label class="form-label">Transfer Chips Status</label>
+						<select class="form-control" name="isTransferAllow" id="isTransferAllow">
+							<option value="">--- Please select ---</option>
+							<option value="true" {{ "selected" if isTransferAllow=='true' else "" }}>Inactive</option>
+							<option value="false" {{ "selected" if isTransferAllow=='false' else "" }}>Active</option>
+						</select>
+					</div>
+
+					<div class="mb-3">
+						<label for="rake_chips" class="form-label">Transfer Rake Chips</label>
+						<div class="input-group input-group-merge">
+							
+							<input type="number" name="rake_chips" class="form-control" step="0.01" id="rake_chips"
+								placeholder="0.00">
+						</div>
+					</div>
+
+					<div class="mb-0">
+						<label for="chips_note_transfer" class="form-label">Transfer Note</label>
+						<textarea name="chips_note" class="form-control" id="chips_note_transfer"
+							placeholder="Notes for transfer..." rows="3"></textarea>
+					</div>
+				</div>
+				<div class="modal-footer border-top">
+					<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+					<button disabled="disabled" type="submit" name="requestType"
+						onClick="this.form.submit(); this.disabled=true; this.value='Processing…';"
+						class="btn btn-success chipsNoteAction" value="Update">
+						<i class="bx bx-check-circle me-1"></i> Update Transfer
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.2.9/css/responsive.dataTables.min.css" />
+<script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
+<script>
+	var orderTable = "";
+	var host = window.location.origin;
+	var tableType = $('#pokerTables').val();
+
+	let ajaxUrl = host + "/agents/getAgents/" + tableType;
+	let isAllAgents = "{{allAgents}}";
+	if (isAllAgents == 'true') {
+		ajaxUrl = host + "/agents/getAllAgents/" + tableType;
+	}
+
+	$(document).ready(function () {
+		// Amount Validation Logic
+		checkAmount = function (type) {
+			var chips = $('#action_chips').val();
+			let errorDiv = $('#displayError');
+
+			if (parseFloat(chips) <= 0) {
+				errorDiv.text('Please enter a positive amount.').addClass('d-block').show();
+				return false;
+			}
+			if (chips < 0 || isNaN(chips) || (chips % 1 !== 0)) {
+				errorDiv.text('Please enter a valid whole amount.').addClass('d-block').show();
+				return false;
+			}
+			if (parseFloat(chips) > 10000000000000) {
+				errorDiv.text('Amount exceeds maximum limit.').addClass('d-block').show();
+				return false;
+			}
+
+			errorDiv.hide().removeClass('d-block');
+			$('#requestType').val(type === "add" ? 'Add' : 'Deduct');
+			$('#cashAddFrm').submit();
+		}
+
+		$('#isTransferAllow').on('change', function (event) {
+			$('.chipsNoteAction').prop("disabled", !$(this).val());
+		});
+
+		$('#rake_chips').on('change', function (event) {
+			$('.chipsNoteAction').prop("disabled", $(this).val() < 0.01);
+		});
+
+		getChipsNote = function (agentId) {
+			$('#editChipsNote').html('');
+			$('#edit_chips_note').val('');
+			$.ajax({
+				dataType: "json",
+				type: "POST",
+				url: host + "/agent/get/chipsNotes",
+				data: { 'agent_id': agentId },
+				success: function (response) {
+					if (response.status == "success") {
+						if (response.data != null) {
+							$('#edit_chips_note').val(response.data.note);
+							$('#editChipsNote').html('<input type="hidden" name="noteId" value="' + response.data._id + '" />');
+						} else {
+							$('.chipsNoteAction').val('Save');
+							$('#editChipsNote').html('<input type="hidden" name="agentId" value="' + agentId + '" />');
+						}
+					}
+				}
+			});
+		}
+
+		transferChipsAgent = function (agentId) {
+			$.get('/trasferEdit/' + agentId, function (res) {
+				if (res.Agent) {
+					for (var key in res.agent) {
+						if (res.agent.hasOwnProperty(key)) {
+							if ($('#' + key).length) $('#' + key).val(res.agent[key]);
+							$('#' + res.agent[key]).attr('selected', 'selected');
+						}
+					}
+				}
+			});
+			$('#transferChips').html(`<input type="hidden" name="agentId" value="${agentId}" />`);
+			$('#transfer-Chips-modal').modal('show');
+		}
+
+		// SweetAlert Initializer
+		$('body').on('click', '.delete', function (e) {
+			var id = $(this).attr('id');
+			var thisElement = this;
+			swal({
+				title: "Are you sure?",
+				text: "This Agent will be permanently removed!",
+				type: "warning",
+				showCancelButton: true,
+				confirmButtonColor: "#696cff",
+				confirmButtonText: "Yes, delete it!",
+				closeOnConfirm: false
+			}, function (isConfirm) {
+				if (isConfirm) {
+					$.ajax({
+						type: 'POST',
+						url: host + "/agent/getAgentDelete",
+						data: { id: id },
+						success: function (resultData) {
+							if (resultData == 'success') {
+								$(thisElement).closest('tr').hide(700);
+								swal("Deleted!", "Agent has been deleted.", "success");
+							} else {
+								swal("Error", "Something went wrong", "error");
+							}
+						}
+					});
+				}
+			});
+			return false;
+		});
+
+		$('body').on('click', '.agentActive', function (e) {
+			var id = $(this).attr('id');
+			var thisElement = this;
+			swal({
+				title: "Are you sure?",
+				text: "Do you want to toggle this agent's status?",
+				type: "warning",
+				showCancelButton: true,
+				confirmButtonColor: "#696cff",
+				confirmButtonText: "Yes, Update!",
+				closeOnConfirm: false
+			}, function (isConfirm) {
+				if (isConfirm) {
+					$.ajax({
+						type: 'POST',
+						url: host + "/agent/active",
+						data: { id: id },
+						success: function (resultData) {
+							if (resultData == 'success') {
+								swal("Success!", "Agent status updated.", "success");
+								orderTable.draw(false);
+							} else {
+								swal("Error", "Something went wrong", "error");
+							}
+						}
+					});
+				}
+			});
+			return false;
+		});
+
+		$("body").on("click", ".addChips", function () {
+			var agentId = $(this).attr("id");
+			$("#requestCash").html('<input type="hidden" name="agentId" value="' + agentId + '" />');
+			$.ajax({
+				dataType: "json",
+				type: "POST",
+				url: host + "/agent/get/chipsNotes",
+				data: { 'agent_id': agentId },
+				success: function (response) {
+					if (response.status == "success" && response.data != null) {
+						$('#chips_note').val(response.data.note);
+					} else {
+						$('#chips_note').val('');
+					}
+				}
+			});
+		});
+
+		$('#pokerTables').change(function () {
+			var tableType = $(this).val();
+			ajaxUrl = (isAllAgents == 'true') ? host + "/agents/getAllAgents/" + tableType : host + "/agents/getAgents/" + tableType;
+			orderTable.ajax.url(ajaxUrl).load();
+		});
+
+		// Custom Dropdown Handler for Dynamic Content with Smart Positioning
+		$(document).on('click', '.custom-dropdown', function (e) {
+			e.preventDefault();
+			let $btn = $(this);
+			let menuId = $btn.attr('data-menu-id');
+			let $$dropdown;
+
+			if (menuId) {
+				$$dropdown = $('#' + menuId);
+			} else {
+				// First time clicking: move the dropdown to the body to escape table clipping
+				$$dropdown = $btn.next('.dropdown-menu');
+				menuId = 'dropdown_' + Math.random().toString(36).substr(2, 9);
+				$btn.attr('data-menu-id', menuId);
+				$$dropdown.attr('id', menuId);
+				$$dropdown.appendTo('body');
+			}
+
+			let isVisible = $$dropdown.css('display') === 'block';
+
+			// Hide all other dropdowns
+			$('.dropdown-menu').css('display', 'none');
+
+			// Toggle current dropdown
+			if (!isVisible) {
+				// Display block but invisible to calculate dimensions
+				$$dropdown.css({
+					'display': 'block',
+					'position': 'absolute',
+					'visibility': 'hidden'
+				});
+
+				let btnOffset = $btn.offset();
+				let btnHeight = $btn.outerHeight();
+				let btnWidth = $btn.outerWidth();
+				let dropHeight = $$dropdown.outerHeight();
+				let dropWidth = $$dropdown.outerWidth();
+
+				let windowHeight = $(window).height();
+				let windowWidth = $(window).width();
+				let scrollTop = $(window).scrollTop();
+
+				// Calculate if there's enough space below
+				let spaceBelow = (windowHeight + scrollTop) - (btnOffset.top + btnHeight);
+
+				let topPosition;
+				// If not enough space below, but enough space above, open UPWARDS
+				if (spaceBelow < dropHeight + 10 && (btnOffset.top - scrollTop) > dropHeight) {
+					topPosition = btnOffset.top - dropHeight - 5;
+				} else {
+					topPosition = btnOffset.top + btnHeight + 5;
+				}
+
+				// Calculate left position with bounds checking for mobile/portrait
+				let leftPosition = btnOffset.left + btnWidth - dropWidth;
+				if (leftPosition < 5) {
+					leftPosition = 5; // Prevent clipping on the left
+				} else if (leftPosition + dropWidth > windowWidth - 5) {
+					leftPosition = windowWidth - dropWidth - 5; // Prevent clipping on the right
+				}
+
+				// Apply final visible position using absolute positioning
+				$$dropdown.css({
+					'top': topPosition + 'px',
+					'left': leftPosition + 'px',
+					'z-index': 9999,
+					'visibility': 'visible'
+				});
+			}
+		});
+
+		// Close dropdown when clicking outside OR when clicking an item
+		$(document).on('click', function (e) {
+			let isDropdownToggle = $(e.target).closest('.custom-dropdown').length > 0;
+			let isDropdownMenu = $(e.target).closest('.dropdown-menu').length > 0;
+			let isDropdownItem = $(e.target).closest('.dropdown-item').length > 0;
+
+			if (!isDropdownToggle && (!isDropdownMenu || isDropdownItem)) {
+				$('.dropdown-menu').css('display', 'none');
+			}
+		});
+
+		// Initialize DataTable
+		orderTable = $('#myTable').DataTable({
+			"oLanguage": {
+				"sSearch": "",
+				"sSearchPlaceholder": "Search Agent Email",
+			},
+			"responsive": true,
+			"processing": true,
+			"serverSide": true,
+			"ordering": false,
+			"autoWidth": false,
+			"pageLength": 10,
+			"ajax": ajaxUrl,
+			"dom": '<"row mx-1 border-bottom-0"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex align-items-center justify-content-end"f>>t<"row mx-2"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+			"columns": [
+				{
+					"data": "username",
+					render: function (data, type, row) {
+						return `<a href="/agent/${row._id}" class="fw-semibold text-primary">${data}</a>`;
+					}
+				},
+				{ "data": "email" },
+				{
+					"data": "commission",
+					render: function (data) {
+						return `<span class="badge bg-label-info">${data}%</span>`;
+					}
+				},
+				{
+					"data": "chips",
+					render: function (data) {
+						return `<div class="fw-bold text-info"><i class="bx bx-wallet me-1"></i>${parseFloat(data).toFixed(2)}</div>`;
+					}
+				},
+				{
+					"data": "rake_chips",
+					render: function (data) {
+						return `<div class="text-warning fw-medium"><i class="bx bx-coin-stack me-1"></i>${parseFloat(data).toFixed(4)}</div>`;
+					}
+				},
+				{
+					"data": "withAdminChips",
+					render: function (data) {
+						return data != '' ? data : '<span class="text-muted">--</span>';
+					}
+				},
+				{
+					"data": "agentAndPlayersChips",
+					render: function (data) {
+						return data != '' ? data : '<span class="text-muted">--</span>';
+					}
+				},
+				{
+					"data": "createdAt",
+					render: function (data) {
+						let dt = new Date(data);
+						return `<small class="text-muted">${dt.toLocaleDateString()} ${dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>`;
+					}
+				},
+				{
+					"data": null,
+					"className": "text-center",
+					render: function (data, type, row) {
+						let active = row.status === 'active';
+						let dropdownHtml = `
+							<div class="dropdown d-inline-block">
+								<button class="btn btn-sm btn-label-primary dropdown-toggle custom-dropdown" type="button" aria-haspopup="true" aria-expanded="false">
+									<i class="bx bx-cog me-1"></i> Action
+								</button>
+								<div class="dropdown-menu dropdown-menu-end shadow border-0" style="z-index: 1050; min-width: 200px;">
+									<a class="dropdown-item" href="/agentEdit/${row._id}"><i class="bx bx-edit-alt me-2 text-primary"></i> Edit Agent</a>
+									<a class="dropdown-item agentActive" href="javascript:void(0);" id="${row._id}"><i class="bx bx-${active ? 'lock' : 'unlock'} me-2 text-${active ? 'danger' : 'success'}"></i> ${active ? 'Block Agent' : 'Activate Agent'}</a>
+									<div class="dropdown-divider"></div>
+									<a class="dropdown-item" href="/agent/rack/${row._id}"><i class="bx bx-coin me-2 text-warning"></i> Rake History</a>
+									<a class="dropdown-item" href="/my-chips-Transactions/${row._id}"><i class="bx bx-history me-2 text-info"></i> Cash History</a>
+									<div class="dropdown-divider"></div>
+									<a class="dropdown-item" href="javascript:void(0);" onclick="transferChipsAgent('${row._id}')"><i class="bx bx-transfer me-2 text-success"></i> Transfer Chips</a>
+									<a class="dropdown-item addChips" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#responsive-modal" id="${row._id}"><i class="bx bx-dollar me-2 text-info"></i> Request Cash</a>
+									${isAllAgents != 'true' ? `<a class="dropdown-item" href="javascript:void(0);" onclick="getChipsNote('${row._id}')" data-bs-toggle="modal" data-bs-target="#chips-note-modal"><i class="bx bx-note me-2 text-secondary"></i> Edit Notes</a>` : ''}
+								</div>
+							</div>`;
+						return dropdownHtml;
+					}
+				}
+			]
+		});
+	});
+</script>
+
+<style>
+	.table-responsive {
+		overflow: visible !important;
+	}
+
+	.dropdown-menu.open {
+		display: block !important;
+		opacity: 1 !important;
+		visibility: visible !important;
+		transform: translateY(0);
+	}
+
+	.dropdown-item {
+		padding: 0.5rem 1.25rem;
+		transition: all 0.2s;
+	}
+
+	.dropdown-item:hover {
+		background-color: rgba(105, 108, 255, 0.08);
+	}
+
+	#myTable td {
+		vertical-align: middle;
+		padding: 0.75rem 1.25rem;
+	}
+
+	#myTable th {
+		text-transform: uppercase;
+		font-size: 0.75rem;
+		letter-spacing: 1px;
+	}
+
+	.badge {
+		text-transform: none;
+		font-weight: 600;
+	}
+</style>
+{% endblock %}

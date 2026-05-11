@@ -1,0 +1,361 @@
+{% extends "partition/layout.html" %}
+{% block body %}
+<!-- Main Content -->
+<div class="content-wrapper">
+   <div class="container-xxl flex-grow-1 container-p-y">
+      <!-- Title -->
+      <h4 class="fw-bold py-3 mb-4">
+         <span class="text-muted fw-light">Dashboard /</span> Blind Levels
+      </h4>
+      <!-- /Title -->
+      {% include "partition/notification.html" %}
+      <div class="flash-msg" style="display: none;">
+      </div>
+      <!-- Row -->
+      <section class="content">
+         <div class="row">
+            <div class="col-sm-12">
+               <div class="card">
+                  <div
+                     class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+                     <div class="pull-right">
+                        <button type="button" class="btn btn-primary btn-md langSeting"><i
+                              class="bx bx-plus"></i>&nbsp;Add New Blind Levels</button>
+                     </div>
+                     <div class="clearfix"></div>
+                  </div>
+                  <div class="card-body pt-3">
+                     <div class="table-responsive">
+                        <table id="blindLevelsTable" class="table table-hover border-top" style="min-width: 600px;">
+                           <thead class="table-light">
+                              <tr>
+                                 <th>Name</th>
+                                 <th>Levels</th>
+                                 <th>minBlind</th>
+                                 <th>maxBlind</th>
+                                 <th>Action</th>
+                              </tr>
+                           </thead>
+                           <tbody>
+                              {% for items in blindLevels %}
+                              <tr>
+                                 <td>{{ items.blindLevelName }}</td>
+                                 <td>{{ items.blindLevels[0].level }}</td>
+                                 <td>{{ items.blindLevels[0].minBlind }}</td>
+                                 <td>{{ items.blindLevels[0].maxBlind }}</td>
+                                 <td>
+                                    <div class="dropdown">
+                                       <button type="button" class="btn p-0 table-action-btn"><i class="bx bx-dots-vertical-rounded"></i></button>
+                                       <div class="dropdown-menu">
+                                          <a class="dropdown-item editLangWord" href="javascript:void(0);"
+                                             data-id="{{ items._id }}"><i class="bx bx-edit-alt me-1"></i> Edit</a>
+                                          <a class="dropdown-item deleteLangWord text-danger" href="javascript:void(0);"
+                                             data-id="{{ items._id }}"><i class="bx bx-trash me-1"></i> Delete</a>
+                                       </div>
+                                    </div>
+                                 </td>
+                              </tr>
+                              {% endfor %}
+                           </tbody>
+                        </table>
+                     </div>
+                  </div>
+               </div>
+            </div>
+            <!-- Add modal start -->
+            <div class="modal fade" id="addNewWordModal" tabindex="-1" aria-hidden="true">
+               <div class="modal-dialog modal-xl">
+                  <div class="modal-content">
+                     <form method="post" action="/addBlindLevels">
+                        <div class="modal-header">
+                           <h5 class="modal-title">Add New Levels</h5>
+                           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                           <div class="row mb-4 align-items-end">
+                              <div class="col-md-6 mb-2">
+                                 <label class="form-label">Blind Level Name</label>
+                                 <input type="text" name="blindLevelName" class="form-control"
+                                    placeholder="Enter Blind Level Name" required>
+                              </div>
+                              <div class="col-md-6 mb-2" style="display: flex; flex-direction: column-reverse">
+                                 <button type="button" class="btn btn-primary addnewlang"><i
+                                       class="bx bx-plus me-1"></i>
+                                    Add Level</button>
+                              </div>
+                           </div>
+                           <div class="table-responsive text-nowrap">
+                              <table class="table table-bordered lang-table text-center">
+                                 <thead class="table-light">
+                                    <tr>
+                                       <th width="30%">Level</th>
+                                       <th width="35%">Minimum Blind</th>
+                                       <th width="35%">Maximum Blind</th>
+                                    </tr>
+                                 </thead>
+                                 <tbody id="langField">
+                                 </tbody>
+                              </table>
+                           </div>
+                        </div>
+                        <div class="modal-footer d-flex justify-content-start gap-2 hide formBtn">
+                           <button class="btn btn-primary" type="submit">Submit</button>
+                           <button class="btn btn-danger removeRow" type="button">Remove Row</button>
+                        </div>
+                     </form>
+                  </div>
+               </div>
+            </div>
+            <!-- Add modal end -->
+            <!-- Edit modal start -->
+            <div class="modal fade" id="editWordModal" tabindex="-1" aria-hidden="true">
+               <div class="modal-dialog modal-xl">
+                  <div class="modal-content">
+                     <form action="">
+                        <div class="modal-header">
+                           <h5 class="modal-title">Edit Blind Levels</h5>
+                           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                           <div class="row mb-4">
+                              <div class="col-md-12" style="display: flex; justify-content: end;">
+                                 <button type="button" class="btn btn-primary editnewlang"><i
+                                       class="bx bx-plus me-1"></i>
+                                    Add Level</button>
+                              </div>
+                           </div>
+                           <div class="table-responsive" style="overflow-x: scroll; -webkit-overflow-scrolling: touch;">
+                              <table class="table table-bordered text-center">
+                                 <thead class="table-light">
+                                    <tr>
+                                       <th style="min-width: 100px;">Level</th>
+                                       <th>Minimum Blind</th>
+                                       <th>Maximum Blind</th>
+                                       <th>Delete</th>
+                                    </tr>
+                                 </thead>
+                                 <tbody class="lanBody" id="editField">
+                                 </tbody>
+                              </table>
+                           </div>
+                        </div>
+                        <div class="modal-footer d-flex justify-content-start gap-2">
+                           <button type="button" class="btn btn-primary" id="submit">Update</button>
+                           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        </div>
+                     </form>
+                  </div>
+               </div>
+            </div>
+            <!-- Edit modal end -->
+      </section>
+   </div>
+</div>
+{% endblock %}
+{% block Jscript %}
+<script>
+
+   $(document).ready(function () {
+
+      // Initialize DataTable
+      $('#blindLevelsTable').DataTable({
+         responsive: true,
+         autoWidth: false,
+         scrollX: true,
+         ordering: true,
+         pageLength: 10,
+         language: {
+            search: "Search:",
+            lengthMenu: "Show _MENU_ entries",
+            info: "Showing _START_ to _END_ of _TOTAL_ entries",
+            paginate: {
+               first: "First",
+               last: "Last",
+               next: "Next",
+               previous: "Previous"
+            }
+         },
+         columnDefs: [
+            { orderable: false, targets: [4] }
+         ]
+      });
+
+      $('.langSeting').on('click', function () {
+         $('#addNewWordModal').modal('show');
+      });
+
+      $('.editLangWord').on('click', function () {
+
+         var host = window.location.origin;
+         let id = $(this).attr('data-id');
+         $.post(host + '/blindLevelsEdit', 'id=' + id, function (res) {
+
+            if (res && res.status === 'success') {
+               $('.lanBody').empty();
+               for (let i = 0; i < res.editBlindLevelsData.blindLevels.length; i++) {
+                  let newHtml = `<tr class="newRow">
+                              <td><input type="hidden" name="id" value="`+ res.editBlindLevelsData._id + `">
+                                  <input type="hidden" name="levelId" value="`+ res.editBlindLevelsData.blindLevels[i].levelId + `">
+                                  <input type="number" name="level" min="1" class="form-control" placeholder="level" value="`+ res.editBlindLevelsData.blindLevels[i].level + `"></td>
+                              <td><input type="number" name="minBlind" step="any" min="0.1" class="form-control" placeholder="minBlind" required value="`+ res.editBlindLevelsData.blindLevels[i].minBlind + `"></td>
+                              <td><input type="number" name="maxBlind" step="any" min="0.1" class="form-control" placeholder="maxBlind" required value="`+ res.editBlindLevelsData.blindLevels[i].maxBlind + `"></td>
+                              <td><button type="button" class="btn btn-danger btn-sm remove" title="Delete Level" newId="`+ res.editBlindLevelsData._id + `" data-particular-id="` + res.editBlindLevelsData.blindLevels[i].levelId + `"><i class="bx bx-trash" aria-hidden="true"></i></button></td>
+                           </tr>`;
+                  $('.lanBody').append(newHtml);
+                  $('#editWordModal').modal('show');
+               }
+            }
+         });
+      });
+
+      $('#submit').click(function () {
+         var host = window.location.origin;
+         let arr = [];
+         $.ajax({
+            type: 'POST',
+            url: host + "/updateBlindLevels",
+            data: $("form").serialize(),
+            success: function (res) {
+            }
+         });
+      });
+
+      $('.editnewlang').on('click', function () {
+         $('.lanBody').append('<tr class="newRow"><td><input type="number" name="level" min="1" class="form-control" placeholder="level" required ></td><td><input type="number" name="minBlind" step="any" min="0.1" class="form-control minblind" placeholder="Minimum Blind" required ></td><td><input type="number" name="maxBlind" name="maxBlind" step="any" min="0.1" class="form-control maxblind" placeholder="Maximum Blind" required ></td><td><button type="button" class="btn btn-danger btn-sm removeRowEdit"><i class="bx bx-trash" aria-hidden="true"></i></button></td></tr>');
+      });
+
+      $(document).on('click', '.removeRowEdit', function () {
+         $(this).closest('.newRow').remove();
+      });
+
+      $('.addnewlang').on('click', function () {
+         $('#langField').append('<tr class="newRow"><td><input type="number" name="level" min="1" class="form-control" placeholder="level" required ></td><td><input type="number" name="minBlind" step="any" min="0.1" class="form-control minblind" placeholder="Minimum Blind" required ></td><td><input type="number" name="maxBlind" name="maxBlind" step="any" min="0.1" class="form-control maxblind" placeholder="Maximum Blind" required ></td></tr>');
+
+         if ($('.formBtn').hasClass('hide')) {
+            $('.formBtn').removeClass('hide');
+         }
+      });
+
+      $('.removeRow').on('click', function () {
+         if ($('.lang-table').find('.newRow').length) {
+
+            let trCnt = $('.lang-table').find('.newRow').length;
+            trCnt = parseInt(trCnt) - 1;
+            $('.lang-table').find('.newRow').eq(trCnt).remove();
+
+            if (trCnt <= 0) {
+               $('.formBtn').addClass('hide');
+            }
+         }
+      });
+
+
+      $('.deleteLangWord').on('click', function (e) {
+
+         var host = window.location.origin;
+         let id = $(this).attr('data-id');
+         var thisElement = this;
+         swal({
+            title: "Are you sure?",
+            text: "You will not able to recover this Blind Levels!",
+            type: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#e69a2a",
+            confirmButtonText: "Yes, delete it!",
+            cancelButtonText: "No, cancel pls!",
+            closeOnConfirm: false,
+            closeOnCancel: false,
+            showLoaderOnConfirm: true,
+         }, function (isConfirm) {
+            if (isConfirm) {
+               $.ajax({
+                  type: 'POST',
+                  url: host + "/blindLevelsDelete",
+                  data: {
+                     id: id
+                  },
+                  success: function (resultData) {
+                     if (resultData.status == 'success') {
+                        $(thisElement).parent().parent().hide(700);
+                        swal("Deleted!", "Your Blind Levels has been deleted.", "success");
+                     } else if (resultData.status == 'error') {
+                        swal("Warning!", resultData.msg, "warning");
+                     } else {
+                        swal("Error!", 'Something went wrong!', "error");
+                     }
+                  }
+               });
+            } else {
+               swal("Cancelled", "Blind Levels Not Deleted", "error");
+            }
+         });
+         return false;
+      });
+
+      $(function () {
+         "use strict";
+
+         var SweetAlert = function () { };
+         SweetAlert.prototype.init = function () {
+            $('.lanBody').on('click', '.remove', function (e) {
+               var host = window.location.origin;
+               var parentId = $(this).attr('newId');
+               var id = $(this).attr('data-particular-id');
+               var thisElement = this;
+
+               swal({
+                  title: "Are you sure?",
+                  text: "You will not be able to recover this Particular Blind Level!",
+                  type: "warning",
+                  showCancelButton: true,
+                  confirmButtonColor: "#e69a2a",
+                  confirmButtonText: "Yes, delete it!",
+                  cancelButtonText: "No, cancel please!",
+                  closeOnConfirm: false,
+                  closeOnCancel: false
+               }, function (isConfirm) {
+                  if (isConfirm) {
+                     $.ajax({
+                        type: 'POST',
+                        url: host + "/blindLevelsParticularDelete",
+                        data: { id: id, parentId: parentId },
+                        success: function (res) {
+                           let newHtml = '';
+                           if (res.status == 'success') {
+                              $(thisElement).parent().parent().hide(700);
+                              swal("Deleted!", "Particular Blind Level has been deleted.", "success");
+
+                              for (let i = 0; i < res.editBlindLevelsData.blindLevels.length; i++) {
+                                 newHtml += `<tr class="newRow">
+                              <td><input type="hidden" name="id" value="`+ res.editBlindLevelsData._id + `">
+                                  <input type="hidden" name="levelId" value="`+ res.editBlindLevelsData.blindLevels[i].levelId + `">
+                                  <input type="number" name="level" min="1" class="form-control" placeholder="level" readonly value="`+ res.editBlindLevelsData.blindLevels[i].level + `"></td>
+                              <td><input type="number" name="minBlind" step="any" min="0.1" class="form-control" placeholder="minBlind" required value="`+ res.editBlindLevelsData.blindLevels[i].minBlind + `"></td>
+                              <td><input type="number" name="maxBlind" step="any" min="0.1" class="form-control" placeholder="maxBlind" required value="`+ res.editBlindLevelsData.blindLevels[i].maxBlind + `"></td>
+                              <td><button type="button" class="btn btn-danger btn-sm remove" title="Delete Level" newId="`+ res.editBlindLevelsData._id + `" data-particular-id="` + res.editBlindLevelsData.blindLevels[i].levelId + `"><i class="bx bx-trash" aria-hidden="true"></i></button></td>
+                           </tr>`;
+                              }
+                              $('.lanBody').html(newHtml);
+                           } else {
+                              alert("Something went wrong")
+                           }
+                        }
+
+                     });
+                     swal("Deleted!", "Particular Blind Level Deleted Succesfully.", "success");
+                  } else {
+                     swal("Cancelled", "Particular Blind Level Not Deleted", "error");
+                  }
+               });
+               return false;
+            });
+
+         },
+            $.SweetAlert = new SweetAlert, $.SweetAlert.Constructor = SweetAlert;
+
+         $.SweetAlert.init();
+      });
+
+   });
+</script>
+{% endblock %}

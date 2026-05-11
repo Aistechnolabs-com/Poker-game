@@ -1,0 +1,342 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+	<h4 class="fw-bold py-3 mb-4">
+		<span class="text-muted fw-light">Smart Bot /</span> Management
+	</h4>
+
+	{% include "partition/notification.html" %}
+
+	<div class="card">
+		<div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+			<div class="d-flex align-items-center gap-3">
+				<h5 class="mb-0">Smart Bots</h5>
+			</div>
+
+			<div class="d-flex gap-2">
+				{% if Agent.role == 'admin'%}
+				<a href="/addSmartbot" class="btn btn-primary">
+					<i class="bx bx-plus me-1"></i> Add Smart Bot
+				</a>
+				<button class="btn btn-label-secondary restartSmartBots">
+					<i class="bx bx-refresh me-1"></i> Restart All
+				</button>
+				{% endif %}
+			</div>
+		</div>
+
+		<div class="card-body pt-3">
+			<div class="table-responsive">
+				<input type="text" name="agent" id="agent" value="{{Agent.role}}" hidden>
+				<table id="myTable" class="table table-hover border-top">
+					<thead>
+						<tr>
+							<th>UniqueID</th>
+							<th>Username</th>
+							<th>Email</th>
+							<th>Chips</th>
+							<th>Upper Limit</th>
+							<th>Lower Limit</th>
+							<th>Table</th>
+							<th>Profit</th>
+							<th class="text-center" style="width: 100px;">Action</th>
+						</tr>
+					</thead>
+					<tbody class="table-border-bottom-0"></tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Modal: Add/Deduct Chips -->
+<div class="modal fade" id="responsive-modal" tabindex="-1" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered">
+		<div class="modal-content">
+			<form method="POST" name="adduser" action="/player/chipsAdd" id="chipsForm">
+				<div class="modal-header border-bottom">
+					<h5 class="modal-title"><i class="bx bx-wallet me-2"></i>Add/Deduct Chips</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<div class="profitadd mb-3"></div>
+					<div id="chipsAdd"></div>
+					
+					<div class="mb-3">
+						<label for="action_chips" class="form-label">Chips Amount</label>
+						<div class="input-group input-group-merge">
+							
+							<input type="number" maxlength="14" name="chips" class="form-control" id="action_chips" step="0.01" placeholder="0.00" required>
+						</div>
+						<div id="displayError" class="invalid-feedback mt-1" style="display: none;"></div>
+					</div>
+
+					<div class="mb-0">
+						<label for="chips_note" class="form-label">Internal Note</label>
+						<textarea name="chips_note" class="form-control" id="chips_note" placeholder="Reason for adjustment..." rows="3"></textarea>
+					</div>
+				</div>
+				<div class="modal-footer border-top">
+					<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+					<button type="button" name="add" action="add" class="btn btn-success playerChipsAction">
+						<i class="bx bx-plus-circle me-1"></i> Add
+					</button>
+					<button type="button" name="deduct" action="deduct" class="btn btn-danger playerChipsAction">
+						<i class="bx bx-minus-circle me-1"></i> Deduct
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+
+<input type="hidden" id="adminChips" value="{{adminChips}}">
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+	var orderTable = "";
+	var host = window.location.origin;
+
+	$(document).ready(function () {
+		let ajaxUrl = host + "/smartbot/getSmartbot";
+		
+		orderTable = $('#myTable').DataTable({
+			"oLanguage": {
+				"sSearch": "",
+				"sSearchPlaceholder": "Search Username",
+			},
+			"ordering": false,
+			"processing": true,
+			"serverSide": true,
+			"autoWidth": false,
+			"pageLength": 10,
+			"ajax": { "url": ajaxUrl },
+			"dom": '<"row mx-1 border-bottom-0"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex align-items-center justify-content-end"f>>t<"row mx-2"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+			"columns": [
+				{ "data": "uniqId", render: function(data) { return `<span class="fw-medium">#${data}</span>`; } },
+				{ "data": "username", render: function(data) { return `<span class="text-body fw-semibold">${data}</span>`; } },
+				{ "data": "email" },
+				{
+					"data": "chips",
+					render: function (data, type, row) {
+						return `<div class="text-info fw-bold"><i class="bx bx-wallet me-1"></i>${parseFloat(data).toFixed(2)}</div>`;
+					}
+				},
+				{ "data": "botData.upperLimit" },
+				{ "data": "botData.lowerLimit" },
+				{ "data": "roomName", render: function(data) { return data || '<span class="text-muted">N/A</span>'; } },
+				{
+					"data": "profit",
+					render: function (data) {
+						let profit = parseFloat(data).toFixed(2);
+						let colorClass = profit >= 0 ? "text-success" : "text-danger";
+						let icon = profit >= 0 ? "bx-trending-up" : "bx-trending-down";
+						return `<span class="${colorClass} fw-bold"><i class="bx ${icon} me-1"></i>${profit}</span>`;
+					}
+				},
+				{
+					"data": null,
+					"className": "text-center",
+					render: function (data, type, row) {
+						let active = row.status === 'active';
+						let dropdownHtml = `
+							<div class="dropdown d-inline-block">
+								<button class="btn btn-sm btn-label-primary dropdown-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+									<i class="bx bx-cog me-1"></i> Action
+								</button>
+								<div class="dropdown-menu dropdown-menu-end shadow border-0" style="z-index: 1050; min-width: 200px;">
+									<a class="dropdown-item" href="/smartbotEdit/${row._id}"><i class="bx bx-edit-alt me-2 text-primary"></i> Edit Bot</a>
+									<a class="dropdown-item addChips" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#responsive-modal" id="${row._id}" data-profit="${parseFloat(row.profit).toFixed(2)}"><i class="bx bx-dollar me-2 text-info"></i> Manage Chips</a>
+									<a class="dropdown-item" href="/player/cashTransactionHistory/${row._id}"><i class="bx bx-history me-2 text-warning"></i> Chips History</a>
+									<div class="dropdown-divider"></div>
+									<a class="dropdown-item playerActive" href="javascript:void(0);" id="${row._id}"><i class="bx bx-${active ? 'lock' : 'unlock'} me-2 text-${active ? 'danger' : 'success'}"></i> ${active ? 'Block Bot' : 'Activate Bot'}</a>
+									<a class="dropdown-item restartSmartBots" href="javascript:void(0);" data-id="${row._id}"><i class="bx bx-refresh me-2 text-warning"></i> Restart Bot</a>
+									<a class="dropdown-item deleteSmartBots text-danger" href="javascript:void(0);" data-id="${row._id}"><i class="bx bx-trash me-2"></i> Delete Bot</a>
+								</div>
+							</div>`;
+						return dropdownHtml;
+					}
+				}
+			]
+		});
+
+
+
+		// Custom Dropdown Handler for dynamic DataTables
+		$(document).on('click', '#myTable .dropdown-toggle', function (e) {
+			e.preventDefault();
+			e.stopPropagation();
+			var $menu = $(this).next('.dropdown-menu');
+			$('.dropdown-menu').not($menu).removeClass('show');
+			$menu.toggleClass('show');
+		});
+
+		$(document).on('click', function () { 
+			$('.dropdown-menu').removeClass('show'); 
+		});
+
+		// SweetAlert Actions
+		$('body').on('click', '.playerActive', function (e) {
+			var id = $(this).attr('id');
+			swal({
+				title: "Are you sure?",
+				text: "Do you want to toggle this bot's status?",
+				type: "warning",
+				showCancelButton: true,
+				confirmButtonColor: "#696cff",
+				confirmButtonText: "Yes, Update!",
+				closeOnConfirm: false
+			}, function (isConfirm) {
+				if (isConfirm) {
+					$.ajax({
+						type: 'POST',
+						url: host + "/player/active",
+						data: { id: id },
+						success: function (res) {
+							if (res == 'success') {
+								swal("Success!", "Status updated.", "success");
+								orderTable.draw(false);
+							} else {
+								swal("Error", "Something went wrong", "error");
+							}
+						}
+					});
+				}
+			});
+		});
+
+		$('body').on('click', '.restartSmartBots', function (e) {
+			var id = $(this).attr('data-id');
+			swal({
+				title: "Restart Smart Bots?",
+				text: id ? "Restart this specific bot?" : "All Smart Bots will be restarted.",
+				type: "warning",
+				showCancelButton: true,
+				confirmButtonColor: "#696cff",
+				confirmButtonText: "Yes, Restart!",
+				closeOnConfirm: false,
+				showLoaderOnConfirm: true
+			}, function (isConfirm) {
+				if (isConfirm) {
+					$.ajax({
+						type: 'POST',
+						url: host + "/smartbot/restartSmartBots",
+						data: { id: id },
+						success: function (resp) {
+							swal("Success!", resp, "success");
+							orderTable.draw(false);
+						},
+						error: function (e) {
+							swal("Error!", e.responseText || "An error occurred", "error");
+						}
+					});
+				}
+			});
+		});
+
+		$('body').on('click', '.deleteSmartBots', function (e) {
+			var id = $(this).attr('data-id');
+			swal({
+				title: "Delete this Bot?",
+				text: "This action cannot be undone!",
+				type: "warning",
+				showCancelButton: true,
+				confirmButtonColor: "#ff3e1d",
+				confirmButtonText: "Yes, Delete!",
+				closeOnConfirm: false
+			}, function (isConfirm) {
+				if (isConfirm) {
+					$.ajax({
+						type: 'POST',
+						url: host + "/smartbot/deleteSmartBots",
+						data: { id: id },
+						success: function (res) {
+							if (res == 'success') {
+								swal("Deleted!", "Bot has been removed.", "success");
+								orderTable.draw(false);
+							} else {
+								swal("Error", "Something went wrong", "error");
+							}
+						}
+					});
+				}
+			});
+		});
+
+		// Manage Chips
+		$("body").on("click", ".addChips", function () {
+			var PlayerId = $(this).attr("id");
+			var plrProfit = $(this).attr("data-profit") || 0;
+			$("#chipsAdd").html('<input type="hidden" id="add_chips_player_id" name="playerId" value="' + PlayerId + '" />');
+			$(".profitadd").html('<div class="alert alert-info py-2 px-3 mb-0"><strong>Current Profit:</strong> ' + parseFloat(plrProfit).toFixed(2) + '</div>');
+			
+			$.ajax({
+				dataType: "json",
+				type: "POST",
+				url: host + "/player/get/chipsNotes",
+				data: { 'player_id': PlayerId },
+				success: function (response) {
+					if (response.status == "success" && response.data != null) {
+						$('#chips_note').val(response.data.note);
+					} else {
+						$('#chips_note').val('');
+					}
+				}
+			});
+		});
+
+		$("body").on("click", ".playerChipsAction", function () {
+			let btn = $(this);
+			let playerId = $('#add_chips_player_id').val();
+			let action = btn.attr("action");
+			let amount = $('#action_chips').val();
+			let note = $('#chips_note').val();
+			let errorDiv = $('#displayError');
+
+			if (!amount || amount <= 0) {
+				errorDiv.text("Please enter a valid positive amount").addClass('d-block').show();
+				return false;
+			}
+			if (amount > 10000000000000) {
+				errorDiv.text("Amount too high").addClass('d-block').show();
+				return false;
+			}
+			
+			errorDiv.hide().removeClass('d-block');
+			btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Processing...');
+
+			$.ajax({
+				type: 'POST',
+				url: host + "/player/chipsAction",
+				data: { playerId: playerId, action: action, chips: amount, chips_note: note },
+				success: function (result) {
+					if (result.status == 'success') {
+						$('#responsive-modal').modal('hide');
+						swal("Success!", "Chips updated successfully.", "success");
+						orderTable.draw(false);
+					} else {
+						swal("Error", result.message || "Failed to update chips", "error");
+					}
+				},
+				complete: function () {
+					btn.prop('disabled', false).html(action === 'add' ? '<i class="bx bx-plus-circle me-1"></i> Add' : '<i class="bx bx-minus-circle me-1"></i> Deduct');
+				}
+			});
+		});
+	});
+</script>
+
+<style>
+	
+	.dropdown-menu.show { display: block !important; opacity: 1 !important; visibility: visible !important; transform: translateY(0); }
+	.dropdown-item { padding: 0.5rem 1.25rem; transition: all 0.2s; }
+	.dropdown-item:hover { background-color: rgba(105, 108, 255, 0.08); }
+	#myTable td { vertical-align: middle; padding: 0.75rem 1.25rem; }
+	#myTable th { text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; }
+	.badge { text-transform: none; font-weight: 600; }
+</style>
+{% endblock %}

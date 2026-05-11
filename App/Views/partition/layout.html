@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+  {% include "partition/head.html" %}
+
+	<body>
+    <!-- Instantly apply dark theme before paint to prevent white flash -->
+    <script>
+      if (localStorage.getItem('theme') === 'dark') {
+        document.body.classList.add('dark-theme');
+      }
+    </script>
+	  <div class="app-wrapper wrapper">
+      
+      <!-- Sidebar Overlay -->
+      <div class="sidebar-overlay"></div>
+      
+      <!-- Sidebar -->
+      {% include "partition/navigation.html" %}
+
+      <!-- Main Section -->
+      <div class="main-content">
+        
+        <!-- Topbar -->
+        {% include "partition/header.html" %}
+        
+        <!-- Content -->
+        <div class="page-content">
+          {% block body %}{% endblock %} 
+        </div>
+
+        <!-- Footer -->
+        {% include "partition/footer.html" %}
+      </div>
+      
+		</div>
+
+    {% include "partition/scripts.html" %}
+    {% block Jscript %}{% endblock %}
+	</body>
+
+
+</html>
+

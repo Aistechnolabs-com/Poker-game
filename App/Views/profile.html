@@ -1,0 +1,196 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+	<h4 class="fw-bold py-3 mb-4">
+		<span class="text-muted fw-light">Account /</span> Profile
+	</h4>
+
+	{% include "partition/notification.html" %}
+
+	<div class="row">
+		<!-- Edit Profile -->
+		<div class="col-md-6 mb-4">
+			<div class="card h-100">
+				<div class="card-header d-flex justify-content-between align-items-center">
+					<h5 class="mb-0"><i class="bx bx-user-circle me-2"></i>Personal Information</h5>
+				</div>
+				<div class="card-body pt-3">
+					<form action="/profile/update" method="post">
+						<input type="hidden" name="id" value="{{user.id}}">
+						<div class="mb-3">
+							<label class="form-label" for="name">Full Name*</label>
+							<div class="input-group input-group-merge">
+								
+								<input type="text" class="form-control" id="name" placeholder="Enter full name" required name="name" value="{{user.name}}" data-validation="length required" data-validation-error-msg="Name is required">
+							</div>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="email">Email Address*</label>
+							<div class="input-group input-group-merge">
+								
+								<input type="email" class="form-control" required name="email" id="email" value="{{user.email}}" data-validation="email">
+							</div>
+						</div>
+						<button type="submit" class="btn btn-primary mt-2">
+							<i class="bx bx-refresh me-1"></i> Update Info
+						</button>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<!-- Change Password -->
+		<div class="col-md-6 mb-4">
+			<div class="card h-100">
+				<div class="card-header d-flex justify-content-between align-items-center">
+					<h5 class="mb-0"><i class="bx bx-key me-2"></i>Security</h5>
+				</div>
+				<div class="card-body pt-3">
+					<form action="/profile/changePwd" method="post">
+						<input type="hidden" name="id" value="{{user.id}}">
+						<div class="mb-3">
+							<label class="form-label" for="password">New Password*</label>
+							<div class="input-group input-group-merge">
+								
+								<input type="password" class="form-control" id="password" placeholder="············" name="pass_confirmation" data-validation="length" data-validation-length="min6">
+							</div>
+						</div>
+						<div class="mb-3">
+							<label class="form-label">Confirm New Password*</label>
+							<div class="input-group input-group-merge">
+								
+								<input type="password" class="form-control" placeholder="············" name="pass" data-validation="confirmation">
+							</div>
+						</div>
+						<button type="submit" class="btn btn-warning mt-2">
+							<i class="bx bx-check-shield me-1"></i> Change Password
+						</button>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<!-- Change Avatar -->
+		<div class="col-md-6 mb-4">
+			<div class="card h-100">
+				<div class="card-header d-flex justify-content-between align-items-center">
+					<h5 class="mb-0"><i class="bx bx-image me-2"></i>Profile Picture</h5>
+				</div>
+				<div class="card-body pt-3">
+					<form action="/profile/changeAvatar" method="post" enctype="multipart/form-data">
+						<input type="hidden" name="id" value="{{user.id}}">
+						<div class="mb-3">
+							<label for="avatar" class="form-label">Choose File</label>
+							<input type="file" class="form-control" id="avatar" name="avatar" required accept="image/*">
+							<div class="form-text">Recommended size: 250x250 pixels.</div>
+						</div>
+						<button type="submit" class="btn btn-info mt-2">
+							<i class="bx bx-upload me-1"></i> Upload Photo
+						</button>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<!-- Chips Management -->
+		<div class="col-md-6 mb-4">
+			<div class="card h-100">
+				<div class="card-header d-flex justify-content-between align-items-center">
+					<h5 class="mb-0"><i class="bx bx-wallet me-2"></i>Chips Management</h5>
+				</div>
+				<div class="card-body pt-3 d-flex flex-column justify-content-center align-items-center">
+					<p class="text-center text-muted mb-4">Need to adjust your current chips balance? Use the request tool below.</p>
+					<button type="button" class="btn btn-label-primary btn-lg w-100 py-3" data-bs-toggle="modal" data-bs-target="#responsive-modal">
+						<i class="bx bx-dollar-circle fs-4 me-2"></i> Open Chips Tool
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Modal: Chips Tool -->
+<div class="modal fade" id="responsive-modal" tabindex="-1" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered">
+		<div class="modal-content">
+			<form method="POST" name="adduser" id="cashAddFrm" action="/allUser/requestCash">
+				<div class="modal-header border-bottom">
+					<h5 class="modal-title"><i class="bx bx-money me-2"></i>Add/Deduct Cash</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<div id="requestCash"></div>
+					<div class="mb-3">
+						<label for="action_chips" class="form-label">Amount</label>
+						<div class="input-group input-group-merge">
+							
+							<input type="text" name="chips" maxlength="14" class="form-control" id="action_chips" placeholder="0.00" required>
+						</div>
+						<div id="displayError" class="invalid-feedback mt-1" style="display: none;"></div>
+					</div>
+				</div>
+				<input type="hidden" name="requestType" id="requestType" value="">
+				<div class="modal-footer border-top">
+					<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+					<button type="button" onclick="checkAmount('add')" class="btn btn-danger">
+						<i class="bx bx-minus-circle me-1"></i> Deduct
+					</button>
+					<button type="button" onclick="checkAmount('deduct')" class="btn btn-success">
+						<i class="bx bx-plus-circle me-1"></i> Add
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+	$(document).ready(function () {
+		var host = window.location.origin;
+		
+		checkAmount = function (type) {
+			var chips = $('#action_chips').val();
+			let errorDiv = $('#displayError');
+			
+			$(".playerChipsAction").prop("disabled", true);
+			
+			if (parseFloat(chips) <= 0 || isNaN(chips)) {
+				errorDiv.text('Please enter a valid positive amount.').addClass('d-block').show();
+				$(".playerChipsAction").prop("disabled", false);
+				return false;
+			}
+			
+			if (parseFloat(chips) > 10000000000000) {
+				errorDiv.text('Amount exceeds maximum limit.').addClass('d-block').show();
+				$(".playerChipsAction").prop("disabled", false);
+				return false;
+			}
+			
+			errorDiv.hide().removeClass('d-block');
+			$('#requestType').val(type === "add" ? 'Add' : 'Deduct');
+			$('#cashAddFrm').submit();
+		}
+
+		// Icon and display toggle logic
+		$("body").on("click", "#action_chips", function () {
+			$('#displayError').hide().removeClass('d-block');
+		});
+
+		if ($.validate) {
+			$.validate({
+				modules: 'security',
+				onModulesLoaded: function () {
+					if ($('input[name="pass_confirmation"]').displayPasswordStrength) {
+						$('input[name="pass_confirmation"]').displayPasswordStrength();
+					}
+				}
+			});
+		}
+	});
+</script>
+{% endblock %}

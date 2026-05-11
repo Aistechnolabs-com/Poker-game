@@ -1,0 +1,221 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+		<!-- Title -->
+		<h4 class="fw-bold py-3 mb-4">
+			<span class="text-muted fw-light">Dashboard /</span> Rake History Table
+		</h4>
+		<!-- /Title -->
+		{% include "partition/notification.html" %}
+		<!-- Row -->
+		<section class="content">
+			<div class="row">
+				<div class="col-sm-12">
+					<div class="card">
+						<div
+							class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+							<div class="pull-left">
+								<h4 class="mb-0">Rake History</h4>
+							</div>
+							<div class="pull-right">
+								<h5>Total Rake Received: {{agentTotalRackReceived}}</h5>
+							</div>
+							<div class="clearfix"></div>
+						</div>
+						<div class="">
+							<div class="card-body pt-3">
+								<div class="table-wrap">
+									<div class="card-datatable table-responsive text-nowrap">
+										<table id="myTable" class="datatables-users table table-hover border-top">
+											<thead>
+												<tr>
+													<th>Player Username</th>
+													<th>Game</th>
+													<th>Rake From</th>
+													<th>Rake To</th>
+													<th>Won</th>
+													<th>Commision(%)</th>
+													<th>Total Rake</th>
+													<th>created At</th>
+													<!-- <th>Action</th> -->
+												</tr>
+											</thead>
+											<tbody>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+</div>
+
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+
+	$(document).ready(function () {
+		var host = window.location.origin;
+		let ajaxUrl = host + "/getMyRackHistory";
+		$('#myTable').DataTable({
+			"oLanguage": {
+				"sSearch": "Search Game"
+			},
+			"processing": true,
+			"serverSide": true,
+			"ordering": false,
+			"autoWidth": false,
+			"pageLength": 10,
+			"ajax": ajaxUrl,
+			"columns": [
+				// { "data": "_id" },
+				{ "data": "player.username" },
+				{ "data": "gameNumber" },
+				{ "data": "rackFrom" },
+				{ "data": "rackTo" },
+				{ "data": "won" },
+				{ "data": "rackPercent" },
+				{ "data": "totalRack" },
+				{
+					"data": "createdAt",
+					render: function (data, type, row) {
+						let dt = new Date(row.createdAt);
+						let date = dt.getDate();
+						let month = parseInt(dt.getMonth() + 1);
+						let year = dt.getFullYear();
+						let hours = dt.getHours();
+						let minutes = dt.getMinutes();
+						let ampm = hours >= 12 ? 'pm' : 'am';
+						hours = hours % 12;
+						hours = hours ? hours : 12;
+						minutes = minutes < 10 ? '0' + minutes : minutes;
+						let createdAt = year + '/' + month + '/' + date + ' ' + hours + ':' + minutes + ' ' + ampm;
+						return createdAt;
+					}
+				},
+				/*{
+					"data": "_id",
+					render : function(data, type, row){
+						return '<a href="/agentEdit/'+row._id+'"><button type="button" class="btn btn-warning btn-sm " name="edit" title="Edit Agent"><i class="bx bx-edit-alt" aria-hidden="true"></i></button></a><button type="button" name="active" id="'+row._id+'" class="btn btn-success btn-sm agentActive ">'+row.status+'</i></button><a href="/agent/rack/'+row._id+'" class="btn btn-info btn-sm " title="Rack History"><i class="bx bx-history" aria-hidden="true"></i></a>'
+			
+					}
+				}*/
+			]
+		});
+
+		$(function () {
+			"use strict";
+
+			var SweetAlert = function () { };
+
+			SweetAlert.prototype.init = function () {
+
+				//Parameter
+				$('body').on('click', '.delete', function (e) {
+					var id = $(this).attr('id');
+					var thisElement = this;
+					swal({
+						title: "Are you sure?",
+						text: "You will not be able to recover this Agent!",
+						type: "warning",
+						showCancelButton: true,
+						confirmButtonColor: "#e69a2a",
+						confirmButtonText: "Yes, delete it!",
+						cancelButtonText: "No, cancel please!",
+						closeOnConfirm: false,
+						closeOnCancel: false
+					}, function (isConfirm) {
+						if (isConfirm) {
+							$.ajax({
+								type: 'POST',
+								url: host + "/agent/getAgentDelete",
+								data: { id: id },
+								success: function (resultData) {
+									// alert(resultData)
+									console.log(resultData);
+									if (resultData == 'success') {
+										$(thisElement).parent().parent().hide(700);
+										swal("Deleted!", "Your imaginary file has been deleted.", "success");
+									} else {
+										alert("Something went wrong")
+									}
+									// alert("Save Complete")
+								}
+							});
+							swal("Deleted!", "Agent Deleted Succesfully.", "success");
+						} else {
+							swal("Cancelled", "Agent Not Deleted", "error");
+						}
+					});
+					return false;
+				});
+
+
+				// Active & Deactive
+
+				$('body').on('click', '.agentActive', function (e) {
+					var id = $(this).attr('id');
+					var thisElement = this;
+					swal({
+						title: "Are you sure?",
+						text: "Do you want to update the status?",
+						type: "warning",
+						showCancelButton: true,
+						confirmButtonColor: "#e69a2a",
+						confirmButtonText: "Yes, Update it!",
+						cancelButtonText: "No, cancel pls!",
+						closeOnConfirm: false,
+						closeOnCancel: false
+					}, function (isConfirm) {
+						if (isConfirm) {
+							$.ajax({
+								type: 'POST',
+								url: host + "/agent/active",
+								data: { id: id },
+								success: function (resultData, data) {
+									console.log(data);
+									if (resultData == 'success') {
+										//location.reload();
+										var changeText = 'active';
+										if ($(thisElement).parent().parent().find('td  .agentActive').text() == 'active') {
+											changeText = 'Block';
+										}
+										console.log($(thisElement).parent().parent().find('td .agentActive').text(changeText));
+										//$(thisElement).parent().parent().hide(700);
+										//swal("Update!", "Player Status Updated Successfully..", "success");
+									} else {
+										alert("Something went wrong")
+									}
+
+								}
+							});
+							swal("Success!", "Agent Status Updated Succesfully.", "success");
+						} else {
+							swal("Cancelled", "Agent Status not Updated)", "error");
+						}
+					});
+					return false;
+				});
+
+
+			},
+				$.SweetAlert = new SweetAlert, $.SweetAlert.Constructor = SweetAlert;
+
+			$.SweetAlert.init();
+		});
+
+
+	});
+
+</script>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "partition/layout.html" %}
+
+
+{% block body %}
+
+<!-- Content wrapper -->
+<div class="content-wrapper">
+	<!-- Content -->
+	<div class="container-xxl flex-grow-1 container-p-y">
+		{% if username != null %}
+		{% set name = username %}
+		{% else %}
+		{% set name = "Player" %}
+		{% endif %}
+
+		<h4 class="fw-bold py-3 mb-4">
+			<span class="text-muted fw-light">Player Management /</span> Game History
+		</h4>
+
+		{% include "partition/notification.html" %}
+
+		<div class="card">
+			<div class="card-header border-bottom mb-4 d-flex justify-content-between align-items-center">
+				<h5 class="mb-0"><b>{{name}}</b>'s Game History</h5>
+			</div>
+
+			<div class="card-datatable table-responsive">
+				<table id="myTable" class="datatables-users table border-top">
+					<thead>
+						<tr>
+							<th>Id</th>
+							<th>Small Blind</th>
+							<th>Big Blind</th>
+							<th>Status</th>
+							<th>Pot</th>
+							<th>Date</th>
+							<th>Action</th>
+						</tr>
+					</thead>
+					<tbody>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- / Content wrapper -->
+
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+
+	$(document).ready(function () {
+		var host = window.location.origin;
+		var playerId = "{{playerId}}";
+		$('#myTable').DataTable({
+			"oLanguage": {
+				"sSearch": "Search Game"
+			},
+			// "scrollX": true,
+			"processing": true,
+			"serverSide": true,
+			// "searching": false,
+			"ordering": false,
+			"autoWidth": false,
+			"pageLength": 10,
+			"ajax": host + "/player/getPlayerGameHistory/" + playerId,
+			"columns": [
+				// { "data": "_id" },
+				{ "data": "gameNumber" },
+				{ "data": "smallBlind" },
+				{ "data": "bigBlind" },
+				{ "data": "status" },
+				{ "data": "pot" },
+				{
+					"data": "createdAt",
+					render: function (data, type, row) {
+						let dt = new Date(row.createdAt);
+						let date = dt.getDate();
+						let month = parseInt(dt.getMonth() + 1);
+						let year = dt.getFullYear();
+						let hours = dt.getHours();
+						let minutes = dt.getMinutes();
+						let ampm = hours >= 12 ? 'pm' : 'am';
+						hours = hours % 12;
+						hours = hours ? hours : 12;
+						minutes = minutes < 10 ? '0' + minutes : minutes;
+						let createdAt = year + '/' + month + '/' + date + ' ' + hours + ':' + minutes + ' ' + ampm;
+						return createdAt;
+					}
+				},
+				// { "data": "isBot" },
+				// { 
+				//            "data": "isBot",
+				//          render : function(data, type, row){
+				//            return data?'<div class="text-center"><b>Yes</b><br>('+row.botStatus+')</div>':'<div class="text-center">No</div>'
+				//          } 
+				//        },
+				// { "data": "email" },
+				// {
+				// 	"data": "image",
+				// 	render : function(data, type, row){
+				// 		return '<img height="100px" src="'+row.image+'"></img>'
+				// 	}
+				// },
+
+				{
+					"data": "_id",
+					render: function (data, type, row) {
+						return '<a href="/game/allGameHistory/' + row._id + '" class="btn btn-info btn-sm" title="Game History"><i class="bx bx-history" aria-hidden="true"></i></a>'
+					}
+				}
+			]
+		});
+
+	});
+
+</script>
+{% endblock %}

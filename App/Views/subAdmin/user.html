@@ -1,0 +1,288 @@
+{% extends "partition/layout.html" %}
+
+
+{% block body %}
+
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+
+		<!-- Title -->
+		<h4 class="fw-bold py-3 mb-4">
+			<span class="text-muted fw-light">Dashboard /</span> Sub Admin Table
+		</h4>
+		<!-- /Title -->
+		{% include "partition/notification.html" %}
+		<!-- Row -->
+		<section class="content">
+			<div class="row">
+				<div class="col-sm-12">
+					<div class="card">
+						<div
+							class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+							<div class="pull-left">
+								<h4 class="mb-0">SubAdmins</h4>
+							</div>
+							<div class="pull-right">
+								<a href="/addSubAdmin"><button type="button" class="btn btn-primary btn-md"><i
+											class="bx bx-plus"></i> Add SubAdmin</button></a>
+							</div>
+							<div class="clearfix"></div>
+						</div>
+						<div class="">
+							<div class="card-body pt-3">
+								<div class="table-wrap">
+									<div class="card-datatable table-responsive text-nowrap">
+										<table id="myTable" class="datatables-users table table-hover border-top">
+											<thead>
+												<tr>
+													<th>Name</th>
+													<th>Email</th>
+													<!-- <th>Chips</th> -->
+													<th>Role</th>
+													<th>Status</th>
+													<th>Action</th>
+												</tr>
+											</thead>
+											<tbody>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+</div>
+<section class="content">
+	<!-- Row -->
+	<div class="row">
+		<!-- /.modal -->
+		<div id="responsive-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel"
+			aria-hidden="true" style="display: none;">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<form method="POST" name="adduser" action="/player/chipsAdd">
+						<div class="modal-header">
+							<button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+							<h5 class="modal-title">Add/Deduct Chips</h5>
+						</div>
+						<div class="modal-body">
+							<div id="chipsAdd"> </div>
+							<div class="form-group">
+								<label for="recipient-name" class="control-label mb-10">Chips:</label>
+								<input type="text" maxlength="7" name="chips" class="form-control" id="action_chips"
+									required>
+								<span class="help-block form-error" id="displayError" style="display: none;">The input
+									value was not a correct number</span>
+							</div>
+							<div class="form-group">
+								<label for="chips_note" class="control-label mb-10">Note:</label>
+								<textarea name="chips_note" class="form-control" id="chips_note"
+									placeholder="please enter chips notes" rows="3"></textarea>
+							</div>
+
+						</div>
+						<div class="modal-footer">
+
+							<input type="button" name="add" action="add" class="btn subAdminChipsAction btn-primary"
+								value="Add">
+							<input type="button" name="deduct" action="deduct"
+								class="btn btn-danger subAdminChipsAction" value="Deduct">
+							<!-- <input type="submit" name="chipsValue" class="btn btn-primary" value="Add">
+								<input type="submit" class="btn btn-danger" name="chipsValue" value="Deduct"> -->
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<!-- Button trigger modal -->
+	</div>
+	<!-- /Row -->
+</section>
+{% endblock %}
+
+{% block Jscript %}
+<script>
+	$(document).ready(function () {
+		var host = window.location.origin;
+		$('#myTable').DataTable({
+			"oLanguage": {
+				"sSearch": "Search Username"
+			},
+			// "scrollX": true,
+			// "searching": false,
+			"processing": true,
+			"serverSide": true,
+			"ordering": false,
+			"autoWidth": false,
+			"pageLength": 25,
+			"ajax": host + "/subAdmin/getSubAdmin",
+			"columns": [
+				// { "data": "_id" },
+				{ "data": "name" },
+				{ "data": "email" },
+				// { "data": "chips" },
+				{
+					"data": "role",
+					render: function (data, type, row) {
+						return row.isSuperAdmin == true ? row.role : 'sub-admin'
+					}
+				},
+				{ "data": "status" },
+				// { "data": "email" },
+				// {
+				// 	"data": "image",
+				// 	render : function(data, type, row){
+				// 		return '<img height="100px" src="'+row.image+'"></img>'
+				// 	}
+				// },
+
+				{
+					"data": "_id",
+					render: function (data, type, row) {
+						return '<div class="dropdown"><button type="button" class="btn p-0 table-action-btn" type="button"><i class="bx bx-dots-vertical-rounded"></i></button><div class="dropdown-menu"><a class="dropdown-item" href="/subAdminEdit/' + row._id + '"><i class="bx bx-edit-alt me-1"></i> Edit</a></div></div>'
+						// return '<a href="/userEdit/'+row._id+'"><button type="button" class="btn btn-warning btn-sm" name="edit"><i class="bx bx-edit-alt" aria-hidden="true"></i></button></a> <button type="button" name="delete" id="'+row._id+'" class="btn btn-danger btn-sm delete"><i class="bx bx-trash" aria-hidden="true"></i></button> '
+						//<button type="button" name="delete" id="'+row._id+'" class="btn btn-danger btn-sm delete "><i class="bx bx-trash" aria-hidden="true"></i></button>
+					}
+				}
+			]
+		});
+
+		$(function () {
+			"use strict";
+
+			var SweetAlert = function () { };
+
+			SweetAlert.prototype.init = function () {
+
+				//Parameter
+				$('body').on('click', '.delete', function (e) {
+					var id = $(this).attr('id');
+					var thisElement = this;
+					swal({
+						title: "Are you sure?",
+						text: "You will not be able to recover this Sub Admin!",
+						type: "warning",
+						showCancelButton: true,
+						confirmButtonColor: "#e69a2a",
+						confirmButtonText: "Yes, delete it!",
+						cancelButtonText: "No, cancel please!",
+						closeOnConfirm: false,
+						closeOnCancel: false
+					}, function (isConfirm) {
+						if (isConfirm) {
+							$.ajax({
+								type: 'POST',
+								url: host + "/sunAdmin/getSubAdminDelete",
+								data: { id: id },
+								success: function (resultData) {
+									// alert(resultData)
+									console.log(resultData);
+									if (resultData == 'success') {
+										$(thisElement).parent().parent().hide(700);
+										swal("Deleted!", "Your imaginary file has been deleted.", "success");
+									} else {
+										alert("Something went wrong")
+									}
+									// alert("Save Complete")
+								}
+							});
+							swal("Deleted!", "Sub Admin Deleted Successfully.", "success");
+						} else {
+							swal("Cancelled", "Sub Admin Not Deleted", "error");
+						}
+					});
+					return false;
+				});
+
+			},
+				$.SweetAlert = new SweetAlert, $.SweetAlert.Constructor = SweetAlert;
+
+			$.SweetAlert.init();
+		});
+
+		$("body").on("click", ".addChips", function () {
+			var subAdminId = $(this).attr("id");
+			// console.log("player id ----------->",subAdminId)
+			var html = '<input type="hidden" id="add_chips_sub_admin_id" name="subAdminId" value="' + subAdminId + '" />';
+			$("#chipsAdd").html(html);
+
+			$.ajax({
+				dataType: "json",
+				type: "POST",
+				url: host + "/player/get/chipsNotes",
+				data: { 'player_id': subAdminId },
+				success: function (response) {
+					console.log("response: ", response);
+					if (response.status == "success") {
+						if (response.data != null) {
+							$('#chips_note').val(response.data.note);
+						}
+					} else {
+						alert('Notes not available');
+					}
+				}
+			})
+		});
+		$("body").on("click", ".subAdminChipsAction", function () {
+			$(".subAdminChipsAction").attr("disabled", true);
+			var subAdminId = $('#add_chips_sub_admin_id').val();
+			var action = $(this).attr("action");
+			var action_chips = $('#action_chips').val();
+
+			var chips_note = $('#chips_note').val();
+			if (parseFloat(action_chips) < 0 || isNaN(action_chips) || (parseFloat(action_chips) % 1 !== 0)) {
+				document.getElementById('displayError').style.display = 'block';
+				document.getElementById('displayError').style.color = 'red';
+				return false;
+			}
+
+			if (parseFloat(action_chips) <= 0) {
+				$('#displayError').html('please enter chips minimum 1');
+				$('#displayError').css('color', 'red');
+				$('#displayError').show();
+				return false;
+			}
+			if (parseFloat(action_chips) < 0 || isNaN(action_chips) || (action_chips % 1 !== 0)) {
+				$('#displayError').html('please enter valid amount.');
+				$('#displayError').css('color', 'red');
+				$('#displayError').show();
+				return false;
+			}
+			if (parseFloat(action_chips) > 1000000) {
+				$('#displayError').html('please enter chips maximum 1000000');
+				$('#displayError').css('color', 'red');
+				$('#displayError').show();
+				return false;
+			}
+			$.ajax({
+				type: 'POST',
+				url: host + "/subAdmin/chipsAction",
+				data: { subAdminId: subAdminId, action: action, chips: action_chips, chips_note: chips_note },
+				success: function (resultData) {
+					$('#action_chips').val(0);
+					console.log(resultData);
+					if (resultData.status == 'success') {
+						$('#responsive-modal').modal('hide');
+
+						$('#rootChips').html(resultData.rootChips);
+						$('#' + subAdminId).html(resultData.newChips);
+					} else {
+						console.log(resultData.message);
+						window.location.reload();
+					}
+					$(".subAdminChipsAction").attr("disabled", false);
+					// alert("Save Complete")
+				}
+			});
+		});
+	});
+
+
+</script>
+{% endblock %}

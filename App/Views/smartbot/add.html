@@ -1,0 +1,244 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+	<h4 class="fw-bold py-3 mb-4">
+		<span class="text-muted fw-light">Smart Bot /</span> {{ "Edit Bot" if player else "Add Bot" }}
+	</h4>
+
+	{% include "partition/notification.html" %}
+
+	<div class="row">
+		<div class="col-md-12">
+			<div class="card mb-4">
+				<h5 class="card-header">{{ "Edit Bot Configuration" if player else "New Bot Configuration" }}</h5>
+				<div class="card-body">
+					<form method="POST" action="{{ '/smartbotEdit/' + player._id if player else '/addSmartbot' }}"
+						name="addSmartbot" class="row g-3">
+						<!-- Left Column -->
+						<div class="col-md-6">
+							<div class="row mb-3">
+								<label class="col-sm-3 col-form-label" for="tableType">Table Type</label>
+								<div class="col-sm-9">
+									<select class="form-control" name="tableType" id="tableType" {% if player %}
+										disabled {% endif %}>
+										<option value="texas" {% if player.botData.roomType=="texas" %} selected {%
+											endif %}>Texas</option>
+										<option value="omaha" {% if player.botData.roomType=="omaha" %} selected {%
+											endif %}>Omaha</option>
+										<option value="PLO5" {% if player.botData.roomType=="PLO5" %} selected {% endif
+											%}>PLO5</option>
+										<option value="PLO6" {% if player.botData.roomType=="PLO6" %} selected {% endif
+											%}>PLO6</option>
+									</select>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<label class="col-sm-3 col-form-label" for="username">Username</label>
+								<div class="col-sm-9">
+									<div class="input-group input-group-merge">
+										<input type="text" class="form-control" id="username"
+											placeholder="Enter username" required name="username"
+											value="{{player.username}}" onkeyup="return forceLower(this);">
+									</div>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<label class="col-sm-3 col-form-label" for="chips">Total Chips</label>
+								<div class="col-sm-9">
+									<div class="input-group input-group-merge">
+										<input type="number" class="form-control" id="chips" placeholder="0.00" required
+											name="chips" value="{{player.chips}}" step="0.01" min="0" {% if player %} disabled {% endif %}>
+									</div>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<label class="col-sm-3 col-form-label" for="characterName">Avatar</label>
+								<div class="col-sm-9">
+									<select class="form-control" name="characterName" id="characterName">
+										<optgroup label="Female">
+											{% for i in range(1, 12) %}
+											{% set val = 'F-0' + i if i < 10 else 'F-' + i %}
+											<option value="{{val}}" {% if player.characterData.name==val %} selected {% endif %}>Female {{i}}</option>
+											{% endfor %}
+										</optgroup>
+										<optgroup label="Male">
+											{% for i in range(1, 9) %}
+											{% set val = 'M-0' + i if i < 10 else 'M-' + i %}
+											<option value="{{val}}" {% if player.characterData.name==val %} selected {% endif %}>Male {{i}}</option>
+											{% endfor %}
+										</optgroup>
+									</select>
+								</div>
+							</div>
+						</div>
+
+						<!-- Right Column -->
+						<div class="col-md-6">
+							<!-- Texas Tables -->
+							<div class="row mb-3 texasRoomDiv">
+								<label class="col-sm-3 col-form-label" for="roomId_texas">Texas Table</label>
+								<div class="col-sm-9">
+									<select class="form-control texasRoomSelect" name="roomId" id="roomId_texas"
+										required {% if player %} disabled {% endif %}>
+										<option value="">Select Table</option>
+										{% for room in texasRoomList %}
+										<option value="{{room.id}}" {% if player.botData.roomId==room.id %} selected {%
+											endif %}>{{room.name}}</option>
+										{% endfor %}
+									</select>
+								</div>
+							</div>
+							<!-- Omaha Tables -->
+							<div class="row mb-3 omahaRoomDiv" style="display: none;">
+								<label class="col-sm-3 col-form-label" for="roomId_omaha">Omaha Table</label>
+								<div class="col-sm-9">
+									<select class="form-control omahaRoomSelect" name="roomId" id="roomId_omaha"
+										disabled {% if player %} disabled {% endif %}>
+										<option value="">Select Table</option>
+										{% for room in omahaRoomList %}
+										<option value="{{room.id}}" {% if player.botData.roomId==room.id %} selected {%
+											endif %}>{{room.name}}</option>
+										{% endfor %}
+									</select>
+								</div>
+							</div>
+							<!-- PLO5 Tables -->
+							<div class="row mb-3 plo5RoomDiv" style="display: none;">
+								<label class="col-sm-3 col-form-label" for="roomId_plo5">PLO5 Table</label>
+								<div class="col-sm-9">
+									<select class="form-control plo5RoomSelect" name="roomId" id="roomId_plo5" disabled
+										{% if player %} disabled {% endif %}>
+										<option value="">Select Table</option>
+										{% for room in plo5RoomList %}
+										<option value="{{room.id}}" {% if player.botData.roomId==room.id %} selected {%
+											endif %}>{{room.name}}</option>
+										{% endfor %}
+									</select>
+								</div>
+							</div>
+							<!-- PLO6 Tables -->
+							<div class="row mb-3 plo6RoomDiv" style="display: none;">
+								<label class="col-sm-3 col-form-label" for="roomId_plo6">PLO6 Table</label>
+								<div class="col-sm-9">
+									<select class="form-control plo6RoomSelect" name="roomId" id="roomId_plo6" disabled
+										{% if player %} disabled {% endif %}>
+										<option value="">Select Table</option>
+										{% for room in plo6RoomList %}
+										<option value="{{room.id}}" {% if player.botData.roomId==room.id %} selected {%
+											endif %}>{{room.name}}</option>
+										{% endfor %}
+									</select>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<label class="col-sm-3 col-form-label" for="upperLimit">Upper Limit</label>
+								<div class="col-sm-9">
+									<div class="input-group input-group-merge">
+										<input type="number" class="form-control" id="upperLimit" placeholder="0.00"
+											step="0.01" required name="upperLimit" value="{{player.botData.upperLimit}}" min="0">
+									</div>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<label class="col-sm-3 col-form-label" for="lowerLimit">Lower Limit</label>
+								<div class="col-sm-9">
+									<div class="input-group input-group-merge">
+										<input type="number" class="form-control" id="lowerLimit" placeholder="0.00"
+											step="0.01" required name="lowerLimit" value="{{player.botData.lowerLimit}}" min="0">
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<input type="hidden" id="agentrole" name="agentrole" value="{{Agent.role}}">
+						<input type="hidden" id="adminChips" value="{{adminChips}}">
+
+						<div class="col-12 d-flex justify-content-end gap-2">
+							<button type="submit" class="btn btn-primary">
+								<i class="bx bx-check me-1"></i> {{ "Update Smart Bot" if player else "Create Smart Bot"
+								}}
+							</button>
+							<a href="/smartbot" class="btn btn-label-secondary">
+								<i class="bx bx-x me-1"></i> Cancel
+							</a>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+	$(document).ready(function () {
+		var host = window.location.origin;
+		changeRoomList($("#tableType").val());
+
+		if ($.validator) {
+			$.validator.addMethod('chipsRange', function (value, element) {
+				let upperLimit = $('#upperLimit').val();
+				if (!value || !upperLimit) return true;
+				return Number(value) < Number(upperLimit);
+			}, 'Lower Limit must be less than Upper Limit');
+
+			$.validator.addMethod('adminChipsValidation', function (value, element) {
+				let adminChips = $('#adminChips').val();
+				if (!value || !adminChips) return true;
+				return Number(value) <= Number(adminChips);
+			}, 'Insufficient admin chips');
+
+			$.validator.addMethod('alphanumeric', function (value, element) {
+				return this.optional(element) || /^[a-zA-Z0-9]+$/i.test(value);
+			}, 'Letters and numbers only please');
+
+			// Add custom validation rules
+			$('#username').rules('add', { alphanumeric: true });
+			$('#lowerLimit').rules('add', { chipsRange: true });
+			if ($('#chips').length && !$('#chips').is(':disabled')) {
+				$('#chips').rules('add', { adminChipsValidation: true });
+			}
+		}
+	});
+
+	$("#tableType").on("change", function () {
+		changeRoomList($(this).val());
+	});
+
+	function changeRoomList(tableType) {
+		if (!`{{player}}`) {
+			// Hide all
+			$(".texasRoomDiv, .omahaRoomDiv, .plo5RoomDiv, .plo6RoomDiv").hide();
+			$(".texasRoomSelect, .omahaRoomSelect, .plo5RoomSelect, .plo6RoomSelect").attr("disabled", "disabled").removeAttr("required");
+
+			// Show correct one
+			if (tableType == "texas") {
+				$(".texasRoomDiv").show();
+				$(".texasRoomSelect").removeAttr("disabled").attr("required", "required");
+			} else if (tableType == "PLO6") {
+				$(".plo6RoomDiv").show();
+				$(".plo6RoomSelect").removeAttr("disabled").attr("required", "required");
+			} else if (tableType == "PLO5") {
+				$(".plo5RoomDiv").show();
+				$(".plo5RoomSelect").removeAttr("disabled").attr("required", "required");
+			} else {
+				$(".omahaRoomDiv").show();
+				$(".omahaRoomSelect").removeAttr("disabled").attr("required", "required");
+			}
+		}
+	}
+
+	function forceLower(strInput) {
+		strInput.value = strInput.value.toLowerCase();
+	}
+</script>
+{% endblock %}

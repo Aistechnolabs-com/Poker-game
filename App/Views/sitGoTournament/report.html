@@ -1,0 +1,350 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<!-- Main Content -->
+<div class="content-wrapper">
+  <div class="container-xxl flex-grow-1 container-p-y">
+
+    <!-- Title -->
+    <h4 class="fw-bold py-3 mb-4">
+      <span class="text-muted fw-light">Dashboard /</span> Sit & Go Tournament Profile
+    </h4>
+    <!-- /Title -->
+    {% include "partition/notification.html" %}
+
+    <div class="row g-4 mb-4">
+      <!-- Tournament Header Card -->
+      <div class="col-12">
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body py-4">
+            <div class="d-flex align-items-center">
+              <div class="avatar avatar-xl me-3">
+                <span class="avatar-initial rounded bg-label-primary shadow-sm">
+                  <i class="bx bx-joystick fs-2"></i>
+                </span>
+              </div>
+              <div class="d-flex flex-column">
+                <h3 class="mb-1 fw-bold">{{sng_tournament.name}}</h3>
+                <div class="d-flex align-items-center gap-3">
+                  <span class="text-muted small"><i class='bx bx-user me-1'></i>{{sng_tournament.players.length}} Registered</span>
+                  <span class="badge bg-label-warning rounded-pill px-3">{{sng_tournament.status}}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Financials Card -->
+      <div class="col-lg-3 col-md-6 col-12">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <div class="card-title d-flex align-items-start justify-content-between mb-3">
+              <div class="avatar flex-shrink-0">
+                <span class="avatar-initial rounded bg-label-info">
+                  <i class="bx bx-dollar fs-4"></i>
+                </span>
+              </div>
+            </div>
+            <span class="fw-semibold d-block mb-1">Financials</span>
+            <h4 class="card-title mb-2 fw-bold text-heading">{{sng_tournament.entry_fee}}</h4>
+            <small class="text-success fw-semibold"><i class="bx bx-up-arrow-alt"></i> {{sng_tournament.buy_in}} Buy In</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Capacity Card -->
+      <div class="col-lg-3 col-md-6 col-12">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <div class="card-title d-flex align-items-start justify-content-between mb-3">
+              <div class="avatar flex-shrink-0">
+                <span class="avatar-initial rounded bg-label-success">
+                  <i class="bx bx-group fs-4"></i>
+                </span>
+              </div>
+            </div>
+            <span class="fw-semibold d-block mb-1">Capacity</span>
+            <h4 class="card-title mb-2 fw-bold text-heading">/ {{sng_tournament.max_players}}</h4>
+            <small class="text-info fw-semibold"><i class="bx bx-user-pin"></i> Min/Max</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Card -->
+      <div class="col-lg-3 col-md-6 col-12">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <div class="card-title d-flex align-items-start justify-content-between mb-3">
+              <div class="avatar flex-shrink-0">
+                <span class="avatar-initial rounded bg-label-danger">
+                  <i class="bx bx-trophy fs-4"></i>
+                </span>
+              </div>
+            </div>
+            <span class="fw-semibold d-block mb-1">Results</span>
+            <h4 class="card-title mb-2 fw-bold text-heading">{{sng_tournament.tournamentWinners.length}}</h4>
+            <small class="text-muted fw-semibold"><i class="bx bx-error-circle"></i> {{sng_tournament.tournamentLosers.length}} Losers</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Card -->
+      <div class="col-lg-3 col-md-6 col-12">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <div class="card-title d-flex align-items-start justify-content-between mb-3">
+              <div class="avatar flex-shrink-0">
+                <span class="avatar-initial rounded bg-label-warning">
+                  <i class="bx bx-timer fs-4"></i>
+                </span>
+              </div>
+            </div>
+            <span class="fw-semibold d-block mb-1">Settings</span>
+            <h4 class="card-title mb-2 fw-bold text-heading">{{sng_tournament.stacks.minStack}}/{{sng_tournament.stacks.maxStack}}</h4>
+            <small class="text-primary fw-semibold"><i class="bx bx-trending-up"></i> {{sng_tournament.blind_levels_rise_time}} Rise</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-4 shadow-sm border-0 overflow-hidden accordion-item">
+      <div class="card-header border-bottom bg-transparent py-3 toggle-collapse cursor-pointer"
+        data-target="#collapsePlayers">
+        <div class="d-flex align-items-center justify-content-between w-100">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bx bx-user text-primary fs-4 lh-1"></i>
+            <h4 class="m-0 lh-1 fw-bold">Registered Players</h4>
+          </div>
+          <button type="button" class="btn btn-sm btn-icon btn-label-primary rounded-pill accordion-btn transition-all">
+            <i class="bx bx-chevron-down fs-4 transition-all"></i>
+          </button>
+        </div>
+      </div>
+      <div class="custom-collapse" id="collapsePlayers" style="display: none;">
+        <div class="card-body pt-3">
+          <div class="card-datatable table-responsive text-nowrap">
+            <table class="table table-hover" id="playerTable">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Email</th>
+                  <th>Chips</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-4 shadow-sm border-0 overflow-hidden accordion-item">
+      <div class="card-header border-bottom bg-transparent py-3 toggle-collapse cursor-pointer"
+        data-target="#collapseRooms">
+        <div class="d-flex align-items-center justify-content-between w-100">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bx bx-door-open text-primary fs-4 lh-1"></i>
+            <h4 class="m-0 lh-1 fw-bold">Rooms</h4>
+            <span class="badge bg-label-danger ms-2">Total Games: {{gameCount}}</span>
+          </div>
+          <button type="button" class="btn btn-sm btn-icon btn-label-danger rounded-pill accordion-btn transition-all">
+            <i class="bx bx-chevron-down fs-4 transition-all"></i>
+          </button>
+        </div>
+      </div>
+      <div class="custom-collapse" id="collapseRooms" style="display: none;">
+        <div class="card-body pt-3">
+          <div class="card-datatable table-responsive text-nowrap">
+            <table class="table table-hover" id="roomTable">
+              <thead>
+                <tr>
+                  <th>Room Id</th>
+                  <th>Room Name</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-4 shadow-sm border-0 overflow-hidden accordion-item">
+      <div class="card-header border-bottom bg-transparent py-3 toggle-collapse cursor-pointer"
+        data-target="#collapseWinners">
+        <div class="d-flex align-items-center justify-content-between w-100">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bx bx-medal text-primary fs-4 lh-1"></i>
+            <h4 class="m-0 lh-1 fw-bold">Winners</h4>
+          </div>
+          <button type="button" class="btn btn-sm btn-icon btn-label-warning rounded-pill accordion-btn transition-all">
+            <i class="bx bx-chevron-down fs-4 transition-all"></i>
+          </button>
+        </div>
+      </div>
+      <div class="custom-collapse" id="collapseWinners" style="display: none;">
+        <div class="card-body pt-3">
+          <div class="card-datatable table-responsive text-nowrap">
+            <table class="table table-hover" id="winnerTable">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Chips Won</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for winner in sng_tournament.tournamentWinners %}
+                <tr>
+                  <td class="fw-medium">{{ winner.username }}</td>
+                  <td><span class="text-success fw-bold">{{ winner.winningChips }}</span></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+
+
+
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+  $(document).ready(function () {
+    // Accordion Toggle Logic
+    $('.toggle-collapse').on('click', function (e) {
+      e.preventDefault();
+      var target = $(this).attr('data-target');
+      var $target = $(target);
+      var $icon = $(this).find('i.bx-chevron-down');
+
+      if ($target.is(':visible')) {
+        $target.slideUp(350);
+        $icon.css('transform', 'rotate(0deg)');
+        $(this).closest('.accordion-item').removeClass('expanded-card');
+      } else {
+        $target.slideDown(350);
+        $icon.css('transform', 'rotate(180deg)');
+        $(this).closest('.accordion-item').addClass('expanded-card');
+      }
+    });
+
+    $('#playerTable').DataTable({
+      "oLanguage": {
+        "sSearch": "Search Email"
+      },
+      "processing": true,
+      "serverSide": true,
+      "ordering": false,
+      "autoWidth": false,
+      "pageLength": 10,
+      "ajax": "/sng-tournament/{{sng_tournament._id}}/getPlayers",
+      "dom": 'Bfrtip',
+      "buttons": [
+        'csv', 'excel'
+      ],
+      "columns": [
+
+        { "data": "username" },
+        { "data": "email" },
+        { "data": "chips" },
+
+      ]
+    });
+
+    $('#roomTable').DataTable({
+      "processing": true,
+      "serverSide": true,
+      "ordering": false,
+      "autoWidth": false,
+      "pageLength": 10,
+      "searching": false,
+      "ajax": "/sng-tournament/{{sng_tournament._id}}/getRooms",
+      "dom": 'Bfrtip',
+      "buttons": [
+        'csv', 'excel'
+      ],
+      "columns": [
+
+        //{ "data": "_id" },
+        {
+          "data": "_id",
+          render: function (data, type, row) {
+            return '<a href="/sng-tournament/room/' + row._id + '">' + row._id + '</a>'
+          }
+        },
+        { "data": "name" },
+
+      ]
+    });
+  });
+</script>
+
+<style>
+  .cursor-pointer {
+    cursor: pointer;
+  }
+
+  .transition-all {
+    transition: all 0.3s ease;
+  }
+
+  /* Summary Cards Layout Fix */
+  .card-body {
+    padding: 1.25rem !important;
+  }
+
+  .content-left {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .avatar {
+    width: 42px !important;
+    height: 42px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0;
+  }
+
+  .avatar i {
+    font-size: 1.5rem !important;
+    line-height: 1 !important;
+  }
+
+  .accordion-item {
+    border: 1px solid rgba(67, 89, 113, 0.12) !important;
+    border-radius: 0.5rem !important;
+  }
+
+  .expanded-card {
+    border-color: rgba(105, 108, 255, 0.3) !important;
+    box-shadow: 0 4px 12px rgba(105, 108, 255, 0.1) !important;
+  }
+
+  .accordion-btn {
+    width: 32px !important;
+    height: 32px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  .custom-collapse {
+    transition: all 0.3s ease;
+  }
+</style>
+{% endblock %}

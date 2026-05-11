@@ -1,0 +1,132 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+	<h4 class="fw-bold py-3 mb-4">
+		<span class="text-muted fw-light">Wallet /</span> Stacks Management
+	</h4>
+
+	{% include "partition/notification.html" %}
+
+	<div class="card">
+		<div class="card-header d-flex justify-content-between align-items-center">
+			<h5 class="mb-0">Stacks List</h5>
+			<a href="/addWallet" class="btn btn-primary">
+				<i class="bx bx-plus me-1"></i> Add Coin
+			</a>
+		</div>
+
+		<div class="card-body pt-3">
+			<div class="table-responsive">
+				<input type="hidden" id="gameType" name="gameType">
+				<table id="myTable" class="table table-hover border-top">
+					<thead>
+						<tr>
+							<th>Min Stack</th>
+							<th>Max Stack</th>
+							<th>Flag</th>
+							<th class="text-center" style="width: 100px;">Action</th>
+						</tr>
+					</thead>
+					<tbody class="table-border-bottom-0"></tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+	var orderTable = "";
+	var host = window.location.origin;
+
+	$(document).ready(function () {
+		orderTable = $('#myTable').DataTable({
+			"oLanguage": {
+				"sSearch": "",
+				"sSearchPlaceholder": "Search Stack",
+			},
+			"processing": true,
+			"serverSide": true,
+			"ordering": false,
+			"autoWidth": false,
+			"pageLength": 25,
+			"ajax": host + "/getWallet",
+			"dom": '<"row mx-1 border-bottom-0"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex align-items-center justify-content-end"f>>t<"row mx-2"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+			"columns": [
+				{ 
+					"data": "minStack",
+					render: function(data) { return `<span class="fw-bold text-primary">${data}</span>`; }
+				},
+				{ 
+					"data": "maxStack",
+					render: function(data) { return `<span class="fw-bold text-info">${data}</span>`; }
+				},
+				{ 
+					"data": "flag",
+					render: function(data) {
+						let badgeClass = data === 'active' ? 'bg-label-success' : 'bg-label-secondary';
+						return `<span class="badge ${badgeClass}">${data}</span>`;
+					}
+				},
+				{
+					"data": null,
+					"className": "text-center",
+					render: function (data, type, row) {
+						return `
+							<div class="d-flex justify-content-center gap-2">
+								<a href="/cashgames/stacksEdit/${row._id}" class="btn btn-sm btn-icon btn-label-primary" title="Edit">
+									<i class="bx bx-edit-alt"></i>
+								</a>
+								<button type="button" id="${row._id}" class="btn btn-sm btn-icon btn-label-danger delete" title="Delete">
+									<i class="bx bx-trash"></i>
+								</button>
+							</div>`;
+					}
+				}
+			]
+		});
+
+		// SweetAlert Delete
+		$('body').on('click', '.delete', function (e) {
+			var id = $(this).attr('id');
+			var thisElement = this;
+			swal({
+				title: "Are you sure?",
+				text: "This stack configuration will be deleted!",
+				type: "warning",
+				showCancelButton: true,
+				confirmButtonColor: "#ff3e1d",
+				confirmButtonText: "Yes, delete it!",
+				closeOnConfirm: false
+			}, function (isConfirm) {
+				if (isConfirm) {
+					$.ajax({
+						type: 'POST',
+						url: host + "/cashgames/getStacksDelete",
+						data: { id: id },
+						success: function (resultData) {
+							if (resultData == 'success') {
+								swal("Deleted!", "Stack has been deleted.", "success");
+								orderTable.draw(false);
+							} else {
+								swal("Error", "Something went wrong", "error");
+							}
+						}
+					});
+				}
+			});
+			return false;
+		});
+	});
+</script>
+
+<style>
+	#myTable td { vertical-align: middle; padding: 0.75rem 1.25rem; }
+	#myTable th { text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; }
+	.btn-icon { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 0.375rem; }
+</style>
+{% endblock %}

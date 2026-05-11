@@ -1,0 +1,224 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+		<!-- Title -->
+		<h4 class="fw-bold py-3 mb-4">
+			<span class="text-muted fw-light">Dashboard /</span> Poker Table
+		</h4>
+		<!-- /Title -->
+		{% include "partition/notification.html" %}
+		<!-- Row -->
+		<section class="content">
+			<div class="row">
+				<div class="col-sm-12">
+					<div class="card">
+						<div class="card-header border-bottom d-flex justify-content-between align-items-center">
+							<h5 class="m-0">Poker Table Management</h5>
+							<a href="/table/add" class="btn btn-primary"><i class="bx bx-plus me-1"></i> Add Table</a>
+						</div>
+
+						<div class="card-body py-4">
+							<!-- Filters Row -->
+							<div class="row align-items-center">
+								<div class="col-md-3 col-sm-12">
+									<div class="input-group">
+										<span class="input-group-text bg-light text-muted">Table Type</span>
+										<select name="pokerTables" id="pokerTables" class="form-control">
+											<option value="omaha">Omaha</option>
+											<option value="texas" selected>Texas</option>
+											<option value="PLO5">PLO5</option>
+											<option value="PLO6">PLO6</option>
+										</select>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="table-wrap">
+							<div class="card-datatable table-responsive text-nowrap">
+								<input type="hidden" id="gameType" name="gameType" value="{{type}}">
+								<input type="hidden" id="tableType" name="gameType" value="{{tableType}}">
+								<table id="myTable" class="datatables-users table table-hover border-top w-100">
+									<thead>
+										<tr>
+											<th>Id</th>
+											<th>Name</th>
+											<th>Small <br> Blind</th>
+											<th>Big <br> Blind</th>
+											<th>Min <br> Players</th>
+											<th>Max <br> Players</th>
+											<th>Min <br> BuyIn</th>
+											<th>Max <br> BuyIn</th>
+											<th>Type</th>
+											<th>isCashGame</th>
+											<th>Status</th>
+											<th>Limit</th>
+											<th>Table Privacy</th>
+											<th>Action</th>
+										</tr>
+									</thead>
+									<tbody>
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+	</div>
+</div>
+</section>
+</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+	var orderTable = "";
+	var tableType = $('#pokerTables').val();
+	var texasId = $('#gameType').val();
+	var host = window.location.origin;
+	let ajaxUrl = host + "/cashgames/getCashGamePoker/" + texasId + '/' + tableType;
+	$(document).ready(function () {
+		var host = window.location.origin;
+		var texasId = $('#gameType').val();
+	});
+	$('#pokerTables').change(function () {
+		var tableType = $('#pokerTables').val();
+		var texasId = $('#gameType').val();
+		var host = window.location.origin;
+		let ajaxUrl = host + "/cashgames/getCashGamePoker/" + texasId + '/' + tableType;
+		console.log(ajaxUrl, 'pokerTables')
+		orderTable.ajax.url(ajaxUrl).load();
+	});
+	datatableDraw(ajaxUrl);
+	$(function () {
+		"use strict";
+		var SweetAlert = function () { };
+		SweetAlert.prototype.init = function () {
+			//Parameter
+			$('body').on('click', '.delete', function (e) {
+				var id = $(this).attr('id');
+				var thisElement = this;
+				swal({
+					title: "Are you sure?",
+					text: "You will not be able to recover this Table!",
+					type: "warning",
+					showCancelButton: true,
+					confirmButtonColor: "#e69a2a",
+					confirmButtonText: "Yes, delete it!",
+					cancelButtonText: "No, cancel please!",
+					closeOnConfirm: false,
+					closeOnCancel: false
+				}, function (isConfirm) {
+					if (isConfirm) {
+						$.ajax({
+							type: 'POST',
+							url: host + "/cashgames/CashPokerDelete",
+							data: { id: id },
+							success: function (resultData) {
+								// alert(resultData)
+								console.log(resultData);
+								if (resultData.status == 'success') {
+									$(thisElement).closest('tr').hide(700);
+									swal("Deleted!", resultData.message, "success");
+								}
+								else {
+									swal("Deleted!", resultData.message, "error");
+
+								}
+								// alert("Save Complete")
+							}
+						});
+						// swal("Deleted!", resultData.message, "success");
+						ResetData()
+
+					}
+					else {
+						swal("Cancelled", "Table Not Deleted", "error");
+					}
+				});
+				return false;
+			});
+		},
+			$.SweetAlert = new SweetAlert, $.SweetAlert.Constructor = SweetAlert;
+
+		$.SweetAlert.init();
+	});
+	function ResetData() {
+		var host = window.location.origin;
+		var texasId = $('#gameType').val();
+		var tableType = $('#pokerTables').val();
+		let ajaxUrl = host + "/cashgames/getCashGamePoker/" + texasId + '/' + tableType;
+		orderTable.ajax.url(ajaxUrl).load();
+	}
+	function datatableDraw(ajaxUrl) {
+		console.log("datatableDraw URL: " + ajaxUrl);
+		var host = window.location.origin;
+		var texasId = $('#gameType').val();
+		var tableType = $('#pokerTables').val();
+		orderTable = $('#myTable').DataTable({
+			"oLanguage": {
+				"sSearch": "Search Name"
+			},
+			// "scrollX": true,
+			"processing": true,
+			"serverSide": true,
+			"ordering": false,
+			"autoWidth": false,
+			"pageLength": 25,
+			"bDestroy": true,
+			"ajax": ajaxUrl,
+			"columns": [
+				{ "data": "tableNumber" },
+				{ "data": "name" },
+				{ "data": "smallBlind" },
+				{ "data": "bigBlind" },
+				{ "data": "minPlayers" },
+				{ "data": "maxPlayers" },
+				{ "data": "minBuyIn" },
+				{ "data": "maxBuyIn" },
+				{ "data": "gameType" },
+				{ "data": "isCashGame" },
+				{ "data": "status" },
+				{
+					"data": "limit",
+					render: function (data, type, row) {
+
+						if (data == 'limit') {
+							return 'Limit';
+						} else if (data == 'no_limit') {
+							return 'No Limit';
+						} else {
+							return 'Pot Limit';
+						}
+					}
+				},
+				{ "data": "tablePrivacy" },
+				{
+					"data": "status",
+					render: function (data, type, row) {
+						return `
+							<div class="dropdown">
+								<button type="button" class="btn p-0 table-action-btn" type="button"><i class="bx bx-dots-vertical-rounded"></i></button>
+								<div class="dropdown-menu">
+									<a class="dropdown-item delete text-danger" href="javascript:void(0);" id="${row._id}"><i class="bx bx-trash me-1"></i> Delete</a>
+								</div>
+							</div>
+						`;
+					}
+				}
+			]
+
+		});
+	}
+
+
+
+</script>
+{% endblock %}

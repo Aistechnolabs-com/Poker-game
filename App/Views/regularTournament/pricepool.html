@@ -1,0 +1,255 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-fluid flex-grow-1 container-p-y">
+		
+		<!-- Title -->
+		<div class="d-flex align-items-center justify-content-between mb-4">
+			<h4 class="fw-bold py-3 mb-0">
+				<span class="text-muted fw-light">Dashboard /</span> Tournament Prize Pool
+			</h4>
+			<a href="/price-pool/regularTournament/add" class="btn btn-primary shadow-sm">
+				<i class="bx bx-plus me-1"></i> Add Pricepool
+			</a>
+		</div>
+		<!-- /Title -->
+
+		{% include "partition/notification.html" %}
+
+		<!-- Prize Pool Table Card -->
+		<div class="card shadow-sm border-0">
+			<div class="card-body pt-4">
+				<div class="table-responsive text-nowrap border rounded shadow-none" id="matrix-container">
+					<table class="table table-hover table-striped table-sm mb-0 custom-matrix-table">
+						<thead class="table-light">
+							<tr>
+								<th rowspan="2" class="align-middle text-center fw-bold text-uppercase bg-light sticky-col-header border-end place-col">Place</th>
+								<th colspan="{{ pricepool.length }}" class="text-center bg-label-primary py-3 fw-bold text-uppercase letter-spacing-1">Number of Players (Range)</th>
+							</tr>
+							<tr class="bg-light">
+								{% for pl in pricepool %}
+								<th class="text-center border-start py-2 data-col">{{pl.minPlayers}} - {{pl.maxPlayers}}</th>
+								{% endfor %}
+							</tr>
+						</thead>
+						<tbody>
+							<!-- IsFreeRoll Row -->
+							<tr class="status-row">
+								<th scope="row" class="sticky-col border-end bg-light fw-bold text-muted small px-3 text-start">IS FREE ROLL</th>
+								{% for pl in pricepool %}
+								<td class="text-center border-start data-col">
+									{% if pl.isFreeRoll == true %}
+									<span class="badge bg-label-success badge-dot-custom">Yes</span>
+									{% else %}
+									<span class="badge bg-label-secondary badge-dot-custom">No</span>
+									{% endif %}
+								</td>
+								{% endfor %}
+							</tr>
+
+							<!-- Price Pool Type Row -->
+							<tr class="status-row">
+								<th scope="row" class="sticky-col border-end bg-light fw-bold text-muted small px-3 text-start">POOL TYPE</th>
+								{% for pl in pricepool %}
+								<td class="text-center border-start data-col">
+									{% if pl.pricePoolType == "custom" %}
+									<span class="badge bg-label-info">Custom</span>
+									{% else %}
+									<span class="badge bg-label-primary">Percentage</span>
+									{% endif %}
+								</td>
+								{% endfor %}
+							</tr>
+
+							<!-- Places Data -->
+							{% for place in winner_places %}
+							<tr>
+								<th scope="row" class="sticky-col border-end bg-light fw-bold text-uppercase px-3 text-start">
+									{{ place | replace("place_", "") | replace("_", "-") }}
+								</th>
+								{% for pl in pricepool %}
+								<td class="text-center border-start px-3 data-col">
+									{% if place == 'Action' %}
+									<div class="dropdown">
+										<button type="button" class="btn p-0 table-action-btn"><i class="bx bx-dots-vertical-rounded"></i></button>
+										<div class="dropdown-menu shadow-lg border">
+											<a class="dropdown-item py-2" href="/price-pool/regularTournament/edit/{{pl._id}}"><i class="bx bx-edit-alt me-1 text-info"></i> Edit</a>
+											<div class="dropdown-divider my-1"></div>
+											<a class="dropdown-item py-2 text-danger delete" href="javascript:void(0);" id="{{pl._id}}"><i class="bx bx-trash me-2"></i> Delete</a>
+										</div>
+									</div>
+									{% else %}
+									<span class="fw-semibold text-heading">{{ pl[place] }}</span>
+									{% endif %}
+								</td>
+								{% endfor %}
+							</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+		<!-- /Prize Pool Table Card -->
+	</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+	$(document).ready(function () {
+		var host = window.location.origin;
+
+		// SweetAlert Initialization
+		$(function () {
+			"use strict";
+			var SweetAlert = function () { };
+			SweetAlert.prototype.init = function () {
+				$('body').on('click', '.delete', function (e) {
+					var id = $(this).attr('id');
+					swal({
+						title: "Are you sure?",
+						text: "You will not be able to recover this Pricepool!",
+						type: "warning",
+						showCancelButton: true,
+						confirmButtonColor: "#696cff",
+						confirmButtonText: "Yes, delete it!",
+						cancelButtonText: "No, cancel please!",
+						closeOnConfirm: false,
+						closeOnCancel: false,
+						showLoaderOnConfirm: true,
+					}, function (isConfirm) {
+						if (isConfirm) {
+							$.ajax({
+								type: 'POST',
+								url: host + "/price-pool/regularTournament/delete",
+								data: { id: id },
+								success: function (resultData) {
+									if (resultData == 'success') {
+										swal("Deleted!", "Pricepool Deleted Successfully.", "success");
+										location.reload();
+									} else {
+										swal("Cancelled", "Can't delete this price pool for now", "error");
+									}
+								}
+							});
+						} else {
+							swal("Cancelled", "Pricepool Not Deleted", "error");
+						}
+					});
+					return false;
+				});
+			},
+				$.SweetAlert = new SweetAlert, $.SweetAlert.Constructor = SweetAlert;
+			$.SweetAlert.init();
+		});
+
+
+	});
+</script>
+<style>
+	/* Fixed Layout Matrix Styling */
+	.custom-matrix-table {
+		table-layout: fixed; /* Force equal column distribution */
+		width: 100% !important;
+		border-collapse: separate !important;
+		border-spacing: 0 !important;
+		border-bottom: 1px solid rgba(67, 89, 113, 0.1) !important;
+	}
+	
+	.custom-matrix-table th,
+	.custom-matrix-table td {
+		border-left: 1px solid rgba(67, 89, 113, 0.1) !important;
+		border-bottom: 1px solid rgba(67, 89, 113, 0.1) !important;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	
+	.letter-spacing-1 {
+		letter-spacing: 1px;
+	}
+
+	.place-col {
+		width: 120px !important; /* Fixed width for the sticky label column */
+	}
+
+	.data-col {
+		/* No width specified here allows table-layout:fixed to distribute equally */
+	}
+
+	/* Sticky Logic */
+	.sticky-col,
+	.sticky-col-header {
+		position: sticky !important;
+		left: 0;
+		z-index: 10;
+		background-color: #f8f9fa !important;
+		box-shadow: 2px 0 5px -2px rgba(0, 0, 0, 0.1);
+		border-left: none !important;
+	}
+
+	.sticky-col-header {
+		z-index: 20;
+	}
+
+	.dark-theme .sticky-col,
+	.dark-theme .sticky-col-header {
+		background-color: #2b2c40 !important;
+		box-shadow: 2px 0 5px -2px rgba(0, 0, 0, 0.3);
+		border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+	}
+	
+	.dark-theme .custom-matrix-table th,
+	.dark-theme .custom-matrix-table td {
+		border-color: rgba(255, 255, 255, 0.1) !important;
+	}
+
+	/* Layout & Cells */
+	.custom-matrix-table tbody tr td,
+	.custom-matrix-table tbody tr th {
+		padding: 0.75rem 1rem !important;
+		vertical-align: middle;
+	}
+
+	.status-row {
+		background-color: rgba(67, 89, 113, 0.02) !important;
+	}
+
+	.text-heading {
+		color: #566a7f;
+		font-size: 0.95rem;
+	}
+
+	.dark-theme .text-heading {
+		color: #cbcbe2;
+	}
+
+	.text-start {
+		text-align: left !important;
+	}
+
+	/* Container */
+	.table-responsive {
+		max-height: 85vh;
+		scrollbar-width: thin;
+		overflow: auto !important;
+	}
+
+	.table-responsive::-webkit-scrollbar {
+		height: 8px;
+		width: 8px;
+	}
+
+	.table-responsive::-webkit-scrollbar-thumb {
+		background: rgba(67, 89, 113, 0.2);
+		border-radius: 10px;
+	}
+
+
+</style>
+{% endblock %}

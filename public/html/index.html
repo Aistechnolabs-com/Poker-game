@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <meta name="description" content="Wonga Swiss 4.0" />
+  <title>Wonga Swiss 4.0</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" />
+  <link rel="icon" href="/html/img/favicon.ico" type="image/x-icon" />
+  <!-- 786 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="Wonga Swiss 4.0" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="text/javascript" src="./js/jquery-1.9.1.min.js"></script>
+  <script type="text/javascript" src="./js/bootstrap.min.js"></script>
+  <style>
+    /* New Dark Royal Theme CSS */
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Plus+Jakarta+Sans:wght@300;500;800&display=swap');
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #050505;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: radial-gradient(circle at 10% 20%, rgba(0, 170, 255, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(0, 80, 255, 0.2) 0%, transparent 40%);
+      pointer-events: none;
+    }
+
+    .login-header {
+      background: rgba(0, 0, 0, 0.5) !important;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0, 170, 255, 0.1);
+    }
+
+    .logo-img {
+      height: 100px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 5px 15px rgba(0, 170, 255, 0.3));
+      transition: transform 0.3s;
+    }
+
+    .logo-img:hover {
+      transform: scale(1.05);
+    }
+
+    .notifications {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      min-width: 300px;
+      text-align: center;
+      border: none;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      border-radius: 10px;
+    }
+
+    .alert-success {
+      background: rgba(0, 200, 80, 0.9) !important;
+      color: #fff !important;
+    }
+
+    .alert-danger {
+      background: rgba(255, 50, 50, 0.9) !important;
+      color: #fff !important;
+    }
+
+    .page-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 0;
+    }
+
+    .page-title {
+      font-family: 'Cinzel', serif;
+      font-size: 35px;
+      font-weight: 800;
+      margin-bottom: 25px;
+      background: linear-gradient(to bottom, #FFF 0%, #00aaff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.5));
+    }
+
+    .form-container {
+      background: rgba(10, 15, 30, 0.7);
+      border: 1px solid rgba(0, 170, 255, 0.2);
+      border-radius: 20px;
+      padding: 40px;
+      backdrop-filter: blur(15px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(0, 170, 255, 0.05);
+      max-width: 650px;
+      width: 100%;
+      margin: 0 auto;
+      animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.9) translateY(20px);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .form-group label {
+      color: #00aaff;
+      font-weight: 500;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .form-control {
+      background: rgba(0, 0, 0, 0.5) !important;
+      border: 1px solid rgba(0, 170, 255, 0.3) !important;
+      color: #fff !important;
+      border-radius: 8px;
+      padding: 12px 15px;
+      height: auto;
+      transition: all 0.3s;
+    }
+
+    .form-control:focus {
+      background: rgba(0, 0, 0, 0.8) !important;
+      border-color: #00aaff !important;
+      box-shadow: 0 0 15px rgba(0, 170, 255, 0.4) !important;
+      color: #fff !important;
+    }
+
+    .red-btn {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff !important;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0051ff 0%, #00d4ff 50%, #0051ff 100%);
+      background-size: 200% auto;
+      border: none;
+      box-shadow: 0 10px 30px rgba(0, 115, 255, 0.4);
+      transition: all 0.3s;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    .red-btn:hover {
+      background-position: right center;
+      transform: translateY(-2px);
+      box-shadow: 0 15px 40px rgba(0, 115, 255, 0.6);
+    }
+
+    .bg-black {
+      background: rgba(0, 0, 0, 0.8);
+      border-top: 1px solid rgba(0, 170, 255, 0.1);
+      padding: 20px 0;
+      margin-top: auto;
+    }
+
+    .footer-mail,
+    .responsible {
+      color: #888;
+      transition: 0.3s;
+    }
+
+    .footer-mail:hover,
+    .responsible:hover {
+      color: #00aaff;
+      text-decoration: none;
+    }
+
+    @media (max-width: 768px) {
+      .page-title {
+        font-size: 26px;
+      }
+
+      .form-container {
+        padding: 25px;
+        margin: 15px;
+        border-radius: 15px;
+      }
+
+      .footer-logo {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .responsible-block {
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        align-items: center;
+      }
+
+      .navbar-brand {
+        margin: 0 auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="hero-bg"></div>
+  <div class="login-form">
+    <div class="alert alert-success alert-dismissable notifications" style="display:none">
+      <button type="button" class="close" data-dismiss="alert" aria-hidden="true"></button><span
+        class="alert-success-message"></span>
+    </div>
+
+    <!-- If error has a value -->
+    <div class="alert alert-danger alert-dismissable notifications" style="display:none">
+      <button type="button" class="close" data-dismiss="alert" aria-hidden="true"></button><span
+        class="alert-danger-message"></span>
+    </div>
+    <nav class="navbar navbar-expand-lg login-header">
+      <div class="container px-5 justify-content-center">
+        <a class="navbar-brand" href="/">
+          <img src="./images/logo.png" alt="logo" class="logo-img" />
+        </a>
+      </div>
+    </nav>
+
+    <main class="page-content">
+      <div class="container">
+        <div class="form-container">
+          <h1 class="page-title text-center">Open a new account</h1>
+          <form method="post" action="/web/register" name="adduser" class="form-horizontal"
+            enctype="multipart/form-data">
+            <div class="row">
+              <div class="form-group col-md-6">
+                <label for="username">Username</label>
+                <input type="text" name="username" class="form-control" id="username" placeholder="Enter username"
+                  required />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="phone">Phone</label>
+                <input type="tel" name="mobile" class="form-control" id="mobile" placeholder="Enter phone" required />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="password">Password</label>
+                <input type="password" name="password" class="form-control" id="password" placeholder="Create password"
+                  required />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password" name="confirm_password" class="form-control" id="confirm_password"
+                  placeholder="Confirm password" required />
+              </div>
+              <div class="form-group col-md-12">
+                <label for="bonus">Referral Code (Optional)</label>
+                <input type="text" name="agent" class="form-control" id="agent" placeholder="Enter referral code" />
+              </div>
+              <div class="col-md-12" style="text-align: center; margin-top: 15px;">
+                <button type="submit" class="submit btn red-btn"
+                  style="max-width: 300px; margin: 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 55px;">Register
+                  Account</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <footer class="bg-black">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-8 col-sm-6 footer-logo">
+            <a href="javascript:void(0)"><img src="./images/logo.png" alt="logo" class="logo-img" /></a>
+            <!-- <p>©7xLcom</p> -->
+          </div>
+          <div class="col-md-4 col-sm-6 responsible-block">
+            <a href="#" class="responsible">Responsible <span>18+</span></a>
+            <a href="mailto:support@wongaswiss.com" class="footer-mail"><svg class="svg-inline--fa fa-envelope fa-w-16"
+                aria-hidden="true" focusable="false" data-prefix="fa" data-icon="envelope" role="img"
+                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg="">
+                <path fill="currentColor"
+                  d="M502.3 190.8c3.9-3.1 9.7-.2 9.7 4.7V400c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V195.6c0-5 5.7-7.8 9.7-4.7 22.4 17.4 52.1 39.5 154.1 113.6 21.1 15.4 56.7 47.8 92.2 47.6 35.7.3 72-32.8 92.3-47.6 102-74.1 131.6-96.3 154-113.7zM256 320c23.2.4 56.6-29.2 73.4-41.4 132.7-96.3 142.8-104.7 173.4-128.7 5.8-4.5 9.2-11.5 9.2-18.9v-19c0-26.5-21.5-48-48-48H48C21.5 64 0 85.5 0 112v19c0 7.4 3.4 14.3 9.2 18.9 30.6 23.9 40.7 32.4 173.4 128.7 16.8 12.2 50.2 41.8 73.4 41.4z">
+                </path>
+              </svg>
+              <span>support@wongaswiss.com</span></a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"
+    integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg=="
+    crossorigin="anonymous"></script>
+  <script src="./js/script.js"></script>
+  <script>
+    var password = document.getElementById("password")
+      , confirm_password = document.getElementById("confirm_password");
+    function validatePassword() {
+      console.log("called validatePassword")
+      console.log(confirm_password.checkValidity())
+      if (password.value != confirm_password.value) {
+        confirm_password.setCustomValidity("Passwords Don't Match");
+      } else {
+        confirm_password.setCustomValidity('');
+      }
+    }
+    password.onchange = validatePassword;
+    confirm_password.onkeyup = validatePassword;
+
+    var currentUrl = window.location.href;
+    function getParameterValue(url, parameterName) {
+      parameterName = parameterName.replace(/[\[\]]/g, "\\$&");
+      var regex = new RegExp("[?&]" + parameterName + "(=([^&#]*)|&|#|$)"),
+        results = regex.exec(url);
+      if (!results) return null;
+      if (!results[2]) return '';
+      return decodeURIComponent(results[2].replace(/\+/g, " "));
+    }
+
+    // Usage
+    var validValue = getParameterValue(currentUrl, 'agent');
+    $('input[name="agent"]').val(validValue);
+
+    var validValue = getParameterValue(currentUrl, 'status');
+    var cells = $('.notifications');
+
+    if (validValue == "userTaken" || validValue == "numberTaken" || validValue == "error") {
+      message = validValue == "userTaken" ? "Username already taken." : validValue == "numberTaken" ? 'Phone Number already taken.' : 'Player Not Created';
+      $('.alert-danger-message').text(message);
+      document.querySelector('.alert-danger').style.display = 'block';
+
+      cells = $('.alert-danger');
+    } else if (validValue == "success") {
+      $('.alert-success-message').text("Player Register successfully");
+      document.querySelector('.alert-success').style.display = 'block';
+      cells = $('.alert-success');
+    }
+    setTimeout(function () {
+      cells.slideUp('slow');
+      setTimeout(function () {
+        cells.remove();
+      }, 1000);
+    }, 5000);
+
+
+
+  </script>
+</body>
+
+</html>

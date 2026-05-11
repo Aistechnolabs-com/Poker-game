@@ -1,0 +1,101 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+
+		<!-- Title -->
+		<h4 class="fw-bold py-3 mb-4">
+      <span class="text-muted fw-light">Dashboard /</span> Player Summary
+    </h4>
+		<!-- /Title -->
+		{% include "partition/notification.html" %}
+			
+		<section class="invoice">
+		  <!-- title row -->
+		  <div class="row">
+		    <div class="col-xs-12">
+		      <h2 class="page-header">
+		       
+		      </h2>
+		    </div>
+		    <!-- /.col -->
+		  </div>
+		  <!-- info row -->
+		 
+		  <!-- /.row -->
+
+		 <!-- Table player row -->
+		 <div class="row">
+		    <div class="col-xs-12 table-responsive">
+		    	<div class="col-xs-12">
+		    	  <h2 class="page-header">
+		    	    <i class=""></i> Player
+		    	    <small class="pull-right">Total Player: {{players.length}}</small>
+		    	  </h2>
+		    	</div>
+			     <table class="datatables-users table table-hover border-top">
+			        <thead>
+			        <tr>
+			        	<th>Player Name</th>
+			        	<th>BuyIn</th>
+			        	<th>Hand</th>
+			        	<!-- <th>ProfilePicId</th>
+			        	<th>SeatIndex</th>
+			        	<th>AllIn</th>
+			        	<th>AutoBuyin</th>
+			        	<th>DefaultActionCount</th>
+			        	<th>Blind</th>
+			        	<th>SideshowRequested</th>
+			        	<th>BuyInAmount</th> -->
+			        	<th>Player Profit</th>	
+			        </tr>
+			        </thead>
+			        <tbody>
+			        	{% if players.length==0 %}
+			        		<tr>
+			        			<td colspan="4" class="text-center">No Player data Available</td>
+			        		</tr>
+									{% elif players == null %}
+									<tr>
+			        			<td colspan="4" class="text-center">No Player data Available</td>
+			        		</tr>
+			        	{% else %}	
+				        	{% for player in players %}
+				        	<tr>
+								
+				        		<td>{{ player.name }}</td>
+				        		<td>{{ (player.buyin)}}</td>
+				        		<td>{{ player.hand }}</td>
+				        		<!-- <td>{{ player.profilePicId }}</td>
+				        		<td>{{ player.seatIndex }}</td>
+				        		<td>{{ player.allIn }}</td>
+				        		<td>{{ player.autoBuyin }}</td>
+				        		<td>{{ player.defaultActionCount }}</td>
+				        		<td>{{ player.blind }}</td>
+				        		<td>{{ player.sideshowRequested }}</td>
+				        		<td>{{ player.buyInAmount }}</td> -->
+				        		<td>{{ player.profit }}</td>
+				        	</tr>
+				        	{% endfor %}
+				        {% endif %}	
+			        </tbody>
+			     </table>
+		    </div>
+		    <!-- /.col -->
+		 </div>
+		 <!-- /.row -->
+
+ 
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+
+</script>
+{% endblock %}
+

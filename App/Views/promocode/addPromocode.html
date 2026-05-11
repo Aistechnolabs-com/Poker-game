@@ -1,0 +1,119 @@
+{% extends "partition/layout.html" %}
+
+
+{% block body %}
+
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+
+		<!-- Title -->
+		<h4 class="fw-bold py-3 mb-4">
+      <span class="text-muted fw-light">Dashboard /</span> Promocode table
+    </h4>
+		<!-- /Title -->
+		{% include "partition/notification.html" %}
+		<!-- Row -->
+		<section class="content">	
+			<div class="row">
+				<div class="col-sm-12">
+					<div class="card">
+						<div class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+							<div class="pull-left">
+								<h4 class="mb-0">Add Promocode</h4>
+							</div>
+							<div class="clearfix"></div>
+						</div>
+						<div class="">
+							<div class="card-body pt-3">
+								<div class="table-wrap">
+									<div class="card-datatable table-responsive text-nowrap">
+										{% if promocode %}
+										<form method="POST" action="/promocode/edit/{{promocode.id}}" class="form-horizontal" enctype="multipart/form-data" id="tableForm">
+											{% else %}
+											<form method="POST" action="/promocode/add" class="form-horizontal" enctype="multipart/form-data" id="tableForm">
+												{% endif %}
+												<table border="0" class="table display  pb-30">
+													<div class="col-sm-12">
+														<div class="">
+															<div class="card-body pt-3">
+															<!-- <input type="hidden" name="id" value="{{stacks.id}}"> -->
+																<div class="form-group">
+																	<label class="control-label mb-10 col-sm-2" for="name">Name:</label>
+																	<div class="col-sm-6"> 
+																		<input type="text" class="form-control"  id="name" placeholder="Enter Promocode Name" name="name" value="{{promocode.name}}" data-validation="letternumeric" 
+																		data-validation-allowing=" "
+																		data-validation-error-msg="Name is required">
+																	</div>
+																</div>
+																<div class="form-group">
+																	<label class="control-label mb-10 col-sm-2" for="status">Status:</label>
+																	<div class="col-sm-6"> 
+																		<input type="text" class="form-control"  id="status" placeholder="Enter Status" name="status" value="{{promocode.status}}" data-validation="letternumeric" 
+																		data-validation-allowing=" "
+																		data-validation-error-msg="Status is required">
+																	</div>
+																</div>
+																<div class="form-group">
+																	<label class="control-label mb-10 col-sm-2" for="code">Code:</label>
+																	<div class="col-sm-6"> 
+																		<input type="text" class="form-control"  id="code" placeholder="Enter Code" name="code" value="{{promocode.code}}" data-validation="letternumeric" 
+																		data-validation-allowing=" "
+																		data-validation-error-msg="Promocode is required">
+																	</div>
+																</div>
+																<div class="form-group">
+																	<label class="control-label mb-10 col-sm-2" for="image">Image:</label>
+																	<div class="col-sm-6"> 
+																		{% if promocode %}
+																			<img src="/{{promocode.image}}" width="100px" height="100px">
+																			<input type="file" class="form-control" id="image" name="image" >
+																		{% else %}
+																			<input type="file" class="form-control" id="image" name="image" data-validation="length mime"
+																			data-validation-length="min1"
+																			 data-validation-allowing="jpg, png, gif"data-validation-error-msg-mime="You can only upload images"data-validation-error-msg-length="Please uplaod Image">		 
+																		{% endif %}
+
+																		
+																	</div>
+																</div>
+															</div>
+														</div>
+													</div>
+													<tr>
+														<td colspan="2">
+															<input type="submit" class="btn btn-primary" value="Submit" id="btnsubmit">
+															<a href="/promocode" class="btn btn-secondary" id="btncancel">Cancel</a>
+														</td>
+													</tr>
+												</table>
+										</form>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+					<!-- /Row -->
+			</div>
+	 	</section>		
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+	$(document).ready( function () {
+		var host = window.location.origin;
+	} );
+	$.validate({
+		form : '#tableForm',
+		onSuccess : function($form) {
+		$('#btnsubmit').val('Please wait ...')
+		.attr('disabled','disabled');
+		$('#btncancel').hide();
+		}
+  	});
+</script>
+{% endblock %}

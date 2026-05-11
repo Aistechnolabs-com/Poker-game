@@ -1,0 +1,246 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+
+		<!-- Title -->
+		<h4 class="fw-bold py-3 mb-4">
+			<span class="text-muted fw-light">Dashboard /</span> All Users Chips History
+		</h4>
+		<!-- /Title -->
+		{% include "partition/notification.html" %}
+		<!-- Row -->
+		<section class="content">
+			<div class="row">
+				<div class="col-sm-12">
+					<div class="card">
+						<div class="card-header border-bottom">
+							<div class="row g-3 align-items-end">
+								<!-- Date Range -->
+								<div class="col-md-3">
+									<label class="form-label">Date Range</label>
+									<div class="input-group input-group-merge" style="cursor: pointer;">
+										<input type="text" class="form-control" id="reservation" name="range"
+											placeholder="Select Range" style="cursor: pointer;">
+									</div>
+								</div>
+
+								<!-- Submit Button -->
+								<div class="col-md-3">
+									<label class="form-label d-block">&nbsp;</label>
+									<button id="submit" class="btn btn-primary w-100">
+										<i class="bx bx-filter-alt me-1"></i> Filter Results
+									</button>
+								</div>
+								<div class="col-md-3"></div>
+								<div class="col-md-3"></div>
+								<!-- Total Balance -->
+								<div class="col-md-3">
+									<label class="form-label">Total Balance:</label>
+									<input type="text" class="form-control fw-bold text-primary" id="total_balance"
+										value="0.00" readonly>
+								</div>
+
+								<!-- System Balance -->
+								<div class="col-md-3">
+									<label class="form-label">System Balance:</label>
+									<input type="text" class="form-control fw-bold text-primary" id="system_balance"
+										value="0.00" readonly>
+								</div>
+
+
+							</div>
+						</div>
+						<div class="">
+							<div class="card-body pt-3">
+								<div class="table-wrap">
+									<div class="card-datatable table-responsive text-nowrap">
+										<input type="hidden" id="gameType" name="gameType">
+										<table id="myTable" class="datatables-users table table-hover border-top">
+											<thead>
+												<tr>
+													<th>Date & Time</th>
+													<th>User Id</th>
+													<th>Username</th>
+													<th>Email</th>
+													<th>Main Chips</th>
+													<th>Rake Chips</th>
+													<th>Chips</th>
+													<th>Role</th>
+
+												</tr>
+											</thead>
+											<tbody></tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+</div>
+
+{% endblock %}
+{% block Jscript %}
+
+<!-- <link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.47/css/bootstrap-datetimepicker.min.css"
+	integrity="sha256-yMjaV542P+q1RnH6XByCPDfUFhmOafWbeLPmqKh11zo=" crossorigin="anonymous" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.47/js/bootstrap-datetimepicker.min.js"
+	integrity="sha256-5YmaxAwMjIpMrVlK84Y/+NjCpKnFYa8bWWBbUHSBGfU=" crossorigin="anonymous"></script> -->
+
+<!-- 1. Pehle Popper JS load karein -->
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<!-- Tempus Dominus Styles -->
+<link rel="stylesheet"
+	href="https://cdn.jsdelivr.net/npm/@eonasdan/tempus-dominus@6.7.16/dist/css/tempus-dominus.min.css">
+<!-- Tempus Dominus JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/@eonasdan/tempus-dominus@6.7.16/dist/js/tempus-dominus.min.js"></script>
+
+
+<script>
+	$(document).ready(function () {
+		var host = window.location.origin;
+		$('#myTable').dataTable({
+			"ordering": false,
+			"autoWidth": false,
+			"oLanguage": {
+				"sSearch": "Username/User Id/Email",
+				"sEmptyTable": "No data available"
+			},
+		});
+
+		today = new Date();
+		today.setHours(0, 0, 0, 0);
+		var start = moment().subtract(29, 'days');
+		var end = moment();
+		$('#reservation').daterangepicker({
+			format: 'YYYY/MM/DD',
+			defaultDate: today,
+			widgetParent: '.card-header',
+			icons: {
+				time: 'bx bx-time',
+				date: 'bx bx-calendar',
+				up: 'bx bx-chevron-up',
+				down: 'bx bx-chevron-down',
+				previous: 'bx bx-chevron-left',
+				next: 'bx bx-chevron-right',
+				today: 'bx bx-screenshot',
+				clear: 'bx bx-trash',
+				close: 'bx bx-x'
+			}
+		})
+
+		$('body').on('click', '#submit', function () {
+			$('#myTable').dataTable().fnDestroy();
+			var date = $('#reservation').val()
+			let startDate = new Date(date)
+			let endDate = new Date(date)
+			startDate.setHours(0, 0, 0, 0);
+			endDate.setHours(23, 59, 59, 999);
+			$('#myTable').DataTable({
+				"oLanguage": {
+					"sSearch": "Username/User Id/Email"
+				},
+				"order": [[6, "desc"]],
+				"columnDefs": [{
+					"targets": [0, 1, 2, 4, 3, 5, 7],
+					"orderable": false
+				}],
+				"processing": true,
+				"serverSide": true,
+				"searching": true,
+				// "ordering": false,
+				"autoWidth": false,
+				"pageLength": 100,
+				"dom": 'Bfrtip',
+				"buttons": ['csv', 'excel'],
+				"ajax": {
+					"type": "GET",
+					"url": host + "/allUsersChips/getData?startDate=" + startDate + "&endDate=" + endDate,
+					"dataSrc": function (json) {
+						if (json.total_balance) {
+							$('#total_balance').val(parseFloat(json.total_balance).toFixed(2));
+						} else {
+							$('#total_balance').val('0.00');
+						}
+
+						if (json.system_balance) {
+							$('#system_balance').val(parseFloat(json.system_balance).toFixed(2));
+						} else {
+							$('#system_balance').val('0.00');
+						}
+						return json.data;
+					}
+
+				},
+				"columns": [
+					{
+						"data": "createdAt",
+						render: function (data, type, row) {
+							let dt = new Date(row.createdAt);
+							let date = dt.getDate();
+							let month = parseInt(dt.getMonth() + 1);
+							let year = dt.getFullYear();
+							let hours = dt.getHours();
+							let minutes = dt.getMinutes();
+							let ampm = hours >= 12
+								? 'pm'
+								: 'am';
+							hours = hours % 12;
+							hours = hours
+								? hours
+								: 12;
+							minutes = minutes < 10
+								? '0' + minutes
+								: minutes;
+							let createdAt = year + '/' + month + '/' + date + ' ' + hours + ':' + minutes + ' ' + ampm;
+							return createdAt;
+						}
+					}, { "data": "userId" },
+					{
+						"data": "username", render: function (data, type, row) {
+							return row.username = row.username ? row.username : row.role
+						}
+					}, {
+						"data": "email",
+					}, {
+						"data": "main_chips", render: function (data, type, row) {
+							return row.main_chips = row.main_chips ? parseFloat(row.main_chips).toFixed(2) : 0
+
+						}
+					}, {
+						"data": "rake_chips", render: function (data, type, row) {
+							return row.rake_chips = row.rake_chips ? parseFloat(row.rake_chips).toFixed(2) : 0
+
+						}
+					},
+					{
+						"data": "chips", render: function (data, type, row) {
+							return row.chips = row.chips ? parseFloat(row.chips).toFixed(2) : 0
+
+						}
+					}, {
+						"data": "role", render: function (data, type, row) {
+							return row.role = row.role ? row.role : "player"
+						}
+
+					},
+				]
+			});
+
+		});
+	});
+</script>
+</script>
+<script type="text/javascript" src="https://cdn.datatables.net/buttons/1.5.2/js/dataTables.buttons.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/buttons/1.5.2/js/buttons.flash.min.js"></script>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/buttons/1.5.2/js/buttons.html5.min.js"></script>
+{% endblock %}

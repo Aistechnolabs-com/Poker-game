@@ -1,0 +1,163 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+	<h4 class="fw-bold py-3 mb-4">
+		<span class="text-muted fw-light">Agent /</span> Profile
+	</h4>
+
+	{% include "partition/notification.html" %}
+
+	<div class="row">
+		<!-- Edit Profile -->
+		<div class="col-md-6 mb-4">
+			<div class="card h-100">
+				<div class="card-header d-flex justify-content-between align-items-center">
+					<h5 class="mb-0"><i class="bx bx-user-circle me-2"></i>Edit Profile</h5>
+				</div>
+				<div class="card-body pt-3">
+					<form action="/agent/profile/update" method="post">
+						<input type="hidden" name="id" value="{{agent._id}}">
+						<div class="mb-3">
+							<label class="form-label" for="firstname">Full Name*</label>
+							<div class="input-group input-group-merge">
+								
+								<input type="text" class="form-control" id="firstname" placeholder="Enter full name" required name="firstname" value="{{agent.firstname}}" data-validation="length required" data-validation-error-msg="Name is required">
+							</div>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="email">Email Address*</label>
+							<div class="input-group input-group-merge">
+								
+								<input type="email" class="form-control" required name="email" id="email" value="{{agent.email}}" data-validation="email">
+							</div>
+						</div>
+						<button type="submit" class="btn btn-primary mt-2">
+							<i class="bx bx-refresh me-1"></i> Update Profile
+						</button>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<!-- Change Password -->
+		<div class="col-md-6 mb-4">
+			<div class="card h-100">
+				<div class="card-header d-flex justify-content-between align-items-center">
+					<h5 class="mb-0"><i class="bx bx-key me-2"></i>Change Password</h5>
+				</div>
+				<div class="card-body pt-3">
+					<form action="/agent/profile/changePwd" method="post">
+						<input type="hidden" name="id" value="{{agent._id}}">
+						<div class="mb-3">
+							<label class="form-label" for="password">New Password*</label>
+							<div class="input-group input-group-merge">
+								
+								<input type="password" class="form-control" id="password" placeholder="············" name="pass_confirmation" data-validation="length" data-validation-length="min6">
+							</div>
+						</div>
+						<div class="mb-3">
+							<label class="form-label">Confirm Password*</label>
+							<div class="input-group input-group-merge">
+								
+								<input type="password" class="form-control" placeholder="············" name="pass" data-validation="confirmation">
+							</div>
+						</div>
+						<button type="submit" class="btn btn-warning mt-2">
+							<i class="bx bx-check-shield me-1"></i> Change Password
+						</button>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<!-- Change Avatar -->
+		<div class="col-md-6 mb-4">
+			<div class="card h-100">
+				<div class="card-header d-flex justify-content-between align-items-center">
+					<h5 class="mb-0"><i class="bx bx-image me-2"></i>Change Avatar</h5>
+				</div>
+				<div class="card-body pt-3">
+					<form action="/agent/profile/changeAvatar" method="post" enctype="multipart/form-data">
+						<input type="hidden" name="id" value="{{agent._id}}">
+						<div class="mb-3">
+							<label for="avatar" class="form-label">Upload New Avatar</label>
+							<div class="input-group">
+								<input type="file" class="form-control" id="avatar" name="avatar" required accept="image/*">
+							</div>
+							<div class="form-text">Allowed file types: png, jpg, jpeg.</div>
+						</div>
+						<button type="submit" class="btn btn-info mt-2">
+							<i class="bx bx-upload me-1"></i> Upload Avatar
+						</button>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<!-- Referral Link -->
+		<div class="col-md-6 mb-4">
+			<div class="card h-100">
+				<div class="card-header d-flex justify-content-between align-items-center">
+					<h5 class="mb-0"><i class="bx bx-link me-2"></i>Referral Link</h5>
+				</div>
+				<div class="card-body pt-3">
+					<p class="text-muted mb-4">Share this link to register players under your agent account.</p>
+					<div class="d-flex align-items-center gap-2">
+						<div class="flex-grow-1">
+							<input type="text" class="form-control referralLink-input" readonly value="{{App.baseUrl}}/webRegister/?agent={{agent.username}}">
+						</div>
+						<button onclick="copyReferralLink()" class="btn btn-primary btn-icon" id="copyBtn">
+							<i class="bx bx-copy"></i>
+						</button>
+					</div>
+					<div id="copy-status" class="text-success small mt-2" style="display: none;">
+						<i class="bx bx-check me-1"></i> Link copied to clipboard!
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+	function copyReferralLink() {
+		let input = document.querySelector('.referralLink-input');
+		input.select();
+		document.execCommand('copy');
+		
+		let status = document.getElementById('copy-status');
+		status.style.display = 'block';
+		
+		let btn = document.getElementById('copyBtn');
+		btn.classList.remove('btn-primary');
+		btn.classList.add('btn-success');
+		btn.innerHTML = '<i class="bx bx-check"></i>';
+		
+		setTimeout(() => {
+			status.style.display = 'none';
+			btn.classList.remove('btn-success');
+			btn.classList.add('btn-primary');
+			btn.innerHTML = '<i class="bx bx-copy"></i>';
+		}, 3000);
+	}
+
+	$(document).ready(function () {
+		// Validation initialization
+		if ($.validate) {
+			$.validate({
+				modules: 'security',
+				onModulesLoaded: function () {
+					if ($('input[name="pass_confirmation"]').displayPasswordStrength) {
+						$('input[name="pass_confirmation"]').displayPasswordStrength();
+					}
+				}
+			});
+		}
+	});
+</script>
+{% endblock %}

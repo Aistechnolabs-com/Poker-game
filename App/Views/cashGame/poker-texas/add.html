@@ -1,0 +1,481 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<!-- Main Content -->
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+
+		<!-- Title -->
+		<h4 class="fw-bold py-3 mb-4">
+			<span class="text-muted fw-light">Dashboard /</span> Poker Table
+		</h4>
+		{% include "partition/notification.html" %}
+		<!-- /Title -->
+
+		<section class="content">
+			<!-- Row -->
+			<div class="row">
+				<div class="col-sm-12">
+					<div class="card">
+						<div
+							class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+							<div class="pull-left">
+								{% if room %}
+								<h4 class="mb-0">Edit Poker Table</h4>
+								{% else %}
+								<h4 class="mb-0">Add Poker Table</h4>
+								{% endif %}
+							</div>
+							<div class="clearfix"></div>
+						</div>
+						<div class="">
+							<div class="card-body pt-3">
+								<div class="table-wrap">
+									<div class="card-datatable table-responsive text-nowrap">
+										{% if room %}
+										<form method="POST"
+											action="/regular-tournament/postEditTexasRegular/{{room.id}}"
+											class="form-horizontal" id="tableForm">
+											{% else %}
+											<form method="POST" action="/table/add" class="form-horizontal"
+												id="tableForm">
+												{% endif %}
+												<div class="row g-4 mb-4">
+													<!-- Left Column -->
+													<div class="col-md-6">
+														<div class="card-body p-0">
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="name">Name:</label>
+																<div class="col-sm-8">
+																	<input required="required" class="form-control"
+																		data-validation="length"
+																		data-validation-length=""
+																		data-validation-error-msg="TableName is required"
+																		data-validation-allowing=" " placeholder="Name"
+																		name="name" type="text" id="name"
+																		value="{{room.name}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="minPlayers">Minimum Players:</label>
+																<div class="col-sm-8">
+																	<input type="text" class="form-control"
+																		name="minPlayers" data-validation="number"
+																		placeholder="Minimum Players" value="2"
+																		readonly>
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="maxPlayers">Maximum Players:</label>
+																<div class="col-sm-8">
+																	<select required="required" class="form-control"
+																		data-validation="number"
+																		placeholder="Maximum Players" id="maxPlayers"
+																		name="maxPlayers">
+																		<option value="5">5</option>
+																		<option value="9">9</option>
+																	</select>
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="tablePrivacy">Table Privacy:</label>
+																<div class="col-sm-8">
+																	<select class="form-control" name="tablePrivacy"
+																		id="tablePrivacy">
+																		<option value="public" {{ "selected" if
+																			room.tablePrivacy=='public' else "" }}>
+																			Public</option>
+																		<option value="private" {{ "selected" if
+																			room.tablePrivacy=='private' else "" }}>
+																			Private</option>
+																	</select>
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center"
+																{%if(room.tablePrivacy=='private' ) %}
+																style="display: flex;" {% else %} style="display: none;"
+																{% endif %} id="password_div">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="tablePassword">Password:</label>
+																<div class="col-sm-8">
+																	<input type="password" class="form-control"
+																		name="tablePassword" id="tablePassword"
+																		placeholder="Table Password"
+																		value="{{room.tablePassword}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="isGPSRestriction">GPS Restriction:</label>
+																<div class="col-sm-8">
+																	<select class="form-control" name="isGPSRestriction"
+																		id="isGPSRestriction">
+																		<option value="false" {{ "selected" if
+																			room.isGPSRestriction=='false' else "" }}>
+																			Inactive</option>
+																		<option value="true" {{ "selected" if
+																			room.isGPSRestriction=='true' else "" }}>
+																			Active</option>
+																	</select>
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center"
+																{%if(room.isGPSRestriction=='true' ) %}
+																style="display: flex;" {% else %} style="display: none;"
+																{% endif %} id="radiousPoint_div">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="radiousPoint">Radius Point (Meters):</label>
+																<div class="col-sm-8">
+																	<input type="number" class="form-control"
+																		id="radiousPoint" data-validation="number"
+																		data-validation-allowing="float"
+																		placeholder="Enter radius in meters"
+																		name="radiousPoint">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="isIPAddressRestriction">IP Address
+																	Restriction:</label>
+																<div class="col-sm-8">
+																	<select class="form-control"
+																		name="isIPAddressRestriction"
+																		id="isIPAddressRestriction">
+																		<option value="false" {{ "selected" if
+																			room.isIPAddressRestriction=='false' else ""
+																			}}>Inactive</option>
+																		<option value="true" {{ "selected" if
+																			room.isIPAddressRestriction=='true' else ""
+																			}}>Active</option>
+																	</select>
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="isCashGame">GameType:</label>
+																<div class="col-sm-8">
+																	<select class="form-control" name="isCashGame"
+																		id="type">
+																		<option value="true" {{ "selected" if
+																			room.isCashGame==true else "" }}>Cash
+																		</option>
+																		<option value="false" {{ "selected" if
+																			room.isCashGame==false else "" }}>Chips
+																		</option>
+																	</select>
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="tableType">Table Type:</label>
+																<div class="col-sm-8">
+																	<select class="form-control" name="tableType"
+																		id="tableType">
+																		<option value="texas" {{ "selected" if
+																			room.tableType=='texas' else "" }}>Texas
+																		</option>
+																		<option value="omaha" {{ "selected" if
+																			room.tableType=='omaha' else "" }}>Omaha
+																		</option>
+																		<option value="PLO5" {{ "selected" if
+																			room.tableType=='PLO5' else "" }}>PLO5
+																		</option>
+																		<option value="PLO6" {{ "selected" if
+																			room.tableType=='PLO6' else "" }}>PLO6
+																		</option>
+																	</select>
+																</div>
+															</div>
+														</div>
+													</div>
+
+													<!-- Right Column -->
+													<div class="col-md-6">
+														<div class="card-body p-0">
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="gameSpeed">Speed:</label>
+																<div class="col-sm-8">
+																	<select class="form-control" name="gameSpeed"
+																		id="gameSpeed">
+																		<option value="fast" {{ "selected" if
+																			room.type=='fast' else "" }}>15</option>
+																		<option value="regular" {{ "selected" if
+																			room.type=='regular' else "" }}>20</option>
+																		<option value="slow" {{ "selected" if
+																			room.type=='slow' else "" }}>30</option>
+																	</select>
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="limit">Limit:</label>
+																<div class="col-sm-8">
+																	<select class="form-control" name="limit"
+																		id="limit">
+																		<option value="limit" {{ "selected" if
+																			room.isLimitGame=='limit' else "" }}>Limit
+																		</option>
+																		<option value="no_limit" {{ "selected" if
+																			room.isLimitGame=='no_limit' else "" }}>No
+																			Limit</option>
+																		<option value="pot_limit" {{ "selected" if
+																			room.isLimitGame=='pot_limit' else "" }}>Pot
+																			Limit</option>
+																	</select>
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="stacks">Stacks:</label>
+																<div class="col-sm-8">
+																	<select required="required" class="form-control"
+																		id="stacks" name="stacks">
+																		{% for item in stacks %}
+																		<option value="{{item.id}}" {{ "selected" if
+																			item.minStack==room.smallBlind }}>{{
+																			item.minStack }}/{{ item.maxStack }}
+																		</option>
+																		{% endfor %}
+																	</select>
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="minBuyIn">MinBuyIn:</label>
+																<div class="col-sm-8">
+																	<input required="required" class="form-control"
+																		data-validation="length"
+																		data-validation-length=""
+																		data-validation-error-msg="MinBuyIn is required"
+																		data-validation-allowing=" "
+																		placeholder="MinBuyIn" name="minBuyIn"
+																		type="number" id="minBuyIn"
+																		value="{{room.minBuyIn}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="maxBuyIn">MaxBuyIn:</label>
+																<div class="col-sm-8">
+																	<input required="required" class="form-control"
+																		data-validation="maxBuyIn"
+																		placeholder="MaxBuyIn" name="maxBuyIn"
+																		type="number" id="maxBuyIn"
+																		value="{{room.maxBuyIn}}">
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="runItTwice">Run It Twice:</label>
+																<div class="col-sm-8">
+																	<select class="form-control" name="runItTwice"
+																		id="runItTwice">
+																		<option value="Off" {{ "selected" if
+																			room.runItTwice=='Off' else "" }}>Off
+																		</option>
+																		<option value="On-Mandatory" {{ "selected" if
+																			room.runItTwice=='On-Mandatory' else "" }}>
+																			Mandatory</option>
+																		<option value="On-Optional" {{ "selected" if
+																			room.runItTwice=='On-Optional' else "" }}>
+																			Optional</option>
+																	</select>
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="straddle">Straddle:</label>
+																<div class="col-sm-8">
+																	<select class="form-control" name="straddle"
+																		id="straddle">
+																		<option value="Off" {{ "selected" if
+																			room.straddle=='Off' else "" }}>Off</option>
+																		<option value="On-Mandatory" {{ "selected" if
+																			room.straddle=='On-Mandatory' else "" }}>
+																			Mandatory</option>
+																		<option value="On-Optional" {{ "selected" if
+																			room.straddle=='On-Optional' else "" }}>
+																			Optional</option>
+																	</select>
+																</div>
+															</div>
+															<div class="mb-3 row align-items-center">
+																<label class="col-sm-4 col-form-label text-sm-end"
+																	for="queue">Queue:</label>
+																<div class="col-sm-8">
+																	<select class="form-control" name="queue"
+																		id="queue">
+																		<option value="false" {{ "selected" if
+																			room.queue==false else "" }}>Off</option>
+																		<option value="true" {{ "selected" if
+																			room.queue==true else "" }}>On</option>
+																	</select>
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+												<div class="row">
+													<div class="col-12 d-flex justify-content-start gap-2">
+														<input type="submit" class="btn btn-primary" value="Submit"
+															id="btnsubmit">
+														<a href="/table" class="btn btn-secondary"
+															id="btncancel">Cancel</a>
+													</div>
+												</div>
+											</form>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<!-- /Row -->
+		</section>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+	$(document).ready(function () {
+		var host = window.location.origin;
+	});
+
+	$.validate({
+		form: '#tableForm',
+		onSuccess: function ($form) {
+			$('#btnsubmit').val('Please wait ...')
+				.attr('disabled', 'disabled');
+			$('#btncancel').hide();
+		}
+	});
+
+	$('#isGPSRestriction').change(function () {
+		var isGPSRestriction = $('#isGPSRestriction  option:selected').val();
+		if (isGPSRestriction == "true") {
+			$('#radiousPoint_div').show();
+		} else {
+			$('#radiousPoint_div').hide();
+		}
+	});
+
+
+	$('#tablePrivacy').change(function () {
+		var tablePrivacy = $('#tablePrivacy option:selected').val();
+		if (tablePrivacy == "private") {
+			$('#password_div').show();
+		} else {
+			$('#password_div').hide();
+		}
+	});
+
+	$('#tableType').change(function () {
+		// alert( this.value );
+		if (this.value == "PLO5" || this.value == "PLO6") {
+			$('#limit option[value="pot_limit"]').prop("selected", true);
+			$('#limit').prop('disabled', true);
+		} else {
+			$('#limit').prop('disabled', false);
+		}
+		let maxplayerHtml = ''
+		let plyerLength = [5, 9]
+		// this.value == "PLO5" ? plyerLength = 7 : this.value == "PLO6" ? plyerLength = 6 : plyerLength = 9 //8
+		for (let i = 0; i < plyerLength.length; i++) {
+			if ((this.value == "PLO5" || this.value == "PLO6") && i == 1) {
+				continue
+			}
+			maxplayerHtml += "<option value=" + plyerLength[i] + " selected>" + plyerLength[i] + "</option>"
+		}
+		$("#maxPlayers").html(maxplayerHtml)
+
+	});
+
+
+	$.formUtils.addValidator({
+		name: 'maxBuyIn',
+		validatorFunction: function (value, $el, config, language, $form) {
+			console.log("test")
+			let minBuyIn = $('#minBuyIn').val() || 0;
+			return Number(value) > Number(minBuyIn);
+		},
+		errorMessage: 'MaxBuyIn should be greater then MinBuyIn.',
+		errorMessageKey: 'badMinNumber'
+	});
+	$(function () {
+		// $("#buy_in_from").datepicker({dateFormat: 'yy-mm-dd'}).val();
+		// $("#date").datepicker({dateFormat: 'yy-mm-dd'}).val();
+		// $('#time').clockpicker({
+		// 	autoclose: true
+		// });
+
+		$("#buy_in_from").datepicker({
+			format: 'yyyy-mm-dd',
+			autoclose: true,
+			// endDate: 'today',
+		}).on('changeDate', function (selected) {
+			var startDate = new Date(selected.date.valueOf());
+			$('#date').datepicker('setStartDate', startDate);
+		}).on('clearDate', function (selected) {
+			$('#date').datepicker('setStartDate', null);
+		});
+		$("#date").datepicker({
+			format: 'yyyy-mm-dd',
+			autoclose: true,
+			// endDate: 'today',
+		}).on('changeDate', function (selected) {
+			var startDate = new Date(selected.date.valueOf());
+			$('#buy_in_from').datepicker('setStartDate', startDate);
+		}).on('clearDate', function (selected) {
+			$('#buy_in_from').datepicker('setStartDate', null);
+		});
+	});
+
+	function calculatFee() {
+
+		var buy_in = $('#tex_buy_in').val();
+		var entry_fee = $('#tex_entry_fee').val();
+
+		if (buy_in != '' && entry_fee != '') {
+			if ($.isNumeric(buy_in) && $.isNumeric(entry_fee)) {
+				var feemain = parseFloat(buy_in) * (parseFloat(entry_fee) / 100);
+				var fee = parseFloat(buy_in) + parseFloat(feemain);
+				fee += ' (Buy-in : ' + buy_in + ' + ' + feemain + ' Entry Fee)';
+				$('#tex_fee').val(fee);
+			} else {
+				// alert('Plese enter numeric value for buy-in and entry fee.');
+			}
+		}
+	}
+	function calculatOmhFee() {
+
+		var buy_in = $('#omh_buy_in').val();
+		var entry_fee = $('#omh_entry_fee').val();
+
+		if (buy_in != '' && entry_fee != '') {
+			if ($.isNumeric(buy_in) && $.isNumeric(entry_fee)) {
+				var feemain = parseFloat(buy_in) * (parseFloat(entry_fee) / 100);
+				var fee = parseFloat(buy_in) + parseFloat(feemain);
+				fee += ' (Buy-in : ' + buy_in + ' + ' + feemain + ' Entry Fee)';
+				$('#omh_fee').val(fee);
+			} else {
+				// alert('Plese enter numeric value for buy-in and entry fee.');
+			}
+		}
+	}
+
+	var showValue = function (val) {
+		document.getElementById('turnTime').value = parseInt(val);
+	}
+	calculatOmhFee();
+	calculatFee();
+</script>
+{% endblock %}

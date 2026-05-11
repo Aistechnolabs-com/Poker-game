@@ -1,0 +1,125 @@
+{% extends "partition/layout.html" %}
+
+{% block body %}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+	<h4 class="fw-bold py-3 mb-4">
+		<span class="text-muted fw-light">Agent /</span> {{ "Edit Agent" if agent else "Add Agent" }}
+	</h4>
+
+	{% include "partition/notification.html" %}
+
+	<div class="row">
+		<div class="col-md-12">
+			<div class="card mb-4">
+				<h5 class="card-header">{{ "Edit Agent Details" if agent else "New Agent Details" }}</h5>
+				<div class="card-body">
+					<form method="POST" action="{{ '/agentEdit/' + agent._id if agent else '/addAgent' }}"
+						name="adduser" class="row g-3">
+						<!-- Left Column -->
+						<div class="col-md-6">
+							<div class="row mb-3">
+								<label class="col-sm-3 col-form-label" for="username">Username</label>
+								<div class="col-sm-9">
+									<div class="input-group input-group-merge">
+
+										<input type="text" class="form-control" id="username"
+											placeholder="Enter username" required name="username"
+											value="{{agent.username}}" data-validation="length alphanumeric"
+											data-validation-error-msg="Username is required">
+									</div>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<label class="col-sm-3 col-form-label" for="password">Password</label>
+								<div class="col-sm-9">
+									<div class="input-group input-group-merge">
+
+										<input type="password" class="form-control" id="password"
+											placeholder="{{ 'Leave blank to keep same' if agent else 'Enter password' }}"
+											data-minlength="6" name="password" {{ "required" if not agent }}
+											data-validation="length" data-validation-length="min6">
+									</div>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<label class="col-sm-3 col-form-label" for="status">Status</label>
+								<div class="col-sm-9">
+									<select class="form-control" name="status" id="status">
+										<option value="active" {{ "selected" if agent.status=='active' else "" }}>Active
+										</option>
+										<option value="Block" {{ "selected" if agent.status=='Block' else "" }}>Block
+										</option>
+									</select>
+								</div>
+							</div>
+						</div>
+
+						<!-- Right Column -->
+						<div class="col-md-6">
+							<div class="row mb-3">
+								<label class="col-sm-3 col-form-label" for="email">Email</label>
+								<div class="col-sm-9">
+									<div class="input-group input-group-merge">
+
+										<input type="email" class="form-control" {{ "readonly disabled" if agent else ""
+											}} required placeholder="Enter Email" name="email" id="email"
+											value="{{agent.email}}" data-validation="email">
+									</div>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<label class="col-sm-3 col-form-label" for="mobile">Mobile</label>
+								<div class="col-sm-9">
+									<div class="input-group input-group-merge">
+
+										<input type="text" class="form-control" id="mobile"
+											placeholder="Enter mobile number" required name="mobile"
+											value="{{agent.mobile}}" data-validation="number">
+									</div>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<label class="col-sm-3 col-form-label" for="commission">Commission</label>
+								<div class="col-sm-9">
+									<select {% if agent.commission and is_admin !='yes' %} disabled {% endif %}
+										class="form-control" id="commission" name="commission"
+										data-validation="number,required">
+										<option value="">Select Commission %</option>
+										{% for item in agentCommision %}
+										<option value="{{ item }}" {% if item==agent.commission %} selected {% endif %}>
+											{{ item }}%</option>
+										{% endfor %}
+									</select>
+								</div>
+							</div>
+						</div>
+
+						<div class="col-12 d-flex justify-content-end gap-2">
+							<button type="submit" class="btn btn-primary">
+								<i class="bx bx-check me-1"></i> {{ "Update Agent" if agent else "Create Agent" }}
+							</button>
+							<a href="/agents" class="btn btn-label-secondary">
+								<i class="bx bx-x me-1"></i> Cancel
+							</a>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block Jscript %}
+<script>
+	$(document).ready(function () {
+		// Form validation could be re-initialized here if using a specific library
+	});
+</script>
+{% endblock %}

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" rel="preload" href="https://www.hivelance.com/front/css/bootstrap.min.css">
+
+  <link rel="stylesheet" href="/dist/css/toastr.min.css">
+  
+
+  <style>
+    *,
+    body,
+    html,
+    li,
+    ul,
+    figure {
+      margin: 0;
+      padding: 0;
+    }
+
+    * {
+      scroll-behavior: smooth;
+      box-sizing: border-box;
+    }
+
+    .page-wrapper {
+      display: -webkit-flex;
+      display: -ms-flexbox;
+      display: flex;
+      -webkit-flex-direction: column;
+      -ms-flex-direction: column;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .main-content {
+      -webkit-flex-grow: 1;
+      flex-grow: 1;
+    }
+
+    .header {
+      padding: 15px 0;
+    }
+
+    .logo {
+      text-align: center;
+    }
+
+    .logo img {
+      height: 120px;
+      object-fit: contain;
+    }
+
+    .message .alert-message {
+      color: #dc3232;
+      font-size: 18px;
+      margin-top: 10px;
+      text-align: center;
+      line-height: 22px;
+      font-weight: 400;
+    }
+
+
+    .tbl-delete {
+      margin-top: 70px;
+      margin-bottom: 50px;
+      margin-left: auto;
+      margin-right: auto;
+      max-width: 400px;
+      border: 1px solid #000;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .tbl-delete .tableheader {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .tbl-delete .delete-input {
+      width: 100%;
+      height: 40px;
+      border: 1px solid #000;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-family: open sans, sans-serif;
+      color: #495057;
+      font-weight: 400;
+    }
+
+    .tbl-delete .delete-input::placeholder {
+      color: #495057;
+      opacity: 1;
+    }
+
+    .tbl-delete .delete-input::-ms-input-placeholder {
+      color: #495057;
+    }
+
+    .tbl-delete .btnSubmit {
+      font-size: 16px;
+      font-weight: 600;
+      font-family: poppins, sans-serif;
+      color: #000;
+      background: #ffa91b;
+      display: inline-block;
+      line-height: 54px;
+      padding: 0 40px;
+      border: 1px solid #ffa91b;
+      border-radius: 40px;
+      transition: all .5s ease;
+      -moz-transition: all .5s ease;
+      -webkit-transition: all .5s ease;
+      -ms-transition: all .5s ease;
+      -o-transition: all .5s ease;
+      cursor: pointer;
+      box-shadow: inset 0px 0px 10px #fff;
+      margin-top: 20px;
+    }
+
+    .footer {
+      background: #000000;
+      padding: 15px 0;
+      margin-top: auto;
+    }
+
+    .notification-bar {
+      color: #fff;
+      font-size: 16px;
+      line-height: 28px;
+      font-weight: 400;
+      font-family: "Open Sans", sans-serif;
+    }
+
+
+    @media only screen and (max-width: 1380px) {}
+
+    @media only screen and (max-width: 1180px) {}
+
+    @media only screen and (max-width: 991px) {
+      .logo img {
+        height: 100px;
+      }
+
+      .tbl-delete {
+        margin-top: 35px;
+        margin-bottom: 35px;
+      }
+    }
+
+    @media only screen and (max-width: 767px) {}
+
+    @media only screen and (max-width: 480px) {}
+  </style>
+</head>
+
+<body>
+
+  <div class="content-wrapper">
+    <section class="header">
+      <div class="container">
+        <div class="logo">
+          <a href="#">
+            <!-- <img src="./images/new-logo.png" alt="" width="140" height="42"> -->
+            <img src="/dist/img/logo.png" alt="" width="140" height="42">
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="main-content">
+
+      <section class="message">
+        <div class="container">
+          <div class="alert-message">
+            Please verify your registered Email address/Phone number to delete your account.
+          </div>
+        </div>
+      </section>
+
+      <section class="tbl-delete-form mailform">
+        <div class="container">
+          <div class="tbl-delete">
+            <div class="tableheader">Enter Your Phone/Email</div>
+            <div class="table-row">
+              <input type="text" name="email" placeholder="Phone/Email" class="delete-input email" required="">
+            </div>
+            <div class="tablebutton">
+              <button name="submit_email" class="btn btnSubmit btn-primary" id="btnSubmit10">Submit</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tbl-delete-form otpform" style="display: none;">
+        <div class="container">
+          <div class="tbl-delete">
+            <div class="tableheader">Enter OTP</div>
+            <div class="table-row">
+              <input type="text" name="otp" placeholder="OTP" class="otp" required="">
+            </div>
+            <div class="tablebutton">
+              <button name="submit_email" id="submitbtn11" class="btn btnSubmit btn-primary">Submit</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="footer">
+      <div class="container">
+        <div class="notification-bar" style="text-align: center;">
+          <strong> T&C Apply. For 18+ only..</strong>
+
+        </div>
+      </div>
+    </section>
+  </div>
+
+</body>
+
+</html>
+<script src="/vendors/bower_components/jquery/dist/jquery.min.js"></script>
+<script type="text/javascript" src="/dist/js/toastr.min.js"></script>
+<script type="text/javascript">
+  // var frm = $('#userVerify');
+  // frm.submit(function (e) {
+  //   e.preventDefault();
+  //   $.ajax({
+  //     type: frm.attr('method'),
+  //     url: frm.attr('action'),
+  //     data: frm.serialize(),
+  //     success: function (data) {
+  //       console.log('Submission was successful.');
+  //       console.log(data);
+  //     },
+  //     error: function (data) {
+  //       console.log('An error occurred.');
+  //       console.log(data);
+  //     },
+  //   });
+  // });
+  var email1 = ''
+  $('#btnSubmit10').on('click', function () {
+    console.log("Submit----");
+    var host = window.location.origin;
+    let email = $('.email').val()
+    console.log("email---", email);
+    $.ajax({
+      type: 'post',
+      url: host + "/accountVerify",
+      data: { email: email },
+      success: function (resultData) {
+        console.log(resultData);
+        if (resultData.status == "success") {
+          email1 = resultData.email
+          $('.otpform').css({ "display": "block" })
+          $('.mailform').css({ "display": "none" })
+        }else{
+          console.log("sadsadsadasdasdssa");
+          $.toast({ heading: 'Error', text: resultData.message, position: 'top-right', icon: 'error' });
+        }
+      }
+    });
+  })
+  $('#submitbtn11').on('click', function () {
+    console.log("Submit otp----");
+    var host = window.location.origin;
+    let otp = $('.otp').val()
+    console.log("otp---", otp, email1);
+    $.ajax({
+      type: 'post',
+      url: host + "/otpVerify",
+      data: { otp: otp, email: email1 },
+      success: function (resultData) {
+        if (resultData.status == "success") {
+          $.toast({ heading: 'Success', text: resultData.message, position: 'top-right', icon: 'success' });
+          // location.reload();
+        } else {
+          $.toast({ heading: 'Error', text: resultData.message, position: 'top-right', icon: 'error' });
+        }
+
+      }
+    });
+  })
+</script>

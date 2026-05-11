@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poker 3D - PayFast</title>
+<link rel="stylesheet" type="text/css" href="css/bootstrap.min.css">
+<link rel="stylesheet" type="text/css" href="css/font-awesome.min.css">
+<link rel="stylesheet" type="text/css" href="css/style.css">
+<link rel="shortcut icon" href="/dist/img/favicon.ico">
+
+<style>
+	#loading {
+		background: url('img/loading.gif') no-repeat center center;
+		position: absolute;
+		top: 0;
+		left: 0;
+		height: 100%;
+		width: 100%;
+		z-index: 9999999;
+	}
+
+	#depositChips:disabled {
+		background-color: transparent;
+	}
+
+	.btn-default {
+		background-image: linear-gradient(to bottom, #f85c72, #eb4959, #dd3640, #cd2125, #bb0506);
+	}
+</style>
+
+<body>
+	<section>
+		<div class="account-overview">
+			<div class="container-fluid">
+				<div class="row">
+					<div class="col-md-12">
+						<h2 class="page-title">PayFast</h2>
+						<a href="index.html" class="back_btn"><i class="fa fa fa-angle-left"></i>Back</a>
+						<div class="row" style="margin-top: 57px;">
+							<div class="col-md-12">
+								<form action="https://sandbox.payfast.co.za​/eng/process" method="POST" id="payfast">
+									<input type="hidden" id="merchant_id" name="merchant_id" />
+									<input type="hidden" id="merchant_key" name="merchant_key" />
+
+									<input type="hidden" name="return_url" id="return_url" value="" />
+									<input type="hidden" name="cancel_url" id="cancel_url" value="" />
+									<input type="hidden" name="notify_url" id="notify_url" value="" />
+									<div id="loading"class="col-sm-6 pt-2"></div>
+									<div class="col-md-12">
+										<div class="col-md-3"></div>
+										<div class="form-group col-md-6">
+											<div class="row">
+												<label class="col-md-3 col-form-label" for="depositChips">Deposit USD:</label>
+												<div class="col-md-6">
+													<input type="number" name="custom_str1" id="depositChips" class="form-control" placeholder="Enter amount in USD" value="">
+													<label class="col-form-label">1 USD = 1 Chip</label>
+													<div class="clearfix"></div>
+													<label class="col-form-label zarRate"></label>
+												</div>
+											</div>
+										</div>
+										<div class="col-md-3">
+											<div class="form-group pull-left">
+												<div class="row">
+													<div class="col-lg-4 col-lg-offset-3 col-sm-offset-3">
+														<input type="button" onclick="handleSubmit()" id="purchaseBtn" name="requestType" class="btn-comn p-lr-15" value="Deposit">
+													</div>
+												</div>
+											</div>
+										</div>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<script src="js/jquery-3.2.1.min.js"></script>
+	<script src="js/bootstrap.min.js"></script>
+	<script src="js/sweetalert.min.js"></script>
+	<script src="https://www.jquery-az.com/boots/js/bootstrap-filestyle.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/blueimp-md5/2.19.0/js/md5.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+
+	<script>
+		var rates = null;
+		var uuid = create_UUID();
+		// Set variables localStorage 
+		$(document).ready(function () {
+			var host = window.location.origin;
+
+			/* Authenticating player & getting payfast keys by calling API to backend */
+			$.ajax({
+				type: 'get',
+				url: host + "/getPayfastMerchantKeys",
+				success: function (result) {
+					if(result.status == "fail"){
+						$('#loading').hide();
+						swal('Alert', result.message, 'error');
+						localStorage.removeItem("paymentId");
+						disablePageClicks();
+					}
+					else if(result.status == "expired"){
+						$('#loading').hide();
+						swal('Alert', result.message, 'error');
+						localStorage.removeItem("paymentId");
+						localStorage.removeItem('user');
+						disablePageClicks();
+					}
+					else {
+						if(result.result && result.result.merchant_id && result.result.merchant_key){
+							$("#merchant_id").val(result.result.merchant_id);
+							$("#merchant_key").val(result.result.merchant_key);
+
+							if(result.env && result.env == "production"){
+								$("#payfast").attr("action", "https://www.payfast.co.za/eng/process");
+							}
+
+							$.ajax({
+								type: 'POST',
+								url: host + '/getRates',
+								data: {},
+								success: function (resp) {
+									$('#loading').hide();
+									if(resp.status == "success"){
+										rates = resp.result;
+										if(!rates || !rates["USD"] || !rates["ZAR"]){
+											console.log("ZAR currency conversation rate not found");
+											swal('Error', 'PayFast deposit is currently not working.\nPlease try again later..!!', 'error');
+											localStorage.removeItem("paymentId");
+											disablePageClicks();
+										}
+									}
+								},
+							});
+						}
+						else {
+							$('#loading').hide();
+							swal('Alert', "Account is not setup", 'error');
+							localStorage.removeItem("paymentId");
+							disablePageClicks();
+						}
+					}
+				},
+				error: function (data) {
+					$('#loading').hide();
+					console.log("Error from getPayfastMerchantKeys :", data);
+					swal('Alert', (data.message) ? data.message : "Error setting up payfast account", 'error');
+					localStorage.removeItem("paymentId");
+					disablePageClicks();
+				}
+			});
+
+			document.getElementById('return_url').setAttribute('value', host + '/Essentials/payfast.html');
+			document.getElementById('cancel_url').setAttribute('value', host + '/Essentials/payfast.html');
+			document.getElementById('notify_url').setAttribute('value', host + '/notify_url');
+
+			let localStorageData = JSON.parse(localStorage.getItem('user'));
+			if(localStorageData){
+				for (let i = 0; i < Object.keys(localStorageData).length; i++) {
+					if (Object.keys(localStorageData)[i] === '_id' || Object.keys(localStorageData)[i] === 'mobile') {
+						continue;
+					}
+					if (Object.keys(localStorageData)[i] === 'username') {
+						$('<input>').attr({
+							type: 'hidden',
+							name: 'name_first',
+							value: localStorageData[Object.keys(localStorageData)[i]]
+						}).appendTo('form');
+
+						$('<input>').attr({
+							type: 'hidden',
+							name: 'name_last',
+							value: localStorageData[Object.keys(localStorageData)[i]]
+						}).appendTo('form');
+
+						$('<input>').attr({
+							type: 'hidden',
+							name: 'email_address',
+							value: localStorageData[Object.keys(localStorageData)[i]] + "@gmail.com"
+						}).appendTo('form');
+					} else {
+						$('<input>').attr({
+							type: 'hidden',
+							name: Object.keys(localStorageData)[i],
+							value: localStorageData[Object.keys(localStorageData)[i]]
+						}).appendTo('form');
+					}
+				}
+
+				if (localStorage.getItem("paymentId")) {
+					let paymentId = localStorage.getItem("paymentId");
+					var host = window.location.origin;
+
+					// check Successfully Payment Done
+					$.ajax({
+						type: 'post',
+						url: host + "/checkPreviousPayment",
+						data: {
+							playerId: localStorageData._id,
+							m_payment_id: paymentId
+						},
+						success: function (result) {
+							console.log('---result from checkPreviousPayment---', result);
+							localStorage.removeItem("paymentId");
+							if (result.status == "success" && result.isPaymentDone === true) {
+								// check paymentId
+								$('#loading').hide();
+								swal('Success', 'Your Payment Has Been Received', 'success');
+							} else {
+								$('#loading').hide();
+								swal('Alert', 'Your payment could not be completed', 'error');
+							}
+						},
+						error: function (data) {
+							console.log(data.status + ':' + data.statusText, data.responseText);
+							localStorage.removeItem("paymentId");
+							$('#loading').hide();
+							swal('Alert', data.responseText, 'error');
+						}
+					});
+				}
+			}
+			else {
+				$('#loading').hide();
+				swal('Alert', "Your session expired", 'error');
+				localStorage.removeItem("paymentId");
+				disablePageClicks();
+			}
+		});
+
+		async function handleSubmit() {
+			$("#purchaseBtn").attr("disabled", true);
+			$('#loading').show();
+			let dateTimeStr = createDateTime();
+			let nowDate = dateTimeStr.year + '/' + dateTimeStr.month + '/' + dateTimeStr.date + ' ' + dateTimeStr.hour + ':' + dateTimeStr.minute + ':' + dateTimeStr.second;
+			let localStorageData = JSON.parse(localStorage.getItem('user'));
+
+			const amount = $("#depositChips").val();
+			if (amount <= 0) {
+				$('#loading').hide();
+				swal('Alert', "Please enter valid USD amount", 'error');
+				$("#purchaseBtn").attr("disabled", false);
+				return false;
+			}
+			if (localStorage.getItem("user") === null) {
+				$('#loading').hide();
+				swal('Alert', "Your session expired", 'error');
+				$("#purchaseBtn").attr("disabled", false);
+				return false;
+			} else {
+				amountEndered(amount, nowDate);
+			}
+
+			$('<input>').attr({
+				type: 'hidden',
+				name: 'amount',
+				value: parseFloat(parseFloat(await getExchangeRates(amount)).toFixed(2))
+			}).appendTo('form');
+
+			$('<input>').attr({
+				type: 'hidden',
+				name: 'm_payment_id',
+				value: uuid
+			}).appendTo('form');
+
+			$('<input>').attr({
+				type: 'hidden',
+				name: 'item_name',
+				value: 'PayFast Deposit By ' + localStorageData.username + " On " + nowDate
+			}).appendTo('form');
+
+			$('<input>').attr({
+				type: 'hidden',
+				name: 'custom_str2',
+				value: localStorageData._id
+			}).appendTo('form');
+
+			localStorage.setItem('paymentId', uuid);
+			// console.log("$('#payfast').serializeArray()", $('#payfast').serializeArray());
+			$('#payfast').submit();
+		}
+
+		async function amountEndered(amount, nowDate) {
+			try {
+				var host = window.location.origin;
+				let localStorageData = JSON.parse(localStorage.getItem('user'));
+				var host = window.location.origin;
+				const myData = {};
+				myData.playerId = localStorageData._id;
+				myData.m_payment_id = uuid;
+				myData.item_name = 'PayFast Deposit By ' + localStorageData.username + " On " + nowDate;
+				myData.amount_gross = parseFloat(parseFloat(await getExchangeRates(amount)).toFixed(2));
+				myData.custom_str1 = amount;
+				myData.name_first = localStorageData.username;
+				myData.email_address = localStorageData.username + "@gmail.com";
+				console.log('myData', myData);
+
+				// Create Transaction
+				$.ajax({
+					type: 'post',
+					url: host + "/createTransaction",
+					data: myData,
+					success: function (resultData) {
+						console.log("Transaction created successfully");
+					},
+					error: function (data) {
+						console.log("Error in creating transaction");
+					}
+				});
+			} catch (error) {
+				console.log("Catched error in amountEndered :", error);
+			}
+		}
+
+		$('body').on("keyup", "#depositChips", async function(){
+			$(".zarRate").html("");
+			let enteredAmount = $(this).val();
+			enteredAmount = (enteredAmount) ? enteredAmount : 1;
+			let zarAmount = await getExchangeRates(enteredAmount);
+			zarAmount = parseFloat(parseFloat(zarAmount).toFixed(2));
+			if(!isNaN(zarAmount)){
+				$(".zarRate").html(enteredAmount + " USD = " + zarAmount + " ZAR");
+			}
+		});
+
+		async function getExchangeRates(USDAmount){
+			console.log("getExchangeRates for ZAR function called", USDAmount);
+			if(rates && rates["USD"] && rates["ZAR"]){
+				let USDtoBTC = parseFloat(rates["USD"].rate_btc);
+				let ZARToBTC = parseFloat(rates["ZAR"].rate_btc);
+				let ZARToUSD = parseFloat(USDtoBTC / ZARToBTC);
+				let ZARToUSDAmount = parseFloat(ZARToUSD * USDAmount);
+				ZARToUSDAmount += parseFloat((ZARToUSDAmount * 3.5) / 100); // add 3.5%
+				return ZARToUSDAmount;
+			}
+		}
+
+		function disablePageClicks(){
+			$("#purchaseBtn").removeAttr("onclick");
+			$("#purchaseBtn").attr("disabled", true);
+			$('body').on("click", "#depositChips #purchaseBtn", async function(){
+				return false;
+			});
+		}
+
+		function createDateTime(){
+			let dt = new Date();
+			let year = dt.getFullYear();
+			let month = parseInt(dt.getMonth()+1);
+			let date = dt.getDate();
+			let hour = dt.getUTCHours();
+			let minute = dt.getUTCMinutes();
+			let second = dt.getUTCSeconds();
+			return { year, month, date, hour, minute, second };
+		}
+
+		function create_UUID(){
+			var dt = new Date().getTime();
+			var uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+				var r = (dt + Math.random()*16)%16 | 0;
+				dt = Math.floor(dt/16);
+				return (c=='x' ? r :(r&0x3|0x8)).toString(16);
+			});
+			return uuid;
+		}
+
+	</script>
+</body>
+
+</html>
